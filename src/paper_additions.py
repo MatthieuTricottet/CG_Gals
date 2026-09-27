@@ -7,7 +7,8 @@ sample and committed catalogues only, the quantities inserted into the paper
 decomposition, Zheng--Shen class diagnostics, tidal-index gaps and the
 host-inclusive tidal-index robustness) and writes
 
-* ``output/paper_additions.json``  -- full-precision values + provenance,
+* ``output/paper_additions.json``  -- full-precision values + stable provenance,
+* ``output/paper_additions.provenance.json`` -- untracked run provenance,
 * ``output/paper/additions_macros.tex`` -- one ``\\newcommand`` per macro key,
   mechanically converted from the JSON ``macros`` block; the manuscript
   references the new numbers only through these macros.
@@ -743,9 +744,7 @@ def main() -> None:
     except Exception:
         head = "unknown"
     payload = dict(
-        meta=dict(script="src/paper_additions.py", seed=SEED,
-                  generated_utc=pd.Timestamp.utcnow().isoformat(),
-                  git_head=head, runtime_s=round(time.time() - t0, 1)),
+        meta=dict(script="src/paper_additions.py", seed=SEED),
         canonical_gate=gate,
         separations=sep,
         quenched_by_morphology=quench,
@@ -757,6 +756,12 @@ def main() -> None:
         json.dump(payload, fh, indent=1)
         fh.write("\n")
     print(f"Wrote {JSON_PATH}")
+    with open(JSON_PATH.replace(".json", ".provenance.json"), "w") as fh:
+        json.dump(dict(payload["meta"],
+                       generated_utc=pd.Timestamp.utcnow().isoformat(),
+                       git_head=head, runtime_s=round(time.time() - t0, 1)),
+                  fh, indent=1)
+        fh.write("\n")
     write_macros(macros)
 
     print(f"runtime {time.time() - t0:.1f} s")

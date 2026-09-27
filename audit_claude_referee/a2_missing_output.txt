@@ -1,0 +1,30 @@
+Missing sSFR rows per sample: {'CG4': 18, 'Control4B': 180, 'Control4C': 191, 'RG4': 5}  total = 394
+Unique missing galaxies (objid): 249
+
+Missing rows by provenance category:
+cat        BOSS  legacy-sentinel  no-spec/unlinked  All
+sample                                                 
+CG4          14                4                 0   18
+Control4B   149               29                 2  180
+Control4C   164               27                 0  191
+RG4           5                0                 0    5
+All         332               60                 2  394
+
+run2d of BOSS rows: {'v5_7_0': 332}
+Non-missing rows with category other than legacy-valid: {'legacy-valid': 5682}
+
+Missing-sSFR rows whose objid HAS a valid MPA-JHU specsfr_tot_p50 in the DR16 legacy join: 0 / 394
+  by sample: {'CG4': 0, 'Control4B': 0, 'Control4C': 0, 'RG4': 0}
+  missing rows with GZ1 votes available: 37  with Halpha EW: 37
+  recovered labels via SDSS non-AGN table (AGN rows unlabeled): {nan: 382, 'NosSFR': 12}
+  recoverable among BOSS rows: 0 / 332
+  recoverable among sentinel rows: 0 / 60
+
+snMedian_r median missing=45.2 (n=247) classified=39.0 (n=3608) MWU p=1.7e-12
+
+Missingness vs covariates (all samples pooled):
+           logM    sat     fE     n
+missing                            
+False    10.542  0.755  0.469  5682
+True     10.269  0.680  0.722   394
+Missingness model (cluster-robust) OR: {'const': 0.03, 'is_CG4': 1.66, 'logM': 0.57, 'z': 1.1, 'sat': 0.25}  p: {'const': 0.0, 'is_CG4': 0.6323, 'logM': 0.0, 'z': 0.6273, 'sat': 0.0}

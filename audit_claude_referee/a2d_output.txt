@@ -1,0 +1,24 @@
+== Raw bounds (reproducing Table B.1) ==
+  All Control4B  miss% CG=7.3 ctrl=6.4  obs=+0.025  min=-0.046 max=+0.091  Fisher p at min-corner=0.15
+  All Control4C  miss% CG=7.3 ctrl=6.8  obs=+0.040  min=-0.034 max=+0.107  Fisher p at min-corner=0.31
+  All RG4        miss% CG=7.3 ctrl=2.2  obs=+0.174  min=+0.115 max=+0.210  Fisher p at min-corner=0.013
+  Sat Control4B  miss% CG=6.5 ctrl=5.8  obs=+0.043  min=-0.021 max=+0.101  Fisher p at min-corner=0.59
+  Sat Control4C  miss% CG=6.5 ctrl=6.3  obs=+0.063  min=-0.005 max=+0.122  Fisher p at min-corner=0.94
+  Sat RG4        miss% CG=6.5 ctrl=1.2  obs=+0.201  min=+0.156 max=+0.233  Fisher p at min-corner=0.004
+
+== Adjusted satellite quenched model under the four extreme assignments ==
+  Control4B  complete-case OR=2.16 [1.51,3.09] p=2.3e-05 n=2146 clusters=755
+     CG4 missing->SF, ctrl missing->SF: OR=2.10 [1.46,3.01] p=5.9e-05
+     CG4 missing->SF, ctrl missing->Q: OR=1.96 [1.38,2.79] p=0.00019
+     CG4 missing->Q, ctrl missing->SF: OR=2.30 [1.60,3.31] p=7e-06
+     CG4 missing->Q, ctrl missing->Q: OR=2.14 [1.50,3.05] p=2.4e-05
+  Control4C  complete-case OR=1.38 [1.00,1.90] p=0.052 n=2151 clusters=757
+     CG4 missing->SF, ctrl missing->SF: OR=1.34 [0.97,1.86] p=0.078
+     CG4 missing->SF, ctrl missing->Q: OR=1.28 [0.93,1.77] p=0.14
+     CG4 missing->Q, ctrl missing->SF: OR=1.46 [1.05,2.02] p=0.024
+     CG4 missing->Q, ctrl missing->Q: OR=1.39 [1.01,1.92] p=0.046
+  RG4        complete-case OR=1.85 [0.99,3.46] p=0.052 n=340 clusters=115
+     CG4 missing->SF, ctrl missing->SF: OR=1.74 [0.93,3.25] p=0.083
+     CG4 missing->SF, ctrl missing->Q: OR=1.74 [0.93,3.25] p=0.083
+     CG4 missing->Q, ctrl missing->SF: OR=1.96 [1.05,3.67] p=0.035
+     CG4 missing->Q, ctrl missing->Q: OR=1.96 [1.05,3.67] p=0.035

@@ -1,0 +1,4 @@
+CG4        crowded rows: 48; class mix of crowded rows: {'E': 19, 'NoGZ': 13, 'S': 11, 'U': 5}
+           all-row E fraction: full=0.500, after exclusion=0.525; E/(E+S): full=0.590, after=0.583
+Control4C  crowded rows: 278; class mix of crowded rows: {'E': 101, 'NoGZ': 86, 'S': 50, 'U': 41}
+           all-row E fraction: full=0.398, after exclusion=0.401; E/(E+S): full=0.476, after=0.463

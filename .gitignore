@@ -30,6 +30,9 @@ dist/
 # Logs
 *.log
 
+# Volatile provenance from each manuscript-additions run
+output/paper_additions.provenance.json
+
 
 # Bulk raw downloads of the Simard et al. (2011) catalogue (route-B fallback);
 # the filtered subset cache data/simard2011_subset.csv stays tracked.

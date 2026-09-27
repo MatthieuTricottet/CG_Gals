@@ -1,0 +1,23 @@
+GZ1-E galaxies: strong-Halpha fraction and BPT class of the strong emitters
+  CG4        n_E= 124 strong=0.089  strong-emitter BPT: {'SF': 0.82, 'Comp': 0.18}  | sSFR-SF among strong: 0.82
+  Control4B  n_E=1106 strong=0.132  strong-emitter BPT: {'Comp': 0.39, 'SF': 0.36, 'AGN': 0.24, 'unclass': 0.01}  | sSFR-SF among strong: 0.58
+  Control4C  n_E=1118 strong=0.143  strong-emitter BPT: {'SF': 0.46, 'Comp': 0.32, 'AGN': 0.22, 'unclass': 0.01}  | sSFR-SF among strong: 0.64
+  RG4        n_E=  60 strong=0.183  strong-emitter BPT: {'SF': 0.36, 'Comp': 0.36, 'AGN': 0.27}  | sSFR-SF among strong: 0.64
+
+WHAN-like classes (EW threshold 3 A, NII/Ha -0.4) for GZ1-E:
+whan       AGN/LINER     SF  retired/passive
+sample                                      
+CG4            0.016  0.073            0.911
+Control4B      0.100  0.032            0.868
+Control4C      0.097  0.047            0.857
+RG4            0.133  0.050            0.817
+
+GZ1-S galaxies WHAN-like classes:
+whan       AGN/LINER     SF  retired/passive
+sample                                      
+CG4            0.186  0.465            0.349
+Control4B      0.343  0.303            0.355
+Control4C      0.305  0.391            0.304
+RG4            0.287  0.442            0.271
+  E: strong & NII/Ha<-0.4 (SF-like)         : 1.46 [0.67,3.18] p=0.34 | 1.75 [0.85,3.60] p=0.13 | 3.39 [0.84,13.65] p=0.086
+  E: strong & NII/Ha>=-0.4 (AGN/LINER-like) : 0.14 [0.03,0.56] p=0.0055 | 0.15 [0.04,0.62] p=0.0086 | 0.11 [0.02,0.52] p=0.0058

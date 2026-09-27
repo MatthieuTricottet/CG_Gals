@@ -1,0 +1,53 @@
+== raw strong-Halpha fractions (paper: 32/41/43/57%, Fisher p 0.01, 0.002, <1e-4) ==
+  CG4        0.323 (n=217)
+  Control4B  0.410 (n=2488)  Fisher p=0.012
+  Control4C  0.433 (n=2491)  Fisher p=0.0016
+  RG4        0.569 (n=204)  Fisher p=4.9e-07
+
+== adjusted strong-Halpha ORs (CG4 vs CB / CC / RG4); paper (hard-coded): 0.55, 0.65, 0.56 ==
+  logM + E  (E/S only, clustered by physical group)              | 0.55 [0.37,0.81] p=0.0023 n=2582 | 0.65 [0.45,0.95] p=0.027 n=2557 | 0.56 [0.30,1.05] p=0.072 n=399
+  logM + E + sat                                                 | 0.51 [0.35,0.75] p=0.00063 n=2582 | 0.64 [0.44,0.93] p=0.019 n=2557 | 0.59 [0.32,1.08] p=0.087 n=399
+  full Table-4 covariates + E                                    | 0.51 [0.34,0.76] p=0.001 n=2582 | 0.63 [0.43,0.92] p=0.016 n=2557 | 0.64 [0.34,1.22] p=0.18 n=399
+  satellites: full covariates + E                                | 0.48 [0.30,0.78] p=0.0029 n=1929 | 0.65 [0.40,1.03] p=0.066 n=1901 | 0.55 [0.25,1.23] p=0.15 n=299
+  logM + continuous p_E, p_S                                     | 0.58 [0.40,0.83] p=0.0033 n=2705 | 0.72 [0.50,1.04] p=0.079 n=2708 | 0.62 [0.33,1.16] p=0.13 n=421
+  logM + E + sSFR class Q                                        | 0.57 [0.37,0.88] p=0.011 n=2560 | 0.56 [0.35,0.89] p=0.015 n=2539 | 0.53 [0.25,1.15] p=0.11 n=395
+  -- emission-line contamination --
+  exclude BPT AGN (Kewley)                                       | 0.50 [0.31,0.80] p=0.0041 n=1616 | 0.69 [0.44,1.10] p=0.12 n=1756 | 0.51 [0.24,1.09] p=0.081 n=274
+  exclude BPT AGN+composites                                     | 0.46 [0.24,0.86] p=0.016 n=977 | 0.69 [0.38,1.25] p=0.22 n=1178 | 0.49 [0.20,1.19] p=0.11 n=197
+  -- aperture / bulge (central-fibre EW) --
+  logM + E + concentration C                                     | 0.52 [0.36,0.75] p=0.00058 n=2582 | 0.61 [0.42,0.88] p=0.0084 n=2557 | 0.54 [0.28,1.03] p=0.062 n=399
+  logM + E + log(1.5"/R50) fibre coverage                        | 0.56 [0.38,0.83] p=0.0037 n=2582 | 0.67 [0.46,0.97] p=0.033 n=2557 | 0.52 [0.27,0.99] p=0.047 n=399
+  logM + E + Sersic n (Simard)                                   | 0.55 [0.35,0.86] p=0.0086 n=1951 | 0.68 [0.44,1.06] p=0.086 n=2034 | 0.63 [0.30,1.35] p=0.24 n=352
+  -- S0 proxies (E-class split by flattening / two-component need) --
+  GZ1-S only: logM                                               | 0.62 [0.34,1.12] p=0.12 n=1352 | 0.72 [0.42,1.26] p=0.25 n=1315 | 0.66 [0.32,1.36] p=0.26 n=215
+  GZ1-E only: logM                                               | 0.47 [0.24,0.92] p=0.028 n=1230 | 0.55 [0.28,1.06] p=0.075 n=1242 | 0.40 [0.14,1.15] p=0.09 n=184
+  GZ1-E & round (Simard e<0.3): logM                             | 0.30 [0.11,0.83] p=0.021 n=439 | 0.46 [0.16,1.28] p=0.14 n=443 | 0.35 [0.06,2.15] p=0.26 n=82
+  GZ1-E & flattened (e>=0.3): logM                               | 0.86 [0.37,2.00] p=0.73 n=392 | 0.91 [0.40,2.08] p=0.83 n=448 | 0.54 [0.16,1.85] p=0.33 n=74
+  logM + E + e + ng + PpS                                        | 0.52 [0.33,0.82] p=0.0047 n=1941 | 0.64 [0.41,1.00] p=0.048 n=2024 | 0.58 [0.27,1.26] p=0.17 n=349
+
+== Is the E-class excess made of flattened / two-component (S0-like) systems? ==
+  satellites with Simard fit: frac E & e<0.3 (round)           : CG4=0.323 Control4B=0.180 Control4C=0.174 RG4=0.078
+  satellites with Simard fit: frac E & e>=0.3 (flattened)      : CG4=0.239 Control4B=0.201 Control4C=0.225 RG4=0.199
+  satellites with Simard fit: frac E & PpS<0.32 (B+D needed)   : CG4=0.381 Control4B=0.266 Control4C=0.247 RG4=0.220
+  satellite OR, round E (e<0.3) vs S      : 3.34 [2.25,4.96] p=2.5e-09 | 2.62 [1.78,3.84] p=8.6e-07 | 7.35 [3.16,17.12] p=3.7e-06
+  satellite OR, flattened E (e>=0.3) vs S : 2.19 [1.40,3.43] p=0.00056 | 1.57 [1.05,2.36] p=0.029 | 1.65 [0.83,3.28] p=0.15
+
+== Timescale diagnostic: weak Halpha with young stars (EW>-3 A & Dn4000<1.5) at fixed mass & morphology ==
+  CG4        fraction=0.000 (n=217, k=0)
+  Control4B  fraction=0.004 (n=2486, k=11)
+  Control4C  fraction=0.008 (n=2490, k=21)
+  RG4        fraction=0.010 (n=204, k=2)
+  weak-Halpha & Dn4000<1.5: logM + E                             | 0.00 [0.00,0.00] p=0 n=2580 | 0.00 [0.00,0.00] p=0 n=2556 | 0.00 [0.00,0.00] p=6e-151 n=399
+
+  Among sSFR-classified star-forming galaxies: Halpha EW and Dn4000 at fixed mass (OLS, clustered)
+  SF only Control4B  dlog(-EW)=+0.019+-0.051 (p=0.71); dDn4000=-0.014+-0.016 (p=0.38); n=984
+  SF only Control4C  dlog(-EW)=+0.041+-0.051 (p=0.42); dDn4000=-0.025+-0.016 (p=0.12); n=1017
+  SF only RG4        dlog(-EW)=+0.096+-0.062 (p=0.12); dDn4000=-0.036+-0.022 (p=0.11); n=169
+
+  BPT class fractions:
+bpt          AGN   Comp     SF  unclass
+sample                                 
+CG4        0.282  0.149  0.310    0.258
+Control4B  0.334  0.223  0.274    0.169
+Control4C  0.275  0.201  0.326    0.198
+RG4        0.254  0.201  0.388    0.156

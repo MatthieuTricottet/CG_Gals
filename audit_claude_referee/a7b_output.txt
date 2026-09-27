@@ -1,0 +1,8 @@
+
+== (iii) Tidal index vs compact-group selection ==
+  AUC for CG4 membership from galaxy log T_i: 0.775; from quartet median log T: 0.841
+  median log T_i: CG4=5.07, controls=3.99
+  pooled (undeduplicated) E model: base OR=1.95 [1.47,2.59] p=4e-06 n=5118 clusters=741
+                                  +logT OR=1.39 [1.03,1.88] p=0.031 n=5117 clusters=741   (paper: 1.95 -> 1.39)
+  logT OR per pooled SD: controls-only=1.46 (p=1.9e-14); CG4-only=1.58 (p=0.05)
+  CG4 observed fE=0.590; predicted by control-only logistic in (logM, sat, logT)=0.519; fraction of CG4 logT above control 95th pct=0.16

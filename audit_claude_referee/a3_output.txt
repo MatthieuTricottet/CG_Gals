@@ -1,0 +1,41 @@
+== Table 5 reproduction (penalised sklearn propensity, greedy closest-first, caliper 0.2 SD logit) ==
+  Control4B  pairs= 54 delta=+0.160 CI=[+0.034,+0.284] p_boot=0.013 p_perm=0.0158
+             SMD before={'z_group': np.float64(0.14), 'logM_bgg': np.float64(0.11), 'logLq': np.float64(-0.41), 'sigma_v': np.float64(0.2)}
+             SMD after ={'z_group': np.float64(-0.08), 'logM_bgg': np.float64(0.13), 'logLq': np.float64(0.13), 'sigma_v': np.float64(0.17), 'mean_sat_logM': np.float64(0.01)}
+             p_perm (99,999 flips) = 0.0163
+  Control4C  pairs= 54 delta=+0.114 CI=[-0.015,+0.238] p_boot=0.083 p_perm=0.0801
+             SMD before={'z_group': np.float64(0.15), 'logM_bgg': np.float64(0.12), 'logLq': np.float64(0.02), 'sigma_v': np.float64(0.03)}
+             SMD after ={'z_group': np.float64(-0.08), 'logM_bgg': np.float64(0.06), 'logLq': np.float64(-0.07), 'sigma_v': np.float64(-0.01), 'mean_sat_logM': np.float64(0.09)}
+             p_perm (99,999 flips) = 0.0812
+  RG4        pairs= 28 delta=+0.196 CI=[+0.036,+0.351] p_boot=0.017 p_perm=0.0263
+             SMD before={'z_group': np.float64(-0.5), 'logM_bgg': np.float64(0.73), 'logLq': np.float64(0.67), 'sigma_v': np.float64(0.71)}
+             SMD after ={'z_group': np.float64(0.07), 'logM_bgg': np.float64(0.01), 'logLq': np.float64(-0.25), 'sigma_v': np.float64(0.2), 'mean_sat_logM': np.float64(-0.06)}
+             p_perm (99,999 flips) = 0.0295
+
+== Algorithmic sensitivity of the group-level delta ==
+  Control4B  unpenalised=+0.167 optimal=+0.160 no_sigma_v=+0.284 no_sigma_v_optimal=+0.284 +mean_sat_logM=+0.198
+             random-order greedy (300 orders): with sigma_v median=+0.160 [5-95%: +0.154,+0.179] ; without sigma_v median=+0.284 [+0.284,+0.284]
+  Control4C  unpenalised=+0.120 optimal=+0.114 no_sigma_v=+0.102 no_sigma_v_optimal=+0.102 +mean_sat_logM=+0.086
+             random-order greedy (300 orders): with sigma_v median=+0.114 [5-95%: +0.114,+0.114] ; without sigma_v median=+0.102 [+0.102,+0.102]
+  RG4        unpenalised=+0.262 optimal=+0.201 no_sigma_v=+0.253 no_sigma_v_optimal=+0.255 +mean_sat_logM=+0.256
+             random-order greedy (300 orders): with sigma_v median=+0.236 [5-95%: +0.178,+0.286] ; without sigma_v median=+0.251 [+0.214,+0.290]
+
+== Group-level binomial GLM on all quartets (no matching; adjusts the same 4 covariates) ==
+Traceback (most recent call last):
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/mnt/CG_Gals/audit_claude_referee/a3_matching.py", line 126, in <module>
+    fit = sm.GLM(y, X, family=sm.families.Binomial()).fit(scale='X2')  # quasi-binomial for overdispersion
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/statsmodels/genmod/generalized_linear_model.py", line 335, in __init__
+    super().__init__(
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/statsmodels/base/model.py", line 287, in __init__
+    super().__init__(endog, exog, **kwargs)
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/statsmodels/base/model.py", line 102, in __init__
+    self.data = self._handle_data(endog, exog, missing, hasconst, **kwargs)
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/statsmodels/base/model.py", line 143, in _handle_data
+    data = handle_data(endog, exog, missing, hasconst, **kwargs)
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/statsmodels/base/data.py", line 747, in handle_data
+    return klass(endog, exog=exog, missing=missing, hasconst=hasconst, **kwargs)
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/statsmodels/base/data.py", line 90, in __init__
+    self._handle_constant(hasconst)
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/statsmodels/base/data.py", line 139, in _handle_constant
+    raise MissingDataError("exog contains inf or nans")
+statsmodels.tools.sm_exceptions.MissingDataError: exog contains inf or nans

@@ -1,0 +1,36 @@
+Satellite logM* median (IQR) by sample and GZ1 class:
+                25%    50%    75%   count
+gz sample                                
+E  CG4        10.10  10.34  10.60    88.0
+   Control4B  10.30  10.62  10.86   701.0
+   Control4C  10.06  10.32  10.64   710.0
+   RG4         9.99  10.40  10.68    39.0
+S  CG4         9.77  10.05  10.27    69.0
+   Control4B  10.00  10.39  10.69  1071.0
+   Control4C   9.77  10.11  10.46  1034.0
+   RG4         9.58   9.99  10.32   103.0
+
+== Q ~ CG4 + covariates within GZ1 strata (satellites) ==
+  GZ1-E Control4B  full covs: OR=1.76 [0.90,3.43] p=0.1 n=778 clusters=513
+                mass only: OR=1.74 [0.89,3.38] p=0.1 n=778 clusters=513
+  GZ1-E Control4C  full covs: OR=1.25 [0.66,2.37] p=0.49 n=789 clusters=515
+                mass only: OR=1.21 [0.64,2.27] p=0.56 n=789 clusters=515
+  GZ1-E RG4        full covs: OR=1.27 [0.39,4.14] p=0.69 n=124 clusters=81
+                mass only: OR=1.47 [0.47,4.61] p=0.51 n=124 clusters=81
+  GZ1-S Control4B  full covs: OR=1.86 [0.95,3.66] p=0.07 n=1136 clusters=636
+                mass only: OR=2.02 [1.07,3.83] p=0.03 n=1136 clusters=636
+  GZ1-S Control4C  full covs: OR=1.30 [0.71,2.38] p=0.39 n=1101 clusters=620
+                mass only: OR=1.31 [0.72,2.36] p=0.38 n=1101 clusters=620
+  GZ1-S RG4        full covs: OR=1.50 [0.58,3.84] p=0.4 n=172 clusters=99
+                mass only: OR=1.40 [0.61,3.23] p=0.43 n=172 clusters=99
+
+== Q ~ CG4 + E + covariates, continuous p_E instead of binary class (satellites) ==
+  Control4B  +p_E,p_S: OR=1.50 [0.95,2.37] p=0.082 n=2017 clusters=733
+             +E + logR-free, mass only: OR=1.90 [1.18,3.06] p=0.0085 n=1914 clusters=732
+  Control4C  +p_E,p_S: OR=1.02 [0.66,1.58] p=0.93 n=2020 clusters=734
+             +E + logR-free, mass only: OR=1.26 [0.81,1.96] p=0.3 n=1890 clusters=732
+  RG4        +p_E,p_S: OR=1.07 [0.46,2.52] p=0.87 n=315 clusters=112
+             +E + logR-free, mass only: OR=1.43 [0.72,2.87] p=0.31 n=296 clusters=112
+
+  pooled dedup satellites Q | E,covs: OR=1.38 [0.88,2.17] p=0.17 n=2588 clusters=738
+  pooled dedup satellites E | Q,covs: OR=1.75 [1.19,2.58] p=0.0047 n=2588 clusters=738

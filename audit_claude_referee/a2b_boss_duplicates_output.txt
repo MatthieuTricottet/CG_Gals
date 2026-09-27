@@ -1,0 +1,19 @@
+['source_specobjid', 'source_objid', 'plate', 'mjd', 'fiberid', 'run2d', 'scienceprimary', 'extra_specobjid', 'source_sfr', 'source_specsfr', 'source_lgm', 'info_specobjid', 'sn_median', 'reliable', 'n_spectra_for_objid']
+{1: 3648, 2: 194, 3: 11, 4: 2}
+missing rows matched to provenance: 392 / 394
+n_spectra_for_objid among missing: {1.0: 372, 2.0: 20, nan: 2}
+extra_specobjid non-null among missing: 60
+    sample                objid            specobjid   run2d  n_spectra_for_objid  extra_specobjid  source_sfr  info_specobjid
+30     CG4  1237661381699108923  6528215156123168768  v5_7_0                  1.0              NaN         NaN             NaN
+39     CG4  1237671260670525478  6006794851143315456  v5_7_0                  1.0              NaN         NaN             NaN
+54     CG4  1237654398613913659  7982663436583235584  v5_7_0                  1.0              NaN         NaN             NaN
+74     CG4  1237664819818987566  5208416362330517504  v5_7_0                  1.0              NaN         NaN             NaN
+84     CG4  1237664337177477186  5199445995926777856  v5_7_0                  1.0              NaN         NaN             NaN
+99     CG4  1237665126930055406  5231019297321185280  v5_7_0                  2.0              NaN         NaN             NaN
+120    CG4  1237657858222391375  7522381476890603520  v5_7_0                  1.0              NaN         NaN             NaN
+128    CG4  1237661152450183230  7514359440004018176  v5_7_0                  1.0              NaN         NaN             NaN
+129    CG4  1237661152450248784  7514359714881925120  v5_7_0                  1.0              NaN         NaN             NaN
+163    CG4  1237651273515794447  7865569572366774272  v5_7_0                  1.0              NaN         NaN             NaN
+196    CG4  1237665549969588378  4453012292149899264  v5_7_0                  1.0              NaN         NaN             NaN
+199    CG4  1237665549969588379  4447493293567832064  v5_7_0                  1.0              NaN         NaN             NaN
+non-missing n_spectra dist: {1.0: 5355, 2.0: 300, 3.0: 25, 4.0: 2}

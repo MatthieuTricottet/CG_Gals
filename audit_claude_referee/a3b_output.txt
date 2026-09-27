@@ -1,0 +1,18 @@
+
+== Group-level binomial GLM on all quartets (no matching; adjusts the same 4 covariates) ==
+  Control4B  OR=2.14 [1.69,2.70] p=2.18e-10 (quasi-binomial, dispersion=0.45, groups=684)
+  Control4C  OR=1.80 [1.42,2.28] p=1.31e-06 (quasi-binomial, dispersion=0.47, groups=686)
+  RG4        OR=2.72 [1.91,3.88] p=2.97e-08 (quasi-binomial, dispersion=0.38, groups=106)
+
+== Galaxy-level match (dedup pool; exact rank strata) ==
+control rows before/after dedup: 5828 3609
+matched CG4 galaxies: 234  kept-label composition of controls: {'Control4B': 159, 'Control4C': 57, 'RG4': 18}
+|SMD| before: {'logM': np.float64(0.06), 'z': np.float64(0.18), 'rank_M': np.float64(0.2), 'logLq': np.float64(0.37), 'sigma_v': np.float64(0.03)}  max 0.37
+|SMD| after : {'logM': np.float64(0.04), 'z': np.float64(0.03), 'rank_M': np.float64(0.0), 'logLq': np.float64(0.04), 'sigma_v': np.float64(0.08)}  max 0.08
+  E: n_pairs=180 delta=+0.139 CI=[+0.033,+0.241] p=0.011  (block = CG4 group)
+  Q: n_pairs=228 delta=+0.031 CI=[-0.060,+0.121] p=0.518  (block = CG4 group)
+  E satellites: n_pairs=130 delta=+0.192 CI=[+0.068,+0.315] p=0.005
+  [unpenalised] matched=234 dE_all=+0.134 dE_sat=+0.177
+  [optimal] matched=234 dE_all=+0.133 dE_sat=+0.185
+  [no sigma_v] matched=234 dE_all=+0.155 dE_sat=+0.201
+  random-order greedy (100): dE_all median=+0.133 [+0.122,+0.144]; dE_sat median=+0.183 [+0.168,+0.192]

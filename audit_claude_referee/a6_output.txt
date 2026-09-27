@@ -1,0 +1,18 @@
+gapper(N=4)/sigma_true: median=0.96, 16-84%=[0.57,1.43] (paper: 0.96, 0.57-1.42)
+log10 scatter of the estimator: sd=0.211 dex (robust 16-84 half-width 0.198)
+
+Observed log10 sigma_v scatter per sample and implied reliability ratio lambda = 1 - var(noise)/var(obs):
+  CG4        sd(log sigma_v)=0.266 dex  -> lambda=0.37   (N=62)
+  Control4B  sd(log sigma_v)=0.252 dex  -> lambda=0.30   (N=698)
+  Control4C  sd(log sigma_v)=0.280 dex  -> lambda=0.43   (N=703)
+  RG4        sd(log sigma_v)=0.247 dex  -> lambda=0.27   (N=56)
+
+== SIMEX on the satellite E-vs-S model (log sigma_v, noise sd from the N=4 gapper MC) ==
+  Control4B  naive CG4 OR=2.66, sigma_v coef(per dex)=+0.07 | lambda=2: OR=2.67, coef=+0.05 | SIMEX-extrapolated (lambda=-1): OR=2.65, coef=+0.12
+  Control4C  naive CG4 OR=1.93, sigma_v coef(per dex)=+0.50 | lambda=2: OR=1.93, coef=+0.20 | SIMEX-extrapolated (lambda=-1): OR=1.92, coef=+0.78
+  RG4        naive CG4 OR=2.95, sigma_v coef(per dex)=-0.25 | lambda=2: OR=2.91, coef=-0.14 | SIMEX-extrapolated (lambda=-1): OR=3.00, coef=-0.40
+
+== SIMEX on the group-level matched delta (multiplicative gapper noise added to BOTH arms) ==
+  Control4B  lam=0.0: +0.160(+-0.000) lam=0.5: +0.183(+-0.040) lam=1.0: +0.184(+-0.040) lam=1.5: +0.188(+-0.038) lam=2.0: +0.198(+-0.035)  -> SIMEX(-1) = +0.129
+  Control4C  lam=0.0: +0.114(+-0.000) lam=0.5: +0.139(+-0.048) lam=1.0: +0.132(+-0.050) lam=1.5: +0.142(+-0.049) lam=2.0: +0.136(+-0.041)  -> SIMEX(-1) = +0.068
+  RG4        lam=0.0: +0.196(+-0.000) lam=0.5: +0.245(+-0.039) lam=1.0: +0.249(+-0.041) lam=1.5: +0.247(+-0.039) lam=2.0: +0.251(+-0.031)  -> SIMEX(-1) = +0.098

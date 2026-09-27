@@ -1,0 +1,46 @@
+ML-GMM on the AGN-filtered reference: means [[9.566, -10.86], [9.356, -9.839]]  weights [0.271, 0.729] (both components on the SF sequence -> no usable boundary)
+ML-GMM on the AGN-inclusive reference (n=69144): means [[10.17, -11.666], [9.424, -9.913]]  weights [0.311, 0.689]
+Boundary sSFR at logM =   9.5    10.0   10.5   11.0   11.5
+  pipeline (KL-min)   : -10.75 -10.96 -11.19 -11.43 -11.68
+  ML-GMM (EM)         : -10.64 -10.83 -11.04 -11.25 -11.48
+Reference non-AGN: quenched fraction pipeline=0.148  ML-GMM=0.159  -11 cut=0.126; agreement pipeline vs ML = 0.989
+
+Group galaxies: stored sSFR - DR12 specsfr_tot_p50: median=+0.052 dex, 5-95%=[+0.03,+0.08]
+pipeline label reproduced by interpolated boundary: 1.0000
+  class agreement pipeline vs Q_ml        : 0.975  (n=5682)
+  class agreement pipeline vs Q_ml_spec   : 0.967  (n=5672)
+  class agreement pipeline vs Q_pipe_spec : 0.990  (n=5672)
+  class agreement pipeline vs Q_m11       : 0.959  (n=5682)
+  class agreement pipeline vs Q_m11_spec  : 0.957  (n=5672)
+
+== Satellite quenched fractions & adjusted ORs under alternative classifications ==
+  Q            fQ(sat): CG4=0.580 Control4B=0.538 Control4C=0.517 RG4=0.380 | adj OR 4B/4C/RG4: 2.16(p=2.3e-05) 1.38(p=0.052) 1.85(p=0.052)
+  Q_ml         fQ(sat): CG4=0.598 Control4B=0.561 Control4C=0.540 RG4=0.404 | adj OR 4B/4C/RG4: 2.12(p=4.3e-05) 1.34(p=0.079) 1.82(p=0.064)
+  Q_ml_spec    fQ(sat): CG4=0.603 Control4B=0.571 Control4C=0.550 RG4=0.404 | adj OR 4B/4C/RG4: 2.10(p=9e-05) 1.31(p=0.11) 1.87(p=0.053)
+  Q_pipe_spec  fQ(sat): CG4=0.580 Control4B=0.547 Control4C=0.529 RG4=0.392 | adj OR 4B/4C/RG4: 2.06(p=6.9e-05) 1.30(p=0.11) 1.81(p=0.064)
+  Q_m11        fQ(sat): CG4=0.586 Control4B=0.568 Control4C=0.530 RG4=0.398 | adj OR 4B/4C/RG4: 2.27(p=2.7e-05) 1.35(p=0.069) 1.81(p=0.079)
+  Q_m11_spec   fQ(sat): CG4=0.586 Control4B=0.577 Control4C=0.540 RG4=0.404 | adj OR 4B/4C/RG4: 2.15(p=0.0001) 1.28(p=0.14) 1.70(p=0.11)
+  -11 cut satellites CG4: SF fraction=0.414 (n=174)
+  -11 cut satellites RG4: SF fraction=0.602 (n=166)
+  Fisher p (CG4 vs RG4 sat, -11 cut): 0.00053
+
+== Kitagawa (paper: conditional -0.017 [-0.073,+0.038], +0.002 [-0.054,+0.058], +0.050 [-0.035,+0.136]) ==
+  [all Q    ] Control4B: raw=+0.049 mix=+0.066 cond=-0.017 [-0.071,+0.037] | Control4C: raw=+0.064 mix=+0.062 cond=+0.002 [-0.054,+0.058] | RG4: raw=+0.201 mix=+0.152 cond=+0.050 [-0.036,+0.139]
+  [all Q_ml ] Control4B: raw=+0.038 mix=+0.064 cond=-0.026 [-0.079,+0.029] | Control4C: raw=+0.053 mix=+0.060 cond=-0.007 [-0.062,+0.047] | RG4: raw=+0.191 mix=+0.152 cond=+0.039 [-0.046,+0.126]
+  [all Q_m11] Control4B: raw=+0.031 mix=+0.060 cond=-0.029 [-0.081,+0.022] | Control4C: raw=+0.059 mix=+0.057 cond=+0.002 [-0.053,+0.054] | RG4: raw=+0.196 mix=+0.143 cond=+0.053 [-0.032,+0.138]
+  [sat Q    ] Control4B: raw=+0.067 mix=+0.088 cond=-0.021 [-0.089,+0.045] | Control4C: raw=+0.087 mix=+0.082 cond=+0.004 [-0.063,+0.075] | RG4: raw=+0.232 mix=+0.161 cond=+0.072 [-0.027,+0.174]
+  [sat Q_ml ] Control4B: raw=+0.062 mix=+0.086 cond=-0.024 [-0.091,+0.041] | Control4C: raw=+0.082 mix=+0.080 cond=+0.001 [-0.068,+0.070] | RG4: raw=+0.225 mix=+0.163 cond=+0.062 [-0.039,+0.159]
+  [sat Q_m11] Control4B: raw=+0.042 mix=+0.082 cond=-0.040 [-0.106,+0.024] | Control4C: raw=+0.080 mix=+0.078 cond=+0.003 [-0.066,+0.070] | RG4: raw=+0.226 mix=+0.158 cond=+0.068 [-0.030,+0.169]
+
+== Reverse decomposition: Delta f_E = [quenched-mix term] + [E excess at fixed sSFR class] (satellites) ==
+  Control4B  raw dfE=+0.158  Q-mix term=+0.044  conditional-on-Q term=+0.115   P(E|SF) CG4=0.18 ctrl=0.11; P(E|Q) CG4=0.79 ctrl=0.64
+  Control4C  raw dfE=+0.146  Q-mix term=+0.058  conditional-on-Q term=+0.088   P(E|SF) CG4=0.18 ctrl=0.13; P(E|Q) CG4=0.79 ctrl=0.67
+  RG4        raw dfE=+0.277  Q-mix term=+0.120  conditional-on-Q term=+0.157   P(E|SF) CG4=0.18 ctrl=0.09; P(E|Q) CG4=0.79 ctrl=0.56
+
+== Adjusted mutual conditioning (satellites) ==
+  Control4B  E | Q,covs: OR=1.94 [1.30,2.90] p=0.0011 n=1914 clusters=732
+             Q | E,covs: OR=1.85 [1.13,3.02] p=0.015 n=1914 clusters=732
+  Control4C  E | Q,covs: OR=1.68 [1.14,2.47] p=0.0087 n=1890 clusters=732
+             Q | E,covs: OR=1.29 [0.83,2.01] p=0.26 n=1890 clusters=732
+  RG4        E | Q,covs: OR=2.41 [1.26,4.63] p=0.0081 n=296 clusters=112
+             Q | E,covs: OR=1.39 [0.65,2.97] p=0.39 n=296 clusters=112

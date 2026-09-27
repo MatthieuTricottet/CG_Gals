@@ -1,10 +1,7 @@
 {
  "meta": {
   "script": "src/paper_additions.py",
-  "seed": 42,
-  "generated_utc": "2026-09-27T16:43:04.408296+00:00",
-  "git_head": "a3d08b2",
-  "runtime_s": 11.9
+  "seed": 42
  },
  "canonical_gate": {
   "CG4": {

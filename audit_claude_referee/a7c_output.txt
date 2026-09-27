@@ -1,0 +1,5 @@
+
+== (iv) Cluster (pairs) bootstrap of Table-4 satellite E ORs, stratified by arm ==
+  Control4B  OR=2.61  cluster-bootstrap 95% CI=[1.81,3.81]  P(OR<=1)=0.0000  (B=300)
+  Control4C  OR=1.97  cluster-bootstrap 95% CI=[1.40,2.64]  P(OR<=1)=0.0000  (B=300)
+  RG4        OR=3.08  cluster-bootstrap 95% CI=[1.84,5.37]  P(OR<=1)=0.0000  (B=300)

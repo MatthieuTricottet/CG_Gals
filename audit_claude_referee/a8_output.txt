@@ -1,0 +1,50 @@
+== Table 3 counts ==
+gz            E  NoGZ     S    U
+sample                          
+CG4         124    31    86    7
+Control4B  1106   304  1266  116
+Control4C  1118   321  1229  144
+RG4          60    20   129   15
+
+== Sect. 3.1 Fisher tests on E/(E+S) ==
+  all             CG4 fE=0.590 (n=210) | Control4B: 0.466 p=0.00068 | Control4C: 0.476 p=0.0019 | RG4: 0.317 p=4.9e-08
+  BGG             CG4 fE=0.679 (n=53) | Control4B: 0.675 p=1 | Control4C: 0.677 p=1 | RG4: 0.447 p=0.026
+  sat             CG4 fE=0.561 (n=157) | Control4B: 0.396 p=8.8e-05 | Control4C: 0.407 p=0.00026 | RG4: 0.275 p=7.3e-07
+  SF only (sSFR)  CG4 fE=0.159 (n=69) | Control4B: 0.116 p=0.33 | Control4C: 0.132 p=0.47 | RG4: 0.090 p=0.23
+  SF sat only     CG4 fE=0.183 (n=60) | Control4B: 0.112 p=0.099 | Control4C: 0.130 p=0.24 | RG4: 0.092 p=0.13
+
+== BGG-only adjusted E models (not tabulated in the paper) ==
+  Control4B  BGG: OR=0.78 [0.40,1.54] p=0.48 n=653 clusters=651
+  Control4C  BGG: OR=0.87 [0.44,1.75] p=0.71 n=656 clusters=651
+  RG4        BGG: OR=1.87 [0.63,5.52] p=0.26 n=100 clusters=98
+
+== Table 1: median of the six pairwise projected separations (kpc) ==
+  CG4        143 (114-177)
+  Control4B  448 (324-605)
+  Control4C  293 (187-437)
+  RG4        430 (293-494)
+
+== Line-of-sight interloper test: satellites by |v - v_BGG| / sigma_host ==
+            50%   90%   count
+sample                       
+CG4        0.80  2.04   186.0
+Control4B  0.85  1.96  2094.0
+Control4C  0.91  2.07  2109.0
+RG4        0.96  2.01   168.0
+  fraction of satellites with |dv|/sigma_host > 1.5: {'CG4': 0.253, 'Control4B': 0.226, 'Control4C': 0.256, 'RG4': 0.333}
+  satellites with |dv|/sigma_host<=1.0:
+    Control4B: OR=2.61 [1.66,4.10] p=3.1e-05 n=1097 clusters=655
+    Control4C: OR=1.90 [1.22,2.95] p=0.0044 n=1030 clusters=637
+    RG4: OR=2.73 [1.30,5.75] p=0.008 n=163 clusters=101
+  satellites with |dv|/sigma_host<=1.5:
+    Control4B: OR=2.68 [1.86,3.88] p=1.6e-07 n=1488 clusters=709
+    Control4C: OR=1.87 [1.32,2.65] p=0.00041 n=1417 clusters=700
+    RG4: OR=2.34 [1.25,4.40] p=0.0081 n=213 clusters=108
+
+== Mass-stratified Kitagawa (all galaxies): conditional term at fixed GZ1 class x mass tercile ==
+  [all] vs Control4B  conditional (morph x mass) = +0.046  [-0.006,+0.105]
+  [all] vs Control4C  conditional (morph x mass) = +0.010  [-0.040,+0.065]
+  [all] vs RG4        conditional (morph x mass) = +0.042  [-0.034,+0.127]
+  [sat] vs Control4B  conditional (morph x mass) = +0.074  [+0.004,+0.140]
+  [sat] vs Control4C  conditional (morph x mass) = +0.020  [-0.049,+0.082]
+  [sat] vs RG4        conditional (morph x mass) = +0.056  [-0.030,+0.156]

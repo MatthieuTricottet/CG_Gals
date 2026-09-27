@@ -1,0 +1,56 @@
+Lim galaxies with z_CMB<0.06: 120193  z_src counts: {0.0: 119973, 5.0: 91, 1.0: 59, 6.0: 57, 2.0: 13}
+
+Fraction of galaxies with a companion within 55 arcsec:
+            q55  any55  phys55  nnz55     n
+sample                                     
+CG4        19.4   22.2    21.4    0.0   248
+Control4B   5.8   11.6    11.1    0.0  2792
+Control4C   9.9   13.7    13.1    0.0  2812
+RG4         5.4    6.7     6.7    0.0   224
+pooled controls (rows): {'q55': 7.7, 'any55': 12.4, 'phys55': 11.9, 'nnz55': 0.0}
+pooled controls (unique galaxies): {'q55': 6.7, 'any55': 12.3, 'phys55': 11.6, 'nnz55': 0.0}
+
+Quartets with >=1 fibre-collided (z_src=3) Lim galaxy within 55" of a member and |dv|<1000 km/s:
+{'CG4': 0.0, 'Control4B': 0.0, 'Control4C': 0.0, 'RG4': 0.0} (% of quartets)
+
+== E-vs-S after excluding galaxies with q55 ==
+  Control4B  all E: OR=2.16 [1.56,2.98] p=3.6e-06 n=2467 clusters=735
+             sat E: OR=2.56 [1.81,3.61] p=9.2e-08 n=1853 clusters=729
+             sat Q: OR=2.10 [1.43,3.07] p=0.00013 n=2038 clusters=751
+  Control4C  all E: OR=1.71 [1.25,2.33] p=0.00073 n=2376 clusters=735
+             sat E: OR=1.89 [1.36,2.63] p=0.00014 n=1783 clusters=728
+             sat Q: OR=1.36 [0.97,1.92] p=0.076 n=1982 clusters=752
+  RG4        all E: OR=2.71 [1.70,4.33] p=3e-05 n=362 clusters=113
+             sat E: OR=2.73 [1.51,4.94] p=0.00085 n=269 clusters=111
+             sat Q: OR=1.60 [0.83,3.10] p=0.16 n=301 clusters=114
+
+== E-vs-S after excluding galaxies with any55 ==
+  Control4B  all E: OR=2.14 [1.56,2.92] p=2e-06 n=2367 clusters=732
+             sat E: OR=2.56 [1.84,3.56] p=2.7e-08 n=1801 clusters=725
+             sat Q: OR=2.13 [1.43,3.16] p=0.00018 n=1975 clusters=750
+  Control4C  all E: OR=1.71 [1.27,2.31] p=0.00043 n=2311 clusters=734
+             sat E: OR=1.91 [1.39,2.62] p=5.8e-05 n=1743 clusters=725
+             sat Q: OR=1.41 [0.99,2.00] p=0.06 n=1936 clusters=751
+  RG4        all E: OR=2.83 [1.80,4.45] p=7.1e-06 n=354 clusters=113
+             sat E: OR=2.89 [1.63,5.12] p=0.00027 n=263 clusters=111
+             sat Q: OR=1.68 [0.86,3.29] p=0.13 n=296 clusters=114
+
+== E-vs-S after excluding galaxies with phys55 ==
+  Control4B  all E: OR=2.11 [1.55,2.88] p=2.5e-06 n=2373 clusters=732
+             sat E: OR=2.52 [1.81,3.50] p=4.3e-08 n=1806 clusters=725
+             sat Q: OR=2.18 [1.47,3.23] p=0.00011 n=1984 clusters=750
+  Control4C  all E: OR=1.69 [1.25,2.27] p=0.00055 n=2317 clusters=734
+             sat E: OR=1.88 [1.37,2.57] p=9.2e-05 n=1748 clusters=725
+             sat Q: OR=1.43 [1.00,2.03] p=0.049 n=1947 clusters=751
+  RG4        all E: OR=2.78 [1.77,4.37] p=9.5e-06 n=355 clusters=113
+             sat E: OR=2.84 [1.60,5.02] p=0.00035 n=264 clusters=111
+             sat Q: OR=1.73 [0.89,3.39] p=0.11 n=297 clusters=114
+
+== E-vs-S with any55 flag as covariate ==
+  Control4B  CG4 OR=2.02 p=7.8e-06; flag OR=1.79 p=0.00031
+  Control4C  CG4 OR=1.58 p=0.0027; flag OR=2.00 p=1.7e-05
+  RG4        CG4 OR=2.60 p=3.1e-05; flag OR=1.66 p=0.17
+
+Crowding among missing vs non-missing sSFR rows (any55 %): {False: 9.7, True: 58.1}
+Crowding among NoGZ vs GZ rows (any55 %): {False: 9.7, True: 37.7}
+Overlap NoGZ & missing sSFR: {False: {False: 5363, True: 319}, True: {False: 37, True: 357}}

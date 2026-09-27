@@ -1,0 +1,9 @@
+Pooled group match: pairs=54 delta=+0.167 CI=[+0.040,+0.290] p_perm=0.016  (paper: 54, 0.167 [0.040,0.290], 0.02)
+  matched-control composition: {'Control4B': 46, 'RG4': 6, 'Control4C': 2}
+
+Within-host, members restricted to dm<=3 of the host BGG:
+  members kept: 534/958; CG members kept: 216/224
+  dm<=3: mass + rank                                 OR=2.46 [1.49,4.08] p=0.000464 n=448 strata=49
+  dm<=3: mass + rank + R (linear kpc)                OR=1.81 [1.00,3.26] p=0.049 n=448 strata=49
+  dm<=3: mass + rank + log R                         OR=1.45 [0.76,2.78] p=0.26 n=448 strata=49
+  dm<=3, satellites: mass + log R                    OR=1.06 [0.52,2.16] p=0.874 n=397 strata=46

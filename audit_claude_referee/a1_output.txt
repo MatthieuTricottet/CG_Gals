@@ -1,0 +1,71 @@
+/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/mnt/CG_Gals/audit_claude_referee/a1_samples_table4_splits.py:71: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  dv = x.groupby('Group').apply(lambda d: (C*(d.z - d.z.mean())/(1+d.z.mean())).abs().max())
+/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/mnt/CG_Gals/audit_claude_referee/a1_samples_table4_splits.py:71: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  dv = x.groupby('Group').apply(lambda d: (C*(d.z - d.z.mean())/(1+d.z.mean())).abs().max())
+/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/mnt/CG_Gals/audit_claude_referee/a1_samples_table4_splits.py:71: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  dv = x.groupby('Group').apply(lambda d: (C*(d.z - d.z.mean())/(1+d.z.mean())).abs().max())
+/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/mnt/CG_Gals/audit_claude_referee/a1_samples_table4_splits.py:71: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  dv = x.groupby('Group').apply(lambda d: (C*(d.z - d.z.mean())/(1+d.z.mean())).abs().max())
+== Table 1 accounting ==
+CG4        groups=  62 galaxies=  248 phys_clusters=60
+Control4B  groups= 698 galaxies= 2792 phys_clusters=698
+Control4C  groups= 703 galaxies= 2812 phys_clusters=703
+RG4        groups=  56 galaxies=  224 phys_clusters=56
+CG4 class counts (groups): {'Predom': 37, 'Embedded': 19, 'Isolated': 6}
+CG4 phys groups that are HMCG-only (no Lim host): 0
+  Control4B: CG4 objids in control = 0; control phys groups shared with CG4 hosts = 0
+  Control4C: CG4 objids in control = 0; control phys groups shared with CG4 hosts = 3
+  RG4: CG4 objids in control = 0; control phys groups shared with CG4 hosts = 0
+
+== Table 4 E-vs-S [published sample] ==
+  Control4B  all: OR=2.14 [1.58,2.90] p=9.6e-07 n=2582 clusters=738
+             sat: OR=2.63 [1.88,3.68] p=1.5e-08 n=1929 clusters=735
+  Control4C  all: OR=1.67 [1.25,2.24] p=0.00059 n=2557 clusters=740
+             sat: OR=1.93 [1.40,2.66] p=5.4e-05 n=1901 clusters=734
+  RG4        all: OR=2.81 [1.79,4.38] p=6e-06 n=399 clusters=113
+             sat: OR=3.03 [1.72,5.34] p=0.00013 n=299 clusters=113
+
+== Table 4 quenched rows ==
+  Control4B  Q all: OR=1.80 [1.26,2.58] p=0.0013 n=2842 clusters=755
+             Q sat: OR=2.16 [1.51,3.09] p=2.3e-05 n=2146 clusters=755
+  Control4C  Q all: OR=1.25 [0.91,1.71] p=0.17 n=2851 clusters=758
+             Q sat: OR=1.38 [1.00,1.90] p=0.052 n=2151 clusters=757
+  RG4        Q all: OR=1.40 [0.80,2.47] p=0.24 n=449 clusters=115
+             Q sat: OR=1.85 [0.99,3.46] p=0.052 n=340 clusters=115
+
+CSV CG4 groups: 78 galaxies: 312 split groups: 16
+non-split rows matched CSV<->pickle: 248  max|dlgm| 0.0  rank equal: True
+split galaxies: 64  GZ classes: {'E': 28, 'S': 23, 'NoGZ': 10, 'U': 3}  split sat E-frac: 0.568
+non-split sat E-frac: 0.561
+
+== Table 4 E-vs-S [with 16 split groups restored] ==
+  Control4B  all: OR=1.97 [1.46,2.64] p=7.1e-06 n=2633 clusters=750
+             sat: OR=2.57 [1.88,3.50] p=3.1e-09 n=1966 clusters=747
+  Control4C  all: OR=1.49 [1.12,1.96] p=0.0055 n=2608 clusters=751
+             sat: OR=1.84 [1.38,2.46] p=3.2e-05 n=1938 clusters=745
+  RG4        all: OR=2.62 [1.69,4.06] p=1.5e-05 n=450 clusters=126
+             sat: OR=2.96 [1.75,5.01] p=5.5e-05 n=336 clusters=126
+
+== Table 4 E-vs-S [split groups ONLY (16 groups) vs controls] ==
+  Control4B  all: OR=1.29 [0.61,2.73] p=0.51 n=2423 clusters=693
+             sat: OR=2.13 [1.11,4.09] p=0.023 n=1809 clusters=690
+  Control4C  all: OR=0.85 [0.43,1.69] p=0.64 n=2398 clusters=696
+             sat: OR=1.43 [0.79,2.59] p=0.24 n=1781 clusters=690
+  RG4        all: OR=2.00 [0.71,5.64] p=0.19 n=240 clusters=69
+             sat: OR=2.84 [0.95,8.46] p=0.061 n=179 clusters=69
+
+3688 quartet sigma_v: {'Control4B': 1979.0, 'Control4C': 2042.0}
+
+== Table 4 E-vs-S [Lim 3688 retained] ==
+  Control4B  all: OR=2.18 [1.61,2.96] p=4.8e-07 n=2585 clusters=739
+             sat: OR=2.65 [1.90,3.70] p=1.1e-08 n=1931 clusters=736
+  Control4C  all: OR=1.68 [1.26,2.24] p=0.0004 n=2560 clusters=741
+             sat: OR=1.94 [1.41,2.66] p=4e-05 n=1903 clusters=735
+  RG4        all: OR=2.81 [1.79,4.38] p=6e-06 n=399 clusters=113
+             sat: OR=3.03 [1.72,5.34] p=0.00013 n=299 clusters=113
+
+== interloper audit: max |v_i - v_mean|/(1+z) per quartet ==
+  CG4        sigma_v median=160 p95=376 max=420; quartets with max|dv|>1000 km/s: 0 (>1500: 0)
+  Control4B  sigma_v median=139 p95=337 max=800; quartets with max|dv|>1000 km/s: 1 (>1500: 0)
+  Control4C  sigma_v median=153 p95=412 max=1128; quartets with max|dv|>1000 km/s: 2 (>1500: 0)
+  RG4        sigma_v median=97 p95=216 max=515; quartets with max|dv|>1000 km/s: 0 (>1500: 0)

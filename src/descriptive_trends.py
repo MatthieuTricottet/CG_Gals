@@ -280,19 +280,17 @@ def finish_binned_figure(fig, axes, filename: str, ylabel: str = "Fraction") -> 
 
 
 def plot_mass_trends(trends: pd.DataFrame, filename: str) -> None:
-    """Plot the six binomial fractions with Gary Mamon's plotting routine."""
+    """Plot the four binomial fractions with Gary Mamon's plotting routine."""
 
     panel_order = (
-        "elliptical_bggs", "spiral_bggs",
-        "elliptical_satellites", "spiral_satellites",
+        "elliptical_bggs", "elliptical_satellites",
         "quenched_bggs", "quenched_satellites",
     )
     titles = (
-        r"(a) BGGs: E class", r"(b) BGGs: S class",
-        r"(c) Satellites: E class", r"(d) Satellites: S class",
-        r"(e) BGGs: quenched", r"(f) Satellites: quenched",
+        r"(a) BGGs: E class", r"(b) Satellites: E class",
+        r"(c) BGGs: quenched", r"(d) Satellites: quenched",
     )
-    fig, axes = plt.subplots(3, 2, figsize=(7.1, 7.2), sharex=True, sharey=True)
+    fig, axes = plt.subplots(2, 2, figsize=(7.1, 7.2), sharex=True, sharey=True)
     displayed = trends.loc[trends["displayed"]]
     offsets = dict(zip(SAMPLES, (-0.045, -0.015, 0.015, 0.045)))
     for ax, panel, title in zip(axes.flat, panel_order, titles):

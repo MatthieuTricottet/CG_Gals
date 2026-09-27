@@ -1,0 +1,32 @@
+== (i) Table 5 under re-drawn sigma_v (lambda=1: one extra N=4-gapper noise realisation) ==
+  Control4B  delta median=+0.182 [5-95%: +0.111,+0.256]  P(p_perm<0.05)=0.91  median p=0.004
+  Control4C  delta median=+0.142 [5-95%: +0.071,+0.207]  P(p_perm<0.05)=0.60  median p=0.028
+  RG4        delta median=+0.234 [5-95%: +0.178,+0.300]  P(p_perm<0.05)=0.98  median p=0.003
+
+== (ii) Isolated CG4 (N=6 groups) ==
+  isolated               satellite fE=4/14=0.286 Wilson95=[0.117,0.546]  groups=6
+  embedded+predominant   satellite fE=84/143=0.587 Wilson95=[0.505,0.665]  groups=56
+  RG4                    satellite fE=39/142=0.275 Wilson95=[0.208,0.353]  groups=56
+  Control4C              satellite fE=710/1744=0.407 Wilson95=[0.384,0.430]  groups=703
+  per-isolated-group satellite E/S: {'CG4:147': '1/3', 'CG4:158': '1/3', 'CG4:175': '0/0', 'CG4:214': '1/3', 'CG4:239': '0/2', 'CG4:303': '1/3'}
+  Fisher iso vs rest (galaxy level, ignores clustering): p=0.046
+  group-level perm iso vs rest: obs diff=-0.329, two-sided p=0.023 (n_iso groups with classified sats=5)
+  point estimates: fE(rest)=0.587, fE(RG4)=0.275; with n_iso=14 satellites, a Fisher test vs rest has power ~0.66 to detect fE=0.27 (i.e. an RG4-like isolated population)
+    drop CG4:147: iso fE=3/11=0.27;    drop CG4:158: iso fE=3/11=0.27;    drop CG4:175: iso fE=4/14=0.29;    drop CG4:214: iso fE=3/11=0.27;    drop CG4:239: iso fE=4/12=0.33;    drop CG4:303: iso fE=3/11=0.27;
+  Jeffreys posterior: P(fE_iso < fE_RG4) = 0.45; 95% CrI on difference iso-RG4 = [-0.19,+0.28]
+
+== (iii) Tidal index vs compact-group selection ==
+Traceback (most recent call last):
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/mnt/CG_Gals/audit_claude_referee/a7_fragility_isolated_tidal.py", line 70, in <module>
+    print(f"  AUC for CG4 membership from galaxy log T_i: {roc_auc_score(f.is_CG4, f.logT.fillna(f.logT.median())):.3f}; from quartet median log T: {roc_auc_score(q.cg, q.logT):.3f}")
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/sklearn/utils/_param_validation.py", line 218, in wrapper
+    return func(*args, **kwargs)
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/sklearn/metrics/_ranking.py", line 665, in roc_auc_score
+    y_score = check_array(y_score, ensure_2d=False)
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/sklearn/utils/validation.py", line 1105, in check_array
+    _assert_all_finite(
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/sklearn/utils/validation.py", line 120, in _assert_all_finite
+    _assert_all_finite_element_wise(
+  File "/sessions/rcw-013wpyxqn3vwtciw5z8bcqvp/.local/lib/python3.10/site-packages/sklearn/utils/validation.py", line 169, in _assert_all_finite_element_wise
+    raise ValueError(msg_err)
+ValueError: Input contains infinity or a value too large for dtype('float64').
