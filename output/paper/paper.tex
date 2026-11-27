@@ -1,14 +1,3 @@
-% =====================================================================
-% gary-r2 (2026-09-17): restructured after G. Mamon's readability review.
-%   Sect. 2 Samples/Classifications/Sizes/Statistical approach (details in
-%   App. D); Sect. 3 Morphology / Star formation at fixed morphology /
-%   Compact-group classes / Local projected density / Other properties /
-%   Robustness; Sect. 4 interpretation.  New figures: sample schematic
-%   (Fig. 1), CG4 classes, other properties vs mass.  New appendices: statistical
-%   conventions (D), second-order battery (G), robustness details (I).
-%   Every number is rendered from results.json / additions_macros.tex /
-%   diagnostics_gary_r2.json; grep "% BUDGET:" for page toggles.
-% =====================================================================
 \documentclass{aa}
 \usepackage{etoolbox}
 
@@ -818,7 +807,7 @@ We have compared 62 low-redshift, luminous, non-split compact groups of four gal
 \begin{enumerate}
 \item Morphology: \CG{} satellites are more often in the GZ1 E class than the satellites of all three full controls, with adjusted odds ratios of 1.86--2.80 (Table~\ref{tab:adjusted_models}). The excess persists across vote thresholds, an independent deep-learning classification, S\'ersic indices, crowding cuts, and the omission of \(\sigma_v\), for all galaxies and for satellites alone (Table~\ref{tab:morph_robustness}).
 \item Compactness: against projected cores, the full-sample excess of \(+14.4\) points falls to \(+4.8\) points in the common separation range and to \(+4.0\) points (\([-5.4, +13.3]\)) at 150~kpc. The reduction, \(+10.4\) points (\(p = 8\times 10^{-4}\)), comes mainly from the widely separated \CC{} cores and is not explained by host richness or luminosity; separation-matched quartets give \(+5\) to \(+8\) points. The 11 compact groups below 94~kpc show no detected excess but are too few to constrain the densest regime.
-\item Within hosts: compact-group members of predominant and embedded systems are more often in the E class than the other members of their hosts when radius is ignored (odds ratio 1.89), but only 6 hosts offer radial overlap, and the radius-adjusted estimate (1.46) is not significant.
+\item Within hosts: compact-group members of predominant and embedded systems are more often in the E class than the other members of their hosts when radius is ignored (odds ratio 1.89), but only 6 hosts offer radial overlap, and the radius-adjusted estimate (1.46) is not significant. In an exploratory comparison, the \nGrIso{} isolated compact groups have a lower satellite E-class fraction than the other compact groups, compatible with \RG{}, whereas predominant and embedded systems have statistically indistinguishable satellite mixes despite their different host halo masses (Fig.~\ref{fig:cg4_classes}).
 \item Star formation and sizes: quenching shows no clear excess at fixed morphology. The fibre H\(\alpha\) deficit is halved by morphology, does not decrease further at fixed separation, and its significance depends on the emission-line join. Satellite sizes show no offset at fixed stellar mass (\(-0.010\)~dex).
 \end{enumerate}
 These results answer the question posed in the Introduction. Paper~I found that, once the selection is accounted for, the group-scale properties of compact groups resemble those of ordinary groups and of their cores; their satellite populations behave alike. Compact groups are special mainly in the way dense group cores are special: their satellites are more often early-type than those of ordinary groups as a whole, but most of that difference is shared by ordinary-group cores of similar compactness. A compact-group-specific residual of up to 13 points at fixed separation, or an excess confined to the densest systems, cannot be excluded with the present samples.

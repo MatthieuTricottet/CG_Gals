@@ -1,14 +1,3 @@
-% =====================================================================
-% gary-r2 (2026-09-17): restructured after G. Mamon's readability review.
-%   Sect. 2 Samples/Classifications/Sizes/Statistical approach (details in
-%   App. D); Sect. 3 Morphology / Star formation at fixed morphology /
-%   Compact-group classes / Local projected density / Other properties /
-%   Robustness; Sect. 4 interpretation.  New figures: sample schematic
-%   (Fig. 1), CG4 classes, other properties vs mass.  New appendices: statistical
-%   conventions (D), second-order battery (G), robustness details (I).
-%   Every number is rendered from results.json / additions_macros.tex /
-%   diagnostics_gary_r2.json; grep "% BUDGET:" for page toggles.
-% =====================================================================
 \documentclass{aa}
 \usepackage{etoolbox}
 
@@ -695,7 +684,7 @@ We have compared << CG4_Groups_nonsplit_N >> low-redshift, luminous, non-split c
 \begin{enumerate}
 \item Morphology: \CG{} satellites are more often in the GZ1 E class than the satellites of all three full controls, with adjusted odds ratios of << c_sat_or|min|fmt(2) >>--<< c_sat_or|max|fmt(2) >> (Table~\ref{tab:adjusted_models}). The excess persists across vote thresholds, an independent deep-learning classification, S\'ersic indices, crowding cuts, and the omission of \(\sigma_v\), for all galaxies and for satellites alone (Table~\ref{tab:morph_robustness}).
 \item Compactness: against projected cores, the full-sample excess of \(<< sgn(cpt['full']['difference']) >>\) points falls to \(<< sgn(cpt['window_no_separation']['difference']) >>\) points in the common separation range and to << ppci(cpt['separate_slopes'], label='') >> at << cpt['centre_kpc']|fmt(0) >>~kpc. The reduction, \(<< sgn(cdrop.get('estimate')) >>\) points (\(<< pmath(cdrop.get('p_cross', 1)) >>\)), comes mainly from the widely separated \CC{} cores and is not explained by host richness or luminosity; separation-matched quartets give \(<< sgn(cpt['matched_sigma']['difference'], 0) >>\) to \(<< sgn(cpt['matched']['difference'], 0) >>\) points. The << dbw.get('CG4', {}).get('quartets') >> compact groups below << cpt['window_kpc'][0]|fmt(0) >>~kpc show no detected excess but are too few to constrain the densest regime.
-\item Within hosts: compact-group members of predominant and embedded systems are more often in the E class than the other members of their hosts when radius is ignored (odds ratio << t2_ell_nr_cl.get('odds_ratio')|fmt(2) >>), but only << t2rs['n_hosts_with_overlap'] >> hosts offer radial overlap, and the radius-adjusted estimate (<< host_ell.get('cg_member_odds_ratio')|fmt(2) >>) is not significant.
+\item Within hosts: compact-group members of predominant and embedded systems are more often in the E class than the other members of their hosts when radius is ignored (odds ratio << t2_ell_nr_cl.get('odds_ratio')|fmt(2) >>), but only << t2rs['n_hosts_with_overlap'] >> hosts offer radial overlap, and the radius-adjusted estimate (<< host_ell.get('cg_member_odds_ratio')|fmt(2) >>) is not significant. In an exploratory comparison, the \nGrIso{} isolated compact groups have a lower satellite E-class fraction than the other compact groups, compatible with \RG{}, whereas predominant and embedded systems have statistically indistinguishable satellite mixes despite their different host halo masses (Fig.~\ref{fig:cg4_classes}).
 \item Star formation and sizes: quenching shows no clear excess at fixed morphology. The fibre H\(\alpha\) deficit is halved by morphology, does not decrease further at fixed separation, and its significance depends on the emission-line join. Satellite sizes show no offset at fixed stellar mass (\(<< sz.get('adjusted', {}).get('satellites', {}).get('cg4_delta_dex')|fmt(3) >>\)~dex).
 \end{enumerate}
 These results answer the question posed in the Introduction. Paper~I found that, once the selection is accounted for, the group-scale properties of compact groups resemble those of ordinary groups and of their cores; their satellite populations behave alike. Compact groups are special mainly in the way dense group cores are special: their satellites are more often early-type than those of ordinary groups as a whole, but most of that difference is shared by ordinary-group cores of similar compactness. A compact-group-specific residual of up to << cpt['separate_slopes']['high']|fmt(0) >> points at fixed separation, or an excess confined to the densest systems, cannot be excluded with the present samples.
