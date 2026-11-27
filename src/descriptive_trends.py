@@ -46,8 +46,14 @@ CI_QUANTILES = (0.16, 0.84)
 
 SAMPLE_LABELS = {name: lu.sample_tex_label(name) for name in PLOT_ORDER}
 # Cosmetic horizontal offsets (dex) around the common bin location, one
-# fixed slot per sample in PLOT_ORDER: -0.03, -0.01, +0.01, +0.03.
-OFFSET_STEP_DEX = 0.02
+# fixed slot per sample in PLOT_ORDER.  The satellite axis of Figs. 2 and 5
+# spans 1.8 dex against 0.6 dex for BGGs on the same axis width, so its slots
+# are three times as wide: adjacent markers then sit ~6.3 pt apart in both
+# columns, against a ~5 pt marker (a 0.04-dex satellite step gave 4.2 pt).
+VISUAL_OFFSETS_DEX = {
+    "bggs": dict(zip(PLOT_ORDER, (-0.03, -0.01, 0.01, 0.03))),
+    "satellites": dict(zip(PLOT_ORDER, (-0.09, -0.03, 0.03, 0.09))),
+}
 
 
 def _seed(*parts: object) -> int:
@@ -259,19 +265,33 @@ def separated_mass_positions(ax, subset: pd.DataFrame) -> pd.Series:
     return positions
 
 
-def ordered_offset_positions(subset: pd.DataFrame, step: float = OFFSET_STEP_DEX) -> pd.Series:
+def ordered_offset_positions(subset: pd.DataFrame) -> pd.Series:
     """Place each sample at a fixed offset around the common location of its bin.
 
     The common location is the median of the per-sample median masses in the
     bin; samples keep the same slot in every bin and figure (PLOT_ORDER), so
-    the offsets carry no information.
+    the offsets carry no information.  The slot widths depend on the panel
+    column (``scope``: BGGs or satellites, see VISUAL_OFFSETS_DEX).  A shifted
+    point that would leave its mass bin [bin_left, bin_right) raises.
     """
 
     positions = pd.Series(np.nan, index=subset.index, dtype=float)
-    slots = {name: (index - (len(PLOT_ORDER) - 1) / 2) * step for index, name in enumerate(PLOT_ORDER)}
-    for _, bin_rows in subset.groupby(["bin_left", "bin_right"], sort=False):
+    if subset.empty:
+        return positions
+    scopes = subset["scope"].unique()
+    if len(scopes) != 1 or scopes[0] not in VISUAL_OFFSETS_DEX:
+        raise ValueError(f"Expected one panel scope among {sorted(VISUAL_OFFSETS_DEX)}, got {list(scopes)}")
+    slots = VISUAL_OFFSETS_DEX[scopes[0]]
+    for (left, right), bin_rows in subset.groupby(["bin_left", "bin_right"], sort=False):
         centre = float(np.median(bin_rows["mass_location"].to_numpy(dtype=float)))
-        positions.loc[bin_rows.index] = centre + bin_rows["sample"].map(slots).to_numpy(dtype=float)
+        shifted = centre + bin_rows["sample"].map(slots).to_numpy(dtype=float)
+        outside = ~((shifted >= left) & (shifted < right))
+        if outside.any():
+            raise ValueError(
+                f"Visual offset moves {list(bin_rows['sample'][outside])} outside "
+                f"mass bin [{left}, {right}) ({scopes[0]}, centre {centre:.3f})"
+            )
+        positions.loc[bin_rows.index] = shifted
     return positions
 
 

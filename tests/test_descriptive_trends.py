@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from src import descriptive_trends as dt
 from src import ssfr_quality_audit as qa
@@ -95,3 +96,36 @@ def test_quality_summary_uses_exact_spectrum_provenance_categories():
     assert np.isclose(cg_valid["sn_median_median"], 25.0)
     assert cg_absent["n_galaxies"] == 1
     assert cg_absent["n_with_galSpecInfo"] == 0
+
+
+def _offset_frame(scope, centre_masses, bin_left=10.0, bin_right=10.5):
+    return pd.DataFrame(
+        {
+            "sample": ["RG4", "Control4B", "CG4", "Control4C"],
+            "scope": scope,
+            "bin_left": bin_left,
+            "bin_right": bin_right,
+            "mass_location": centre_masses,
+        }
+    )
+
+
+def test_visual_offsets_are_wider_for_satellites_in_fixed_sample_order():
+    masses = [10.20, 10.24, 10.26, 10.30]  # median of the medians: 10.25
+    expected = {
+        "bggs": {"CG4": -0.03, "Control4C": -0.01, "Control4B": 0.01, "RG4": 0.03},
+        "satellites": {"CG4": -0.09, "Control4C": -0.03, "Control4B": 0.03, "RG4": 0.09},
+    }
+    for scope, slots in expected.items():
+        frame = _offset_frame(scope, masses)
+        positions = dt.ordered_offset_positions(frame)
+        offsets = dict(zip(frame["sample"], positions - 10.25))
+        assert offsets == pytest.approx(slots)
+
+
+def test_visual_offsets_refuse_to_leave_the_mass_bin():
+    frame = _offset_frame("satellites", [11.00, 11.02, 11.03, 11.06], bin_left=11.0, bin_right=12.5)
+    with pytest.raises(ValueError, match="outside mass bin"):
+        dt.ordered_offset_positions(frame)
+    with pytest.raises(ValueError, match="panel scope"):
+        dt.ordered_offset_positions(_offset_frame("all", [10.2, 10.24, 10.26, 10.3]))
