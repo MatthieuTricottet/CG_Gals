@@ -189,13 +189,16 @@ def fig_mass_trends(gal):
                 sat = sat[sat.E.notna()]
             s = _bin_stats(sat, y, edges, rng, kind=kind)
             ax.errorbar(s[:, 0] + off, mult * s[:, 1], yerr=[mult * (s[:, 1] - s[:, 2]), mult * (s[:, 3] - s[:, 1])], fmt=st["marker"] + "-", color=st["colour"], mec=EDGE, mew=0.5, ms=4, lw=0.9, elinewidth=0.8, capsize=1.2, label=f"{st['label']}, satellites")
+            # All BGGs with a stellar mass in one bin, plotted at their median mass.
             b = d[d.sat == 0]
-            sb = _bin_stats(b, y, np.array([10.8, 12.5]), rng, kind=kind)
+            sb = _bin_stats(b, y, np.array([-np.inf, np.inf]), rng, kind=kind)
             ax.errorbar(sb[:, 0] + off, mult * sb[:, 1], yerr=[mult * (sb[:, 1] - sb[:, 2]), mult * (sb[:, 3] - sb[:, 1])], fmt=st["marker"], mfc="white", color=st["colour"], mec=st["colour"], mew=0.9, ms=4.5, elinewidth=0.8, capsize=1.2, label=f"{st['label']}, BGGs")
         ax.set_xlabel(r"$\log_{10}(M_\star/{\rm M}_\odot)$")
         ax.set_ylabel(lab if mult == 1 else lab + " (%)")
         ax.set_xlim(9.3, 11.75)
-    axes[0].legend(loc="upper left", frameon=False, fontsize=6.2, handletextpad=0.3)
+    # No panel has a free corner: one row of legend above the three panels.
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.9), ncol=4, frameon=False, fontsize=6.6, handletextpad=0.3, columnspacing=1.6)
     for ax, t in zip(axes, "abc"):
         ax.text(0.97, 0.05, f"({t})", transform=ax.transAxes, ha="right")
     fig.savefig(FIGURES / "fig_cores_mass_trends.pdf")
@@ -235,7 +238,7 @@ def fig_isolation(res, gal):
     I = res["isolation"]
     raw = I["raw"]["satellites"]
     adj = I["adjusted"]["mass_z"]["fractions"]
-    arms = [("cg_whole", "whole\nCGs", "CG", True), ("cg_other", "other\nCGs", "CG", False), ("rg_whole", "whole\nordinary", "whole_ordinary", True), ("cores", "disjoint\ncores", "core", False)]
+    arms = [("cg_whole", "whole\nCGs", "CG", True), ("cg_other", "embedded\nCGs", "CG", False), ("rg_whole", "whole\nordinary", "whole_ordinary", True), ("cores", "disjoint\ncores", "core", False)]
     fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.25), gridspec_kw=dict(wspace=0.28, width_ratios=[1, 1.25]))
     ax = axes[0]
     for i, (key, lab, sty, whole) in enumerate(arms):
@@ -260,7 +263,7 @@ def fig_isolation(res, gal):
     cg = g[g.population == "CG"]
     rg = g[g.population == "whole_ordinary"]
     co = g[(g.population == "core") & ~g.host.isin(rg.host)]
-    sets = [(cg[cg.iso], "CG", True, "whole CGs"), (cg[~cg.iso], "CG", False, "other CGs"), (rg, "whole_ordinary", True, "whole ordinary groups"), (co, "core", False, "disjoint cores")]
+    sets = [(cg[cg.iso], "CG", True, "whole CGs"), (cg[~cg.iso], "CG", False, "embedded CGs"), (rg, "whole_ordinary", True, "whole ordinary groups"), (co, "core", False, "disjoint cores")]
     for i, (d, sty, whole, lab) in enumerate(sets):
         st = STYLE[sty]
         _ecdf(ax, d.dm, color=st["colour"], lw=1.2, ls="--" if whole else "-", label=f"{lab} ({len(d)})")

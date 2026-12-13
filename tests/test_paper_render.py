@@ -57,6 +57,14 @@ def test_template_renders_the_cores_revision():
     main = K["ladder"]["models"]["cg75_cores"]
     assert f"{main['estimate']:+.1f}" in tex
     assert f"{K['selection']['cores']['hosts']} cores" in tex
+    # Multiplicity classes come from separate selections, never from a split
+    # of the matched cores; wholeness counts eligible members only.
+    mu = K["multiplicity"]
+    assert f"{mu['quartets']['E']['estimate']:+.1f}" in tex
+    assert f"{mu['richer']['E']['estimate']:+.1f}" in tex
+    iso = K["isolation"]["table"]
+    assert f"The {iso['cg_whole']['hosts']} whole CGs" in tex
+    assert "bounds the raw difference" not in tex
 
 
 def test_latex_build_is_out_of_scope_here():

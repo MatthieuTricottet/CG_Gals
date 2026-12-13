@@ -89,6 +89,43 @@ def test_reference_morphology_contrasts(pops):
         assert fit["estimate"] == pytest.approx(value, abs=0.01)
 
 
+def test_wholeness_definitions(pops):
+    """Whole = no other eligible host member (adopted); stricter = no other member."""
+
+    counts = {
+        key: [w["cg_whole"].unit.nunique(), w["cg_other"].unit.nunique(), w["rg"].unit.nunique(), w["disjoint"].unit.nunique()]
+        for key, w in pops.wholeness.items()
+    }
+    assert counts == {"elig": [18, 57, 370, 105], "tot": [9, 66, 102, 126]}
+    for w in pops.wholeness.values():
+        hosts = [set(w[k].host) for k in ["cg_whole", "cg_other", "rg", "disjoint"]]
+        assert all(not (a & b) for i, a in enumerate(hosts) for b in hosts[i + 1 :])
+    w = pops.wholeness["elig"]
+    assert (w["cg_whole"].n == w["cg_whole"].Nelig).all() and (w["cg_other"].n < w["cg_other"].Nelig).all()
+    assert w["rg"].Nelig.between(4, 6).all() and (w["rg"].n == w["rg"].Nelig).all()
+
+
+def test_multiplicity_classes_are_matched_separately(pops):
+    """Quartets and quintets/sextets get their own core selections."""
+
+    tg, cap = pops.targets, pops.capped
+    q4 = S.QuotaSelector(cap[cap.n == 4], tg[tg.n == 4], "T").select()
+    q56 = S.QuotaSelector(cap[cap.n.isin([5, 6])], tg[tg.n > 4], "NT").select()
+    assert len(q4) == 138 and (q4.n == 4).all() and q4.host.is_unique
+    assert dict(q56.n.value_counts()) == {5: 63, 6: 15} and q56.host.is_unique
+    assert (q4.dm <= pops.caps["dm"]).all() and (q56.rmax <= pops.caps["rmax"]).all()
+
+
+def test_within_host_model_uses_eligible_satellites_only(pops):
+    from src.cores.analysis import within_host
+
+    wh = within_host(pops)
+    assert wh["hosts"] == pops.cg_other.host.nunique() == 57
+    assert wh["mass_rank"]["n"] == wh["mass_rank_logr"]["n"]
+    assert wh["mass_rank"]["members"] < 4 * wh["hosts"]  # no BGG among the members
+    assert wh["hosts_with_radial_overlap"] <= 5
+
+
 @pytest.mark.skipif(not os.path.exists(RESULTS), reason="cores analysis not run")
 def test_results_file_is_a_full_run():
     res = json.load(open(RESULTS))
@@ -96,3 +133,6 @@ def test_results_file_is_a_full_run():
     assert res["selection"]["reference"]["fingerprint_matches"]
     assert res["coverage"]["cg"]["satellites"]["with_es"] == 226
     assert res["coverage"]["cores"]["satellites"]["with_es"] == 377
+    assert res["isolation"]["table"]["cg_whole"]["hosts"] == 18
+    assert res["multiplicity"]["quartets"]["selection"]["hosts"] == 138
+    assert set(res["sensitivity"]["richness_capped"]) == {"8", "12"}

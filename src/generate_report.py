@@ -386,8 +386,10 @@ def generate_report():
     try:
         template = env.get_template(co.TEMPLATE_FILE)
         rendered_tex = template.render(ctx)
-        supplement_template = env.get_template(co.SUPPLEMENT_TEMPLATE_FILE)
-        rendered_supplement_tex = supplement_template.render(ctx)
+        rendered_supplement_tex = None
+        if getattr(co, "BUILD_SUPPLEMENT", True):
+            supplement_template = env.get_template(co.SUPPLEMENT_TEMPLATE_FILE)
+            rendered_supplement_tex = supplement_template.render(ctx)
     except (TemplateNotFound, TemplateSyntaxError) as e:
         print(f"[Error] template problem: {e}")
         return
@@ -406,9 +408,10 @@ def generate_report():
         with open(tex_path, "w") as f:
             f.write(rendered_tex)
         print(f"[Info] LaTeX source written to: {tex_path}")
-        with open(supplement_path, "w") as f:
-            f.write(rendered_supplement_tex)
-        print(f"[Info] supplement source written to: {supplement_path}")
+        if rendered_supplement_tex is not None:
+            with open(supplement_path, "w") as f:
+                f.write(rendered_supplement_tex)
+            print(f"[Info] supplement source written to: {supplement_path}")
     except Exception as e:
         print(f"[Error] writing {tex_file}: {e}")
         return
@@ -537,6 +540,9 @@ def generate_report():
 
         print(f"[Success] PDF generated at {os.path.join(report_dir, basename)}.pdf")
 
+        if rendered_supplement_tex is None:
+            print("[Info] online supplement not built (BUILD_SUPPLEMENT = False)")
+            return
         supplement_basename, _ = os.path.splitext(supplement_file)
         for i in (1, 2):
             proc = run_proc(

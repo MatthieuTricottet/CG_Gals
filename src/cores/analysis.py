@@ -63,13 +63,27 @@ class Populations:
         self.core_configs = self.ntx.select()
         self.cores = S.members_of(self.pool, self.core_configs)
         self.broad = S.members_of(self.pool, pd.DataFrame({"host": self.pool.host.unique(), "n": 4}))
-        self.cg_iso = self.cg[self.cg.iso]
-        self.cg_other = self.cg[~self.cg.iso]
-        # Whole ordinary groups of 4-6 members, all within three magnitudes.
-        whole = self.pool[self.pool.Ntot.between(4, 6) & self.pool.Ntot.eq(self.pool.Nelig)].copy()
-        whole["unit"] = whole.host
-        self.rg = configuration_frame(whole)
-        self.disjoint = self.cores[~self.cores.host.isin(self.rg.host)]
+        # Isolation populations.  Adopted definition ("elig"): a configuration is
+        # whole when its host has no other eligible member; whole ordinary groups
+        # are the pool groups with four to six eligible members.  The stricter
+        # definition ("tot") also forbids fainter members, whose detection
+        # depends on distance in the flux-limited SDSS.
+        self.wholeness = {}
+        for key, flag, rg_mask in [
+            ("elig", "iso", self.pool.Nelig.between(4, 6)),
+            ("tot", "iso_tot", self.pool.Ntot.between(4, 6) & self.pool.Ntot.eq(self.pool.Nelig)),
+        ]:
+            whole = self.pool[rg_mask].copy()
+            whole["unit"] = whole.host
+            rg = configuration_frame(whole)
+            self.wholeness[key] = dict(
+                cg_whole=self.cg[self.cg[flag]],
+                cg_other=self.cg[~self.cg[flag]],
+                rg=rg,
+                disjoint=self.cores[~self.cores.host.isin(rg.host)],
+            )
+        w = self.wholeness["elig"]
+        self.cg_iso, self.cg_other, self.rg, self.disjoint = w["cg_whole"], w["cg_other"], w["rg"], w["disjoint"]
 
     def verify_reference(self) -> dict:
         ref = S.reference_selection()
@@ -114,7 +128,8 @@ def selection_summary(P: Populations) -> dict:
             median_Ntot=float(tg.Ntot.median()),
             median_halo=float(tg.halo.median()),
             below_200=int((tg.dm < 200).sum()),
-            isolated=int((tg.n == tg.Ntot).sum()),
+            whole_elig=int((tg.n == tg.Nelig).sum()),
+            whole_tot=int((tg.n == tg.Ntot).sum()),
             cells=S.cell_table(tg),
         ),
         cores=S.describe_selection(P.core_configs, tg) | dict(cells=S.cell_table(P.core_configs)),
@@ -141,6 +156,17 @@ def selection_summary(P: Populations) -> dict:
         cg_le6=int((cgN <= 6).sum()),
         cores_le6=int((coN <= 6).sum()),
     )
+    # What the Lim halo mass measures: correlations over the parent hosts.
+    h = P.pc.groupby("host").agg(halo=("halo", "first"), MB=("M_BGG", "first"), logN=("logN", "first"), logLhost=("logLhost", "first"))
+    out["halo_proxy"] = dict(
+        hosts=int(len(h)),
+        corr_M_BGG=float(h.halo.corr(h.MB)),
+        corr_logN=float(h.halo.corr(h.logN)),
+        corr_logLhost=float(h.halo.corr(h.logLhost)),
+    )
+    for key, df in [("cg", P.cg), ("cores", P.cores)]:
+        g = df.groupby("unit").first()
+        out["halo_proxy"][key] = dict(median_M_BGG=float(g.M_BGG.median()), median_logLhost=float(g.logLhost.median()))
     return out
 
 
@@ -240,8 +266,6 @@ def morphology_ladder(P: Populations, freeze: dict | None, boot: M.CommonBootstr
         "cores_ctx": boot.draws(M.panel(cg, cores), cols=BASE + CONTEXT),
         "cg54_broad": boot.draws(M.panel(cg54, broad)),
         "cg54_cores": boot.draws(M.panel(cg54, cores)),
-        "cg4_vs_4": boot.draws(M.panel(cg54, cores[cores.n == 4])),
-        "cgplus_vs_plus": boot.draws(M.panel(cg[cg.n > 4], cores[cores.n > 4])),
     }
     for key, x in draws.items():
         d[key] = M.CommonBootstrap.summary(x)
@@ -251,10 +275,58 @@ def morphology_ladder(P: Populations, freeze: dict | None, boot: M.CommonBootstr
         "context_inclusion_cores": ("cores_ctx", "cores"),
         "adding_rich_cg_broad": ("broad", "cg54_broad"),
         "adding_rich_cg_cores": ("cores", "cg54_cores"),
-        "richer_minus_quartets": ("cgplus_vs_plus", "cg4_vs_4"),
     }.items():
         d[key] = M.CommonBootstrap.summary(draws[a] - draws[b])
     return dict(models=rows, n_free=nfree, historical=hist, bootstrap=d, n_boot=boot.n)
+
+
+def multiplicity(P: Populations, boot: M.CommonBootstrap) -> dict:
+    """E-class contrast by multiplicity, with the cores matched separately.
+
+    The 138 matched cores cannot be split by N: with one core per host, the
+    hosts able to provide a compact quintet or sextet (the richest) go to the
+    N >= 5 cells, which leaves poorer hosts for the quartet cells.  Quartets
+    and richer configurations are therefore matched independently, each with
+    the size (and, for N = 5-6, multiplicity) quotas of its own compact groups.
+    """
+
+    cg, pool, tg = P.cg, P.pool, P.targets
+    out = {}
+    draws = {}
+    for key, ns, mode in [("quartets", (4,), "T"), ("richer", (5, 6), "NT")]:
+        sel = S.QuotaSelector(P.capped[P.capped.n.isin(ns)], tg[tg.n.isin(ns)], mode).select()
+        a, b = cg[cg.n.isin(ns)], S.members_of(pool, sel)
+        u = M.panel(a, b)
+        out[key] = dict(
+            selection=S.describe_selection(sel, tg[tg.n.isin(ns)]),
+            cg=int(a.unit.nunique()),
+            E=M.fit(u, "E", BASE),
+            E_context=M.fit(u, "E", BASE + CONTEXT),
+            DS=M.try_fit(u, "DS", BASE),
+            sersic=M.try_fit(u, "sersic", BASE),
+        )
+        draws[key] = (boot.draws(u), boot.draws(u, cols=BASE + CONTEXT))
+    out["richer_minus_quartets"] = M.CommonBootstrap.summary(draws["richer"][0] - draws["quartets"][0])
+    out["richer_minus_quartets_context"] = M.CommonBootstrap.summary(draws["richer"][1] - draws["quartets"][1])
+
+    # The split of the 138 matched cores, kept to document its bias.
+    cores = P.cores
+    up = M.panel(cg, cores).assign(plus=lambda x: (x.n > 4).astype(float))
+    out["split_138"] = dict(
+        quartets=M.fit(M.panel(cg[cg.n == 4], cores[cores.n == 4]), "E", BASE),
+        richer=M.fit(M.panel(cg[cg.n > 4], cores[cores.n > 4]), "E", BASE),
+        p_interaction=M.fit(up, "E", BASE + ["plus"], slope="plus")["p_interaction"],
+    )
+    # Host composition: the quartet core (BGG + 3 nearest) of the hosts that
+    # the matched selection assigned to N = 4 or to N >= 5.
+    comp = {}
+    cfg = P.core_configs
+    for key, hosts in [("assigned_4", cfg[cfg.n == 4].host), ("assigned_5_6", cfg[cfg.n > 4].host)]:
+        q = S.members_of(pool, pd.DataFrame({"host": hosts.to_numpy(), "n": 4}))
+        s = q[(q.sat == 1)].dropna(subset=["mass", "E"])
+        comp[key] = dict(hosts=int(len(hosts)), n_E=int(s.E.sum()), n_es=int(len(s)), frac_E=float(s.E.mean()), median_Nelig=float(q.groupby("unit").Nelig.first().median()))
+    out["split_138"]["host_quartets"] = comp
+    return out
 
 
 def host_context(P: Populations) -> dict:
@@ -269,6 +341,9 @@ def host_context(P: Populations) -> dict:
         ("context", BASE + CONTEXT),
         ("full", BASE + CONTEXT + ["ld", "n", "lr"]),
         ("total_richness", BASE + ["logNtot"]),
+        # Summed luminosity of the eligible host members instead of halo mass.
+        ("host_luminosity", BASE + ["logLhost"]),
+        ("richness_host_luminosity", BASE + ["logN", "logLhost"]),
     ]:
         out[key] = M.fit(M.panel(cg, cores), "E", cols)
     groups = {}
@@ -278,6 +353,7 @@ def host_context(P: Populations) -> dict:
             median_Nelig=float(g.Nelig.median()),
             median_Ntot=float(g.Ntot.median()),
             median_halo=float(g.halo.median()),
+            median_logLhost=float(g.logLhost.median()),
             median_sigma=float(g.sigma.median()),
             q25_Nelig=float(g.Nelig.quantile(0.25)),
             q75_Nelig=float(g.Nelig.quantile(0.75)),
@@ -311,26 +387,35 @@ def sensitivity(P: Populations, alternatives: dict) -> dict:
         )
     # 150 random-priority selections with the same crossed quotas.
     rng = np.random.default_rng(SEED)
-    ests, ests_ctx, p_int = [], [], []
+    ests, ests_ctx = [], []
     m = len(P.core_configs)
     for _ in range(150):
         sel = P.ntx.q.iloc[P.ntx.solve(m, rng.random(len(P.ntx.q)))]
-        mm = S.members_of(P.pool, sel)
-        uu = M.panel(cg, mm).assign(plus=lambda x: (x.n > 4).astype(float))
+        uu = M.panel(cg, S.members_of(P.pool, sel))
         ests.append(M.fit(uu, "E", BASE)["estimate"])
         ests_ctx.append(M.fit(uu, "E", BASE + CONTEXT)["estimate"])
-        try:
-            p_int.append(M.fit(uu, "E", BASE + ["plus"], slope="plus")["p_interaction"])
-        except M.Unestimable:
-            p_int.append(np.nan)
     out["random_selections"] = dict(
         n=150,
         median=float(np.median(ests)),
         p05=float(np.quantile(ests, 0.05)),
         p95=float(np.quantile(ests, 0.95)),
         median_context=float(np.median(ests_ctx)),
-        median_p_interaction=float(np.nanmedian(p_int)),
     )
+    # Cores restricted to hosts no richer than a cap, same NTX rule: 8 is the
+    # upper quartile of the CG host richness, 12 about its 90th percentile.
+    out["richness_capped"] = {}
+    for cap in (8, 12):
+        sel = S.QuotaSelector(P.capped[P.capped.Nelig <= cap], P.targets, "NTX").select()
+        uu = M.panel(cg, S.members_of(P.pool, sel))
+        out["richness_capped"][str(cap)] = dict(
+            cap=cap,
+            hosts=int(len(sel)),
+            median_Nelig=float(sel.Nelig.median()),
+            median_size=float(sel.dm.median()),
+            E=M.fit(uu, "E", BASE),
+            E_context=M.fit(uu, "E", BASE + CONTEXT),
+        )
+    out["cg_Nelig_quantiles"] = {str(q): float(P.targets.Nelig.quantile(q)) for q in (0.5, 0.75, 0.9)}
     # Weights, crowding, whole groups.
     cells = size_bin(P.targets.dm) * 3 + P.targets.n.to_numpy() - 4
     share_cg = np.bincount(cells, minlength=12) / len(P.targets)
@@ -344,17 +429,21 @@ def sensitivity(P: Populations, alternatives: dict) -> dict:
     out["n_close_removed"] = dict(cg=int(((u.close == 1) & (u.cg == 1)).sum()), ctrl=int(((u.close == 1) & (u.cg == 0)).sum()))
     out["non_split_84"] = M.fit(M.panel(S.non_split_groups(P.pc, P.reg), cores), "E", BASE)
     out["without_whole_groups"] = M.fit(M.panel(cg, P.disjoint), "E", BASE)
-    # Multiplicity classes.
-    out["quartets"] = M.fit(M.panel(cg[cg.n == 4], cores[cores.n == 4]), "E", BASE)
-    out["quartets_context"] = M.fit(M.panel(cg[cg.n == 4], cores[cores.n == 4]), "E", BASE + CONTEXT)
-    out["richer"] = M.fit(M.panel(cg[cg.n > 4], cores[cores.n > 4]), "E", BASE)
-    out["richer_context"] = M.fit(M.panel(cg[cg.n > 4], cores[cores.n > 4]), "E", BASE + CONTEXT)
-    up = u.assign(plus=(u.n > 4).astype(float))
-    out["interaction"] = M.fit(up, "E", BASE + ["plus"], slope="plus")
-    out["interaction_context"] = M.fit(up, "E", BASE + CONTEXT + ["plus"], slope="plus")
-    for y in ["DS", "sersic"]:
-        out[f"interaction_{y}"] = M.fit(up, y, BASE + ["plus"], slope="plus")
-    # Missing morphology: extreme assignments.
+    # Missing morphology: who the unclassified satellites are, then the
+    # adjusted contrast under extreme assignments.
+    out["missing_class"] = {}
+    for key, df in [("cg", cg), ("cores", cores)]:
+        s = df[(df.sat == 1) & df.mass.notna()]
+        miss = s[s.E.isna()]
+        out["missing_class"][key] = dict(
+            n=int(len(miss)),
+            of=int(len(s)),
+            frac=float(len(miss) / len(s)),
+            n_Q=int(miss.Q.notna().sum()),
+            frac_Q=float(miss.Q.mean()),
+            n_DS=int(miss.DS.notna().sum()),
+            frac_DS=float(miss.DS.mean()),
+        )
     bounds = {}
     for key, (vc, vt) in {"low": (0.0, 1.0), "high": (1.0, 0.0)}.items():
         x = u[u.mass.notna()].copy()
@@ -487,11 +576,9 @@ def _arms(a, b, c, d):
     return u
 
 
-def isolation(P: Populations) -> dict:
-    cg, rg, disj = P.cg, P.rg, P.disjoint
-    u = _arms(P.cg_iso, P.cg_other, rg, disj)
+def _arm_table(arms) -> dict:
     table = {}
-    for i, (key, df) in enumerate(zip(M.ARMS, [P.cg_iso, P.cg_other, rg, disj])):
+    for key, df in zip(M.ARMS, arms):
         g = df.groupby("unit").first()
         sat = df[(df.sat == 1)].dropna(subset=["mass", "E"])
         table[key] = dict(
@@ -506,8 +593,24 @@ def isolation(P: Populations) -> dict:
             max_size=float(g.dm.max()),
             median_halo=float(g.halo.median()),
             median_Nelig=float(g.Nelig.median()),
+            median_z=float(g.z.median()),
         )
-    out = dict(table=table)
+    return table
+
+
+def isolation(P: Populations) -> dict:
+    """Whole groups against embedded configurations, compact and ordinary.
+
+    The adopted definition counts eligible members only (``P.wholeness['elig']``);
+    the stricter one (no other member at all) is reported as a sensitivity test.
+    """
+
+    W = P.wholeness["elig"]
+    arms = [W["cg_whole"], W["cg_other"], W["rg"], W["disjoint"]]
+    cg, rg = P.cg, W["rg"]
+    u = _arms(*arms)
+    table = _arm_table(arms)
+    out = dict(definition="no other eligible member", table=table)
     out["raw"] = M.four_arm_bootstrap(u, "E")
     out["adjusted"] = {
         "mass_z": M.four_arm_adjusted(u, ["mass", "z"], "E"),
@@ -517,20 +620,49 @@ def isolation(P: Populations) -> dict:
     out["other_outcomes"] = {y: M.four_arm_bootstrap(u, y)["satellites"] for y in ["DS", "Q", "sersic"]}
     out["other_outcomes_adjusted"] = {y: M.four_arm_adjusted(u, ["mass", "z"], y)["contrasts"]["interaction"] for y in ["DS", "Q", "sersic"]}
 
-    # Multiplicity mix: reweight whole ordinary groups to the 6/2/1 mix of the isolated CGs.
-    iso_mix = P.cg_iso.groupby("unit").n.first().value_counts()
+    # Stricter definition: no other member of any luminosity in the host.
+    T = P.wholeness["tot"]
+    arms_t = [T["cg_whole"], T["cg_other"], T["rg"], T["disjoint"]]
+    ut = _arms(*arms_t)
+    out["strict"] = dict(
+        definition="no other member",
+        table=_arm_table(arms_t),
+        raw=M.four_arm_bootstrap(ut, "E")["satellites"]["contrasts"],
+        adjusted=M.four_arm_adjusted(ut, ["mass", "z"], "E")["contrasts"],
+    )
+    # The three regimes of compact groups and the two of whole ordinary groups.
+    regimes = {}
+    cgu = cg.groupby("unit").first()
+    for key, mask in [
+        ("cg_no_other_member", cgu.n.eq(cgu.Ntot)),
+        ("cg_fainter_members_only", cgu.n.eq(cgu.Nelig) & cgu.n.lt(cgu.Ntot)),
+        ("cg_other_eligible_members", cgu.n.lt(cgu.Nelig)),
+    ]:
+        units = cgu.index[mask]
+        s = cg[cg.unit.isin(units) & (cg.sat == 1)].dropna(subset=["mass", "E"])
+        regimes[key] = dict(groups=int(mask.sum()), n_E=int(s.E.sum()), n_es=int(len(s)), frac_E=float(s.E.mean()), median_z=float(cgu.z[mask].median()), median_halo=float(cgu.halo[mask].median()))
+    rgu = rg.groupby("unit").first()
+    for key, mask in [("rg_no_other_member", rgu.Ntot.eq(rgu.Nelig)), ("rg_fainter_members", rgu.Ntot.gt(rgu.Nelig))]:
+        units = rgu.index[mask]
+        s = rg[rg.unit.isin(units) & (rg.sat == 1)].dropna(subset=["mass", "E"])
+        regimes[key] = dict(groups=int(mask.sum()), n_E=int(s.E.sum()), n_es=int(len(s)), frac_E=float(s.E.mean()), median_z=float(rgu.z[mask].median()), median_halo=float(rgu.halo[mask].median()))
+    out["regimes"] = regimes
+
+    # Multiplicity mix: reweight whole ordinary groups to the mix of the whole CGs.
+    cg_iso = W["cg_whole"]
+    iso_mix = cg_iso.groupby("unit").n.first().value_counts()
     rgs = rg[(rg.sat == 1)].dropna(subset=["mass", "E"])
     gmix = rg.groupby("unit").n.first().value_counts()
-    w = rgs.n.map(lambda n: iso_mix.get(n, 0) / len(P.cg_iso.unit.unique()) / (gmix[n] / gmix.sum()))
+    w = rgs.n.map(lambda n: iso_mix.get(n, 0) / cg_iso.unit.nunique() / (gmix[n] / gmix.sum()))
     out["rg_reweighted_frac_E"] = float(np.average(rgs.E, weights=w))
     lo, hi = table["cg_whole"]["min_size"], table["cg_whole"]["max_size"]
     gsz = rg.groupby("unit").dm.first()
     out["size_support"] = dict(cg_iso_range=[lo, hi], rg_in_range=int(gsz.between(lo, hi).sum()), rg_below_200=int((gsz < 200).sum()), rg4_below_200=int(((gsz < 200) & (rg.groupby("unit").n.first() == 4)).sum()))
 
-    # Pairs: each whole ordinary group with a configuration of the same N
-    # in another, non-whole host (|log size difference| <= 0.08 dex).
+    # Pairs: each whole ordinary group with a configuration of the same N in a
+    # host with more eligible members (|log size difference| <= 0.08 dex).
     pr = P.prefixes[(P.prefixes.n >= 4) & (P.prefixes.n <= 6)]
-    partial = pr[~pr.host.isin(rg.host) & (pr.n < pr.Ntot)]
+    partial = pr[~pr.host.isin(rg.host) & (pr.n < pr.Nelig)]
     whole = rg.groupby("unit").agg(host=("host", "first"), n=("n", "first"), dm=("dm", "first")).reset_index(drop=True)
     pairs = S.pair_configurations(whole, partial, 0.08)
     right = S.members_of(P.pool, pairs.rename(columns={"partial": "host"})[["host", "n"]])
@@ -539,53 +671,51 @@ def isolation(P: Populations) -> dict:
     res["median_size_partial"] = float(pairs.dm_partial.median())
     res["adjusted_mass_z"] = M.fit(M.panel(rg[rg.host.isin(pairs.whole)], right), "E", ["mass", "z"])
     out["rg_pairs"] = res
-    cgw = P.cg_iso.groupby("unit").agg(host=("host", "first"), n=("n", "first"), dm=("dm", "first")).reset_index(drop=True)
-    cgo = P.cg_other.groupby("unit").agg(host=("host", "first"), n=("n", "first"), dm=("dm", "first")).reset_index(drop=True)
+    cgw = cg_iso.groupby("unit").agg(host=("host", "first"), n=("n", "first"), dm=("dm", "first")).reset_index(drop=True)
+    cgo = W["cg_other"].groupby("unit").agg(host=("host", "first"), n=("n", "first"), dm=("dm", "first")).reset_index(drop=True)
     cpairs = S.pair_configurations(cgw, cgo, 0.08)
-    res_cg, _ = M.paired_fraction_difference(P.cg_iso, P.cg_other, cpairs)
+    res_cg, _ = M.paired_fraction_difference(cg_iso, W["cg_other"], cpairs)
     out["cg_pairs"] = res_cg
 
-    # Fixed-radius discs (200 kpc), with and without fainter extra members.
+    # Fixed-radius discs (200 kpc) under both definitions.
     cols = ["mass", "z", "lr", "lum1", "halo"]
     b = P.pool[P.pool.r <= 200].copy()
     b["unit"] = b.host
     b = configuration_frame(b)
     a = cg[cg.r <= 200]
-    ud = _arms(a[a.iso], a[~a.iso], b[b.host.isin(rg.host)], b[~b.host.isin(rg.host)])
-    out["disc_200"] = dict(raw=M.four_arm_bootstrap(ud, "E")["satellites"]["contrasts"]["interaction"], adjusted=M.four_arm_adjusted(ud, cols, "E")["contrasts"]["interaction"], n_iso=int(ud[ud.arm == 0].dropna(subset=["mass", "E"]).shape[0]))
-    # Whole if every eligible member of the host belongs to the configuration.
-    iso3 = a.n.eq(a.Nelig)
-    rg3 = P.pool[P.pool.Nelig.between(4, 6)].host.unique()
-    ud3 = _arms(a[iso3], a[~iso3], b[b.host.isin(rg3)], b[~b.host.isin(rg3)])
-    out["disc_200_fainter_allowed"] = dict(
-        n_cg_whole=int(cg.groupby("unit").apply(lambda x: x.n.iloc[0] == x.Nelig.iloc[0], include_groups=False).sum()),
-        adjusted=M.four_arm_adjusted(ud3, cols, "E")["contrasts"]["interaction"],
-    )
+    for key, flag, defn in [("disc_200", "iso", W), ("disc_200_strict", "iso_tot", T)]:
+        hosts = defn["rg"].host.unique()
+        ud = _arms(a[a[flag]], a[~a[flag]], b[b.host.isin(hosts)], b[~b.host.isin(hosts)])
+        out[key] = dict(
+            raw=M.four_arm_bootstrap(ud, "E")["satellites"]["contrasts"]["interaction"],
+            adjusted=M.four_arm_adjusted(ud, cols, "E")["contrasts"]["interaction"],
+            n_iso=int(ud[ud.arm == 0].dropna(subset=["mass", "E"]).shape[0]),
+        )
     return out
 
 
 def within_host(P: Populations) -> dict:
-    """Conditional logit of E on CG membership within the non-isolated hosts."""
+    """Conditional logit of E on CG membership among the eligible satellites of
+    the hosts of embedded CGs (BGGs and fainter members excluded)."""
 
     from statsmodels.discrete.conditional_models import ConditionalLogit
 
     hosts = P.cg_other.host.unique()
-    m = P.pc[P.pc.host.isin(hosts)].copy()
+    m = P.pc[P.pc.host.isin(hosts) & P.pc.eligible & (P.pc.rank_M > 1)].copy()
     m["member"] = m.objid.isin(P.cg.objid).astype(float)
+    m["logr"] = np.log10(m.r)
     out = {}
-    # Projected distance to the host BGG in kpc, as in the first Paper II draft.
-    for key, cols in [("mass_rank", ["mass", "rank_M"]), ("mass_rank_radius", ["mass", "rank_M", "r"])]:
+    for key, cols in [("mass_rank", ["mass", "rank_M"]), ("mass_rank_logr", ["mass", "rank_M", "logr"]), ("mass_rank_r", ["mass", "rank_M", "r"])]:
         w = m.dropna(subset=["E", *cols])
-        keep = w.groupby("host").E.transform("nunique") > 1
-        w = w[keep]
+        w = w[w.groupby("host").E.transform("nunique") > 1]
         X = w[["member", *cols]].astype(float).copy()
         for c in cols:
             X[c] = (X[c] - X[c].mean()) / X[c].std(ddof=0)
         res = ConditionalLogit(w.E.to_numpy(float), X.to_numpy(), groups=w.host.to_numpy()).fit(method="bfgs", disp=False, maxiter=500)
         b, se = res.params[0], res.bse[0]
-        out[key] = dict(odds_ratio=float(np.exp(b)), low=float(np.exp(b - M.Z95 * se)), high=float(np.exp(b + M.Z95 * se)), p=float(res.pvalues[0]), n=int(len(w)), hosts=int(w.host.nunique()))
-    # Radial overlap between members and non-members among classified eligible satellites.
-    sat = m[(m.rank_M > 1) & m.eligible & m.E.notna() & m.mass.notna()]
+        out[key] = dict(odds_ratio=float(np.exp(b)), low=float(np.exp(b - M.Z95 * se)), high=float(np.exp(b + M.Z95 * se)), p=float(res.pvalues[0]), n=int(len(w)), members=int(w.member.sum()), hosts=int(w.host.nunique()))
+    # Radial overlap between members and non-members in the same sample.
+    sat = m.dropna(subset=["E", "mass"])
     overlap = 0
     for _, q in sat.groupby("host"):
         a, b = q[q.member == 1].r, q[q.member == 0].r

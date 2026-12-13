@@ -251,7 +251,7 @@ def describe_selection(v: pd.DataFrame, targets: pd.DataFrame) -> dict:
         median_Nelig=float(v.Nelig.median()),
         median_Ntot=float(v.Ntot.median()),
         median_halo=float(v.halo.median()),
-        whole_groups=int((v.n == v.Ntot).sum()),
+        whole_groups=int((v.n == v.Nelig).sum()),
     )
 
 

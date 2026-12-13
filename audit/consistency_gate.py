@@ -143,7 +143,13 @@ def check_headline_traceability(tex: str) -> None:
     expect_signed(ladder["cg75_cores"], "CG vs matched cores, satellite E")
     expect_signed(ladder["cg75_cores_context"], "CG vs matched cores with host context")
     expect_signed(res["ladder"]["bootstrap"]["broad_to_cores"], "broad-to-cores change")
-    expect_signed(res["isolation"]["raw"]["satellites"]["contrasts"]["interaction"], "isolation difference of gaps")
+    iso = res["isolation"]["adjusted"]["mass_z"]["contrasts"]
+    expect_signed(iso["cg_whole_minus_other"], "whole minus embedded CGs (mass, z)")
+    expect_signed(iso["interaction"], "isolation difference of gaps (mass, z)")
+    mult = res["multiplicity"]
+    expect_signed(mult["quartets"]["E"], "CG quartets vs separately matched core quartets")
+    expect_signed(mult["richer"]["E"], "richer CGs vs separately matched richer cores")
+    expect_signed(res["sensitivity"]["richness_capped"]["8"]["E"], "cores in hosts with Nelig <= 8")
     if not res["selection"]["reference"]["fingerprint_matches"]:
         fail("core selection differs from the December 2026 reference")
     else:

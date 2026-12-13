@@ -40,8 +40,17 @@ the December 2026 reference fingerprint (`data/cores_reference_20261213.json`).
 The design is documented in `docs/PAPER_II_EXPLORATION_COEURS_20261213.md`.
 The template reads `output/cores/results.json` as the context key `K`.
 The previous four-member version of the manuscript (CG4 against Control4B,
-Control4C and RG4) is preserved at tag `pre-paper-ii-cores`; the online
-supplement template still describes that version.
+Control4C and RG4) is preserved at tag `pre-paper-ii-cores`. Its online
+supplement (`src/paper_template/online_supplement_template.tex`) describes that
+version only and is no longer built (`BUILD_SUPPLEMENT = False` in
+`src/config.py`).
+
+Conventions of the cores revision: a configuration is *whole* when no other
+member of its Lim–Tempel host lies within three magnitudes of the BGG (fainter
+members allowed, since the volume is complete only for eligible members); the
+stricter definition without any other member is a sensitivity test.
+Multiplicity classes are compared with cores selected separately for each class
+(`analysis.multiplicity`), never by splitting the 138 matched cores.
 
 ## Repository layout
 
@@ -82,9 +91,9 @@ pytest                                 # invariants and render smoke tests
 
 `python -m src.main` honours the flags in `src/config.py`
 (`RENDER_PAPER_ONLY = True` renders the paper from the existing JSON without
-re-running analyses). The paper and its online diagnostic supplement are
-compiled to `output/paper/paper.pdf` and
-`output/paper/online_supplement.pdf` (pdflatex + bibtex required). Every
+re-running analyses). The paper is compiled to `output/paper/paper.pdf`
+(pdflatex + bibtex required; the online supplement only when
+`BUILD_SUPPLEMENT` is set). Every
 stochastic step uses a fixed, documented
 seed; `output/results.json` and `output/results_build.json` are regenerated
 by the pipeline and feed the Jinja2 template — never edit

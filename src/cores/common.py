@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from astropy.coordinates import angular_separation
-from astropy.cosmology import FlatLambdaCDM, Planck15
+from astropy.cosmology import FlatLambdaCDM
 from scipy.interpolate import interp1d
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -150,6 +150,8 @@ def parent_catalogue() -> pd.DataFrame:
     pc["Nelig"] = gh.eligible.transform("sum").astype(int)
     pc["logN"] = np.log10(pc.Nelig)
     pc["logNtot"] = np.log10(pc.Ntot)
+    # Summed r-band luminosity of the eligible host members (volume-complete).
+    pc["logLhost"] = np.log10(pc.Lum.where(pc.eligible, 0.0).groupby(pc.host).transform("sum"))
     pc["lum1"] = (4.68 - pc.M_BGG) / 2.5
     pc["mass"] = pc.lgm_tot_p50.where(pc.lgm_tot_p50.between(5, 14))
     pc["m2"] = (pc.mass - 10.5) ** 2
@@ -200,13 +202,13 @@ def parent_catalogue() -> pd.DataFrame:
     pc["bpt"] = bpt.bpt_class.to_numpy()
 
     # Sizes: Simard et al. (2011) pure-Sersic fits through the DR7 bridge, and
-    # SDSS Petrosian radii; physical sizes use the same conversion as Paper II.
+    # SDSS Petrosian radii; physical sizes use the cosmology of the separations.
     sizes = pd.read_csv(DATA / "sdss_size_columns.csv", dtype={"dr7objid": "string"}).set_index("objid")
     simard = pd.read_csv(DATA / "simard2011_subset.csv", dtype={"dr7objid": "string"}).set_index("dr7objid")
     pc["dr7"] = pc.objid.map(sizes.dr7objid).replace("0", pd.NA)
     for col in ["petroR50_r", "petroR50Err_r", "petroR90_r"]:
         pc[col] = pc.objid.map(sizes[col])
-    scale = Planck15.kpc_proper_per_arcmin(pc.z.to_numpy()).value / 60
+    scale = COSMO.kpc_proper_per_arcmin(pc.z.to_numpy()).value / 60
     phot = pc.petroR50_r.gt(0) & pc.petroR90_r.gt(pc.petroR50_r) & pc.petroR50Err_r.gt(0)
     pc["ap"] = np.log10(1.5 / pc.petroR50_r.where(pc.petroR50_r > 0))
     pc["conc"] = (pc.petroR90_r / pc.petroR50_r).where(phot)
@@ -276,7 +278,11 @@ def configuration_frame(members: pd.DataFrame, unit: str = "unit") -> pd.DataFra
     q["ld"] = np.log10(q.dm / 150.0)
     q["lR"] = np.log10(q.R.where(q.R > 0) / 150.0)
     q["lr"] = np.log10(q.r.where(q.r > 0) / 150.0)
-    q["iso"] = q.n.eq(q.Ntot)
+    # Whole configurations: no other eligible member in the host (fainter ones
+    # allowed, since the volume is complete only within three magnitudes of the
+    # BGG); ``iso_tot`` is the stricter definition with no other member at all.
+    q["iso"] = q.n.eq(q.Nelig)
+    q["iso_tot"] = q.n.eq(q.Ntot)
     return q
 
 
