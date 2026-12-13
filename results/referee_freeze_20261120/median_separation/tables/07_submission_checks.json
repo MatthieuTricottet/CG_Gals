@@ -600,5 +600,437 @@
     "n": 650
    }
   }
+ },
+ "predefence": {
+  "aligned": {
+   "aligned_in_window": 42,
+   "aligned_systems": 56,
+   "full": {
+    "cg_n": 154,
+    "control_n": 1833,
+    "difference": 15.400354388425107,
+    "high": 22.959978340735688,
+    "hosts": 754,
+    "low": 7.840730436114527,
+    "n": 1987,
+    "quartets": 754,
+    "reference_n": 154,
+    "status": "ok"
+   },
+   "separate_slopes": {
+    "cg_n": 116,
+    "control_n": 520,
+    "difference": 4.657096603737804,
+    "high": 14.717757281140148,
+    "hosts": 244,
+    "low": -5.4035640736645405,
+    "n": 636,
+    "quartets": 244,
+    "reference_n": 79,
+    "status": "ok"
+   },
+   "systems": 62,
+   "window_no_separation": {
+    "cg_n": 116,
+    "control_n": 520,
+    "difference": 5.500904351185182,
+    "high": 15.512513611563705,
+    "hosts": 244,
+    "low": -4.510704909193343,
+    "n": 636,
+    "quartets": 244,
+    "reference_n": 79,
+    "status": "ok"
+   }
+  },
+  "alternative_morphology": {
+   "bootstrap_sizes": {
+    "ds18_early|full": {
+     "failures": 0,
+     "hosts": 695,
+     "n": 1709
+    },
+    "ds18_early|separate_slopes": {
+     "failures": 0,
+     "hosts": 230,
+     "n": 588
+    },
+    "sersic_early|full": {
+     "failures": 0,
+     "hosts": 751,
+     "n": 2029
+    },
+    "sersic_early|separate_slopes": {
+     "failures": 0,
+     "hosts": 246,
+     "n": 660
+    }
+   },
+   "ds18_early": {
+    "coverage": {
+     "CG4": 0.8279569892473119,
+     "Control4C": 0.7373162636320532
+    },
+    "full": {
+     "cg_n": 154,
+     "control_n": 1555,
+     "difference": 12.731606244824995,
+     "high": 20.562844448493657,
+     "hosts": 695,
+     "low": 4.900368041156332,
+     "n": 1709,
+     "quartets": 699,
+     "reference_n": 154,
+     "status": "ok"
+    },
+    "local_cg_satellites": 79,
+    "paired_reduction": {
+     "draws": 4999,
+     "estimate": 12.833832844131761,
+     "high": 19.325040150285275,
+     "low": 6.398561968208831,
+     "p_cross": 0.0004
+    },
+    "separate_slopes": {
+     "cg_n": 123,
+     "control_n": 465,
+     "difference": -0.09749376861966086,
+     "high": 9.724496015176392,
+     "hosts": 230,
+     "low": -9.919483552415713,
+     "n": 588,
+     "quartets": 232,
+     "reference_n": 79,
+     "status": "ok"
+    },
+    "window_no_separation": {
+     "cg_n": 123,
+     "control_n": 465,
+     "difference": 0.1306993333482276,
+     "high": 9.671237979464673,
+     "hosts": 230,
+     "low": -9.409839312768217,
+     "n": 588,
+     "quartets": 232,
+     "reference_n": 79,
+     "status": "ok"
+    }
+   },
+   "elliptical": {
+    "coverage": {
+     "CG4": 0.9139784946236559,
+     "Control4C": 0.8691322901849218
+    },
+    "full": {
+     "cg_n": 170,
+     "control_n": 1833,
+     "difference": 14.40830059442722,
+     "high": 21.50667281219337,
+     "hosts": 755,
+     "low": 7.309928376661073,
+     "n": 2003,
+     "quartets": 760,
+     "reference_n": 170,
+     "status": "ok"
+    },
+    "separate_slopes": {
+     "cg_n": 130,
+     "control_n": 520,
+     "difference": 3.975590171806187,
+     "high": 13.33132773645822,
+     "hosts": 247,
+     "low": -5.3801473928458465,
+     "n": 650,
+     "quartets": 249,
+     "reference_n": 85,
+     "status": "ok"
+    },
+    "window_no_separation": {
+     "cg_n": 130,
+     "control_n": 520,
+     "difference": 4.764537806519476,
+     "high": 14.124848459033245,
+     "hosts": 247,
+     "low": -4.595772845994295,
+     "n": 650,
+     "quartets": 249,
+     "reference_n": 85,
+     "status": "ok"
+    }
+   },
+   "sersic_early": {
+    "coverage": {
+     "CG4": 0.9408602150537635,
+     "Control4C": 0.8790896159317212
+    },
+    "full": {
+     "cg_n": 175,
+     "control_n": 1854,
+     "difference": 8.214492868582141,
+     "high": 14.213083311574293,
+     "hosts": 751,
+     "low": 2.2159024255899897,
+     "n": 2029,
+     "quartets": 756,
+     "reference_n": 175,
+     "status": "ok"
+    },
+    "local_cg_satellites": 88,
+    "paired_reduction": {
+     "draws": 4999,
+     "estimate": 9.329876997303538,
+     "high": 14.65257010654566,
+     "low": 4.157598244766112,
+     "p_cross": 0.0004
+    },
+    "separate_slopes": {
+     "cg_n": 134,
+     "control_n": 526,
+     "difference": -1.1620528990063272,
+     "high": 7.00184422386895,
+     "hosts": 246,
+     "low": -9.325950021881605,
+     "n": 660,
+     "quartets": 248,
+     "reference_n": 88,
+     "status": "ok"
+    },
+    "window_no_separation": {
+     "cg_n": 134,
+     "control_n": 526,
+     "difference": -0.4657625801628984,
+     "high": 7.535152478010329,
+     "hosts": 246,
+     "low": -8.466677638336126,
+     "n": 660,
+     "quartets": 248,
+     "reference_n": 88,
+     "status": "ok"
+    }
+   }
+  },
+  "isolation": {
+   "control4c_fail_fraction": 0.8774509803921569,
+   "control4c_pass_minus_fail": {
+    "cg_n": 65,
+    "control_n": 455,
+    "difference": -9.931772668244099,
+    "high": 1.6526784413771782,
+    "hosts": 202,
+    "low": -21.516223777865378,
+    "n": 520,
+    "quartets": 202,
+    "reference_n": 65,
+    "status": "ok"
+   },
+   "control4c_pass_minus_fail_richness": {
+    "cg_n": 65,
+    "control_n": 455,
+    "difference": -5.455988090213287,
+    "high": 5.946210800560225,
+    "hosts": 202,
+    "low": -16.8581869809868,
+    "n": 520,
+    "quartets": 202,
+    "reference_n": 65,
+    "status": "ok"
+   },
+   "isolation_term": {
+    "separate_slopes": {
+     "high": 1.1849047352667519,
+     "low": 0.4314337739450986,
+     "odds_ratio": 0.7149880570342085,
+     "p": 0.19205428117372625
+    },
+    "separate_slopes_richness": {
+     "high": 1.312080651758572,
+     "low": 0.48262946656896605,
+     "odds_ratio": 0.7957693039152118,
+     "p": 0.36910087999381436
+    }
+   },
+   "quartet_hosts": {
+    "CG4": {
+     "N_Lim_4": 6,
+     "N_Lim_at_most_6": 13,
+     "median_N_Lim": 9.0,
+     "median_Rmed_kpc": 148.4391897,
+     "median_host_mass": 13.20403811,
+     "quartets": 47
+    },
+    "Control4C|fail": {
+     "N_Lim_4": 2,
+     "N_Lim_at_most_6": 27,
+     "median_N_Lim": 12.0,
+     "median_Rmed_kpc": 160.9508825,
+     "median_host_mass": 13.15217101,
+     "quartets": 179
+    },
+    "Control4C|pass": {
+     "N_Lim_4": 2,
+     "N_Lim_at_most_6": 13,
+     "median_N_Lim": 6.0,
+     "median_Rmed_kpc": 160.9741688,
+     "median_host_mass": 12.97628978,
+     "quartets": 25
+    }
+   },
+   "quartets": {
+    "CG4": {
+     "passing": 41,
+     "total": 47
+    },
+    "Control4C": {
+     "passing": 25,
+     "total": 204
+    }
+   },
+   "satellites": {
+    "CG4|fail": {
+     "E": 8,
+     "fE": 0.5714285714285714,
+     "hosts": 6,
+     "n": 14
+    },
+    "CG4|pass": {
+     "E": 60,
+     "fE": 0.5172413793103449,
+     "hosts": 39,
+     "n": 116
+    },
+    "Control4C|fail": {
+     "E": 225,
+     "fE": 0.4945054945054945,
+     "hosts": 177,
+     "n": 455
+    },
+    "Control4C|pass": {
+     "E": 25,
+     "fE": 0.38461538461538464,
+     "hosts": 25,
+     "n": 65
+    }
+   },
+   "with_isolation_and_richness": {
+    "separate_slopes": {
+     "cg_n": 130,
+     "control_n": 520,
+     "difference": 8.923177678989719,
+     "high": 22.325117619616936,
+     "hosts": 247,
+     "low": -4.478762261637498,
+     "n": 650,
+     "quartets": 249,
+     "reference_n": 85,
+     "status": "ok"
+    },
+    "window_no_separation": {
+     "cg_n": 130,
+     "control_n": 520,
+     "difference": 9.902125853229442,
+     "high": 23.076931772054,
+     "hosts": 247,
+     "low": -3.2726800655951127,
+     "n": 650,
+     "quartets": 249,
+     "reference_n": 85,
+     "status": "ok"
+    }
+   },
+   "with_isolation_term": {
+    "separate_slopes": {
+     "cg_n": 130,
+     "control_n": 520,
+     "difference": 9.870690356082317,
+     "high": 23.346657778292602,
+     "hosts": 247,
+     "low": -3.605277066127968,
+     "n": 650,
+     "quartets": 249,
+     "reference_n": 85,
+     "status": "ok"
+    },
+    "window_no_separation": {
+     "cg_n": 130,
+     "control_n": 520,
+     "difference": 11.353612484560028,
+     "high": 24.564993119395787,
+     "hosts": 247,
+     "low": -1.857768150275732,
+     "n": 650,
+     "quartets": 249,
+     "reference_n": 85,
+     "status": "ok"
+    }
+   },
+   "without_isolation_term": {
+    "separate_slopes": {
+     "cg_n": 130,
+     "control_n": 520,
+     "difference": 3.975590171806187,
+     "high": 13.33132773645822,
+     "hosts": 247,
+     "low": -5.3801473928458465,
+     "n": 650,
+     "quartets": 249,
+     "reference_n": 85,
+     "status": "ok"
+    },
+    "window_no_separation": {
+     "cg_n": 130,
+     "control_n": 520,
+     "difference": 4.764537806519476,
+     "high": 14.124848459033245,
+     "hosts": 247,
+     "low": -4.595772845994295,
+     "n": 650,
+     "quartets": 249,
+     "reference_n": 85,
+     "status": "ok"
+    }
+   }
+  },
+  "outer_bin": {
+   "bin_log_kpc": [
+    2.9999999999999996,
+    3.1999999999999993
+   ],
+   "outer": {
+    "classified_satellites": 10,
+    "fE": 0.6,
+    "hosts": 4,
+    "median_N_Lim": 13.0,
+    "median_Rmed_kpc": 1026.1153195360062,
+    "median_host_mass": 13.770144560035249,
+    "median_satellite_mass": 10.83091,
+    "quartets": 4
+   },
+   "outer_hosts": [
+    "Lim:1619",
+    "Lim:3602",
+    "Lim:387",
+    "Lim:962"
+   ],
+   "preceding": {
+    "classified_satellites": 114,
+    "fE": 0.2894736842105263,
+    "hosts": 42,
+    "median_N_Lim": 7.0,
+    "median_Rmed_kpc": 690.7466072673933,
+    "median_host_mass": 13.426882968307769,
+    "median_satellite_mass": 10.26778,
+    "quartets": 42
+   },
+   "rest": {
+    "classified_satellites": 1823,
+    "fE": 0.40647284695556773,
+    "hosts": 699,
+    "median_N_Lim": 9.0,
+    "median_Rmed_kpc": 289.715887942858,
+    "median_host_mass": 13.160823180168777,
+    "median_satellite_mass": 10.20469,
+    "quartets": 699
+   }
+  }
  }
 }

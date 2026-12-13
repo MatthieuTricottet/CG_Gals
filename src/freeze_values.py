@@ -210,6 +210,9 @@ def _spectral(table: pd.DataFrame) -> dict:
         "all_satellites": {
             "exact_common": pick("satellites", "strong_exact", "baseline", "none", "common"),
             "quenched_common": pick("satellites", "quenched", "baseline", "none", "common"),
+            "quenched_separate": pick("satellites", "quenched", "baseline", "none", "interaction"),
+            "quenched_es_common": pick("satellites", "quenched", "morphology", "none", "common"),
+            "quenched_es_separate": pick("satellites", "quenched", "morphology", "none", "interaction"),
         },
         "intermediate_mass": {
             "exact_common": pick(mid, "strong_exact", "baseline", "none", "common"),
