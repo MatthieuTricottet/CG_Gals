@@ -134,9 +134,8 @@
 \begin{document}
 <% macro sgn(x, nd=1) -%><% set s = x|fmth(nd) %><% if s != 'n/a' and not s.startswith('-') and s|float != 0 %>+<% endif %><< s >><%- endmacro %>
 <% macro ci(m, nd=1) -%>\(<< sgn(m['estimate'], nd) >>\)~points (95\% CI \([<< sgn(m['low'], nd) >>, << sgn(m['high'], nd) >>]\))<%- endmacro %>
-<# Compact 95% CI: estimate with the distances to the upper and lower bounds as super- and subscripts. #>
-<% macro ofs(d, nd=1, lower=false) -%><% set s = d|fmth(nd) %><% if s|float == 0 %><< '-' if lower else '+' >><< s|replace('-', '') >><% elif s.startswith('-') %><< s >><% else %>+<< s >><% endif %><%- endmacro %>
-<% macro iv(est, lo, hi, nd=1) -%><% set up = ofs(hi - est, nd) %><% set dn = ofs(lo - est, nd, true) %><< sgn(est, nd) >><% if up[1:] == dn[1:] and up[0] == '+' and dn[0] == '-' %>\pm<< up[1:] >><% else %>^{<< up >>}_{<< dn >>}<% endif %><%- endmacro %>
+<# Compact 95% CI: estimate with the lower and upper bounds as sub- and superscripts. #>
+<% macro iv(est, lo, hi, nd=1) -%><< sgn(est, nd) >>_{<< sgn(lo, nd) >>}^{<< sgn(hi, nd) >>}<%- endmacro %>
 <% macro cib(m, nd=1) -%>\(<< iv(m['estimate'], m['low'], m['high'], nd) >>\)<%- endmacro %>
 <% macro cic(m, nd=1) -%>\(<< iv(m['estimate'], m['low'], m['high'], nd) >>\)<%- endmacro %>
 <% macro orci(m, key='odds_ratio', nd=2) -%>\(<< m[key]|fmt(nd) >>\) (95\% CI \([<< m['low']|fmt(nd) >>, << m['high']|fmt(nd) >>]\))<%- endmacro %>
@@ -330,7 +329,7 @@ Our primary outcome is the E class of satellites, among satellites with a stella
 
 We compare each property between the CG galaxies and the galaxies of a comparison sample with a logistic model for binary outcomes and a linear model for continuous ones. The model contains an indicator of CG membership and common slopes for the standardised covariates: stellar mass, redshift, the logarithm of the total \(r\)-band luminosity of the configuration, and its velocity dispersion, estimated with the gapper \citep{Wainer&Thissen76,Beers+90} on the redshifts of its members. Configuration luminosity and velocity dispersion are computed on the members of each CG or core. In the \emph{context} model we add the logarithm of \(\Nelig\) of the host group and its halo mass. Size models add a quadratic term in stellar mass, H\(\alpha\) models the morphology and the fibre-to-galaxy size ratio, and the quenched fraction at fixed morphology adds the E class.
 
-The reported contrast is the standardised difference, averaged over the observed covariates of the CG galaxies, between the predicted outcome of these galaxies and their prediction in the comparison sample (CG minus comparison), expressed in percentage points (points) for binary outcomes. Standard errors are clustered on the physical Lim--Tempel group and propagated with the delta method. Differences between contrasts that share the CGs, such as the change from broad to matched cores, use a common bootstrap of the host groups (<< L['n_boot'] >> draws), and the four-population isolation comparisons use host bootstraps within each population (<< K['meta']['n_boot_isolation'] >> draws). The satellite E class is the primary outcome; the other properties form a secondary family, for which we report Benjamini--Hochberg adjusted values \citep{BenjaminiHochberg1995}. We report 95\% confidence intervals (CIs), written \(x^{+a}_{-b}\) for an interval \([x-b,\,x+a]\) around the estimate \(x\) (or \(x\pm a\) when \(a=b\)) when space is short, and two-sided \(p\)-values, and we do not interpret a non-significant difference as equality: we state instead the range of differences allowed by the interval. Appendix~\ref{app:stat_conventions} details the conventions.
+The reported contrast is the standardised difference, averaged over the observed covariates of the CG galaxies, between the predicted outcome of these galaxies and their prediction in the comparison sample (CG minus comparison), expressed in percentage points (points) for binary outcomes. Standard errors are clustered on the physical Lim--Tempel group and propagated with the delta method. Differences between contrasts that share the CGs, such as the change from broad to matched cores, use a common bootstrap of the host groups (<< L['n_boot'] >> draws), and the four-population isolation comparisons use host bootstraps within each population (<< K['meta']['n_boot_isolation'] >> draws). The satellite E class is the primary outcome; the other properties form a secondary family, for which we report Benjamini--Hochberg adjusted values \citep{BenjaminiHochberg1995}. We report 95\% confidence intervals (CIs), written \(x_{\ell}^{u}\) for an estimate \(x\) with interval \([\ell,\,u]\) when space is short, and two-sided \(p\)-values, and we do not interpret a non-significant difference as equality: we state instead the range of differences allowed by the interval. Appendix~\ref{app:stat_conventions} details the conventions.
 
 \section{Results}\label{sec:results}
 
@@ -447,6 +446,7 @@ We thank Eugenia \diazg{} for her contributions to this work. This publication u
 
 \begin{table}
 \centering
+\renewcommand{\arraystretch}{1.35}
 \caption{Selection rules for the cores.}
 \label{tab:rules}
 \tabcolsep=2pt
@@ -500,6 +500,7 @@ Table~\ref{tab:sensitivity} lists the satellite E-class contrast between CGs and
 
 \begin{table*}
 \centering
+\renewcommand{\arraystretch}{1.35}
 \caption{Sensitivity of the satellite E-class contrast.}
 \label{tab:sensitivity}
 \begin{tabular}{lrrr}
@@ -510,7 +511,7 @@ Variant & \(n_{\rm CG}/n_{\rm c}\) & Base & Context \\
 <% endfor %>
 \hline
 \end{tabular}
-\tablefoot{Contrasts in percentage points; the \(\pm\) values are the half-widths of the 95\% CIs. \(n_{\rm CG}/n_{\rm c}\): satellites with an E/S class and all covariates in each arm. Context adds \(\log\Nelig\) and halo mass. Radial and disc variants use the BGG luminosity, halo mass, and individual distance to the BGG as covariates; the discs contain all eligible satellites within the given radius of the BGG. Over 150 alternative selections with the same quotas the base contrast spans \(<< sgn(SEN['random_selections']['p05']) >>\) to \(<< sgn(SEN['random_selections']['p95']) >>\) (5th--95th percentiles); leave-one-host-out estimates span \(<< sgn(SEN['leave_one_host_out']['min']) >>\) to \(<< sgn(SEN['leave_one_host_out']['max']) >>\).}
+\tablefoot{Contrasts in percentage points, with the bounds of the 95\% CIs as subscripts and superscripts. \(n_{\rm CG}/n_{\rm c}\): satellites with an E/S class and all covariates in each arm. Context adds \(\log\Nelig\) and halo mass. Radial and disc variants use the BGG luminosity, halo mass, and individual distance to the BGG as covariates; the discs contain all eligible satellites within the given radius of the BGG. Over 150 alternative selections with the same quotas the base contrast spans \(<< sgn(SEN['random_selections']['p05']) >>\) to \(<< sgn(SEN['random_selections']['p95']) >>\) (5th--95th percentiles); leave-one-host-out estimates span \(<< sgn(SEN['leave_one_host_out']['min']) >>\) to \(<< sgn(SEN['leave_one_host_out']['max']) >>\).}
 \end{table*}
 
 \section{Galaxy properties}\label{app:battery}
@@ -520,6 +521,7 @@ Table~\ref{tab:battery} lists the adjusted contrasts of Fig.~\ref{fig:properties
 <% set props = [('E', 'GZ1 E', 1), ('DS', 'DS18 \\(T\\le0\\)', 1), ('sersic', 'S\\\'ersic \\(n_g>2.5\\)', 1), ('Q', 'Quenched', 1), ('Q_E', 'Quenched \\(|\\) E/S', 1), ('ha_E_ap', 'Strong H\\(\\alpha\\) \\(|\\) E/S, ap.', 1), ('agn', 'AGN-like', 1), ('lssfr', '\\(\\log\\)\\,sSFR (dex)', 2), ('dn4000', '\\(D_n4000\\)', 3), ('sim', '\\(\\log R_{e,r}\\) (dex)', 3), ('petro', '\\(\\log R_{50,r}\\) (dex)', 3), ('conc', '\\(R_{90,r}/R_{50,r}\\)', 2)] %>
 \begin{table*}
 \centering
+\renewcommand{\arraystretch}{1.35}
 \caption{Adjusted contrasts of galaxy properties.}
 \label{tab:battery}
 \tabcolsep=4pt
@@ -532,7 +534,7 @@ Property & Satellites & BGGs & Satellites & Satellites \\
 <% endfor %>
 \hline
 \end{tabular}
-<% set nr = PR['cores|E|sat'] %><% set nb = PR['cores|E|BGG'] %><% set nw = PR['broad|E|sat'] %><% set nh = PR['historical|E|sat'] %>\tablefoot{Contrasts (CG minus comparison); the \(\pm\) values are the half-widths of the 95\% CIs. Binary classes in percentage points. For the GZ1 class the numbers of CG and comparison galaxies are << nr['n_cg'] >>/<< nr['n_ctrl'] >>, << nb['n_cg'] >>/<< nb['n_ctrl'] >>, << nw['n_cg'] >>/<< nw['n_ctrl'] >>, and << nh['n_cg'] >>/<< nh['n_ctrl'] >> in the four columns. Conditional rows add the GZ1 E/S class and, for H\(\alpha\), the ratio of the fibre radius to \(R_{50,r}\) as covariates; size models add a quadratic term in stellar mass. AGN-like fractions are not modelled for BGGs. None of the << BH['n_tests'] >> secondary contrasts against the cores (including the all-galaxy versions not shown) has a Benjamini--Hochberg adjusted value below << BH['min_q']|fmt(2) >>.}
+<% set nr = PR['cores|E|sat'] %><% set nb = PR['cores|E|BGG'] %><% set nw = PR['broad|E|sat'] %><% set nh = PR['historical|E|sat'] %>\tablefoot{Contrasts (CG minus comparison), with the bounds of the 95\% CIs as subscripts and superscripts; binary classes in percentage points. For the GZ1 class the numbers of CG and comparison galaxies are << nr['n_cg'] >>/<< nr['n_ctrl'] >>, << nb['n_cg'] >>/<< nb['n_ctrl'] >>, << nw['n_cg'] >>/<< nw['n_ctrl'] >>, and << nh['n_cg'] >>/<< nh['n_ctrl'] >> in the four columns. Conditional rows add the GZ1 E/S class and, for H\(\alpha\), the ratio of the fibre radius to \(R_{50,r}\) as covariates; size models add a quadratic term in stellar mass. AGN-like fractions are not modelled for BGGs. None of the << BH['n_tests'] >> secondary contrasts against the cores (including the all-galaxy versions not shown) has a Benjamini--Hochberg adjusted value below << BH['min_q']|fmt(2) >>.}
 \end{table*}
 
 \section{Isolation details}\label{app:isolation}
