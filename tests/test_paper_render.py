@@ -6,6 +6,7 @@ headline numbers come from output/cores/results.json.
 """
 
 import os
+import re
 
 import pytest
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -50,6 +51,9 @@ def test_template_renders_the_cores_revision():
         assert section in tex
     for name in ["fig_cores_selection.pdf", "fig_cores_ladder.pdf", "fig_cores_isolation.pdf"]:
         assert name in tex
+    # Compact intervals use x^{+a}_{-b} (or x \pm a), never "x [lo, hi]".
+    assert not re.search(r"\\;\[[-+]?\d", tex)
+    assert re.search(r"\^\{\+\d[\d.]*\}_\{-\d[\d.]*\}", tex)
     main = K["ladder"]["models"]["cg75_cores"]
     assert f"{main['estimate']:+.1f}" in tex
     assert f"{K['selection']['cores']['hosts']} cores" in tex
