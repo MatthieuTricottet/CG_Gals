@@ -3,21 +3,45 @@
 Analysis pipeline and manuscript source for *"Are galaxies in compact groups
 special?"* (Tricottet & Mamon, in prep.), the companion paper to
 [Tricottet, Mamon & Díaz-Giménez 2025, A&A 699, A329](https://doi.org/10.1051/0004-6361/202451727)
-(Paper I). It compares the member galaxies of 62 non-split compact groups of
-four galaxies (CG4, 248 galaxies, from the HMCG catalogue of
-Díaz-Giménez et al. 2018) against three control samples drawn from the
-Lim et al. (2017) group catalogue:
+(Paper I).
 
-| Sample | Definition | Groups (after Lim 3688 removal) |
+## Cores revision (branch `paper-ii-cores`, December 2026)
+
+The current manuscript compares galaxies rather than groups, so it no longer
+fixes the multiplicity to four. It compares the satellites of 75 compact
+groups of four to six galaxies (HMCG catalogue of Díaz-Giménez et al. 2018;
+non-split, sharing the BGG of their Lim–Tempel host, all members within
+3 mag of the BGG) with ordinary-group **cores**: the BGG and its N−1 nearest
+eligible companions, in 622 Lim–Tempel groups that share no galaxy with any
+of the 462 HMCG systems.
+
+| Sample | Definition | Configurations |
 |---|---|---|
-| Control4B | four brightest members of each parent group | 698 |
-| Control4C | BGG + three closest projected companions among members within 3 mag of the BGG | 703 |
-| RG4 | regular groups of exactly four members | 56 |
+| CGs | HMCG systems with N = 4/5/6 (54/17/4) | 75 (250 satellites) |
+| Matched cores | one core per group, N within size bins matched by integer programming | 138 (459 satellites) |
+| Broad cores | BGG + 3 nearest eligible companions in every pool group | 622 |
+| Whole ordinary groups | pool groups of 4–6 members, all eligible (isolation study) | 102 |
 
-Control groups containing any CG4 galaxy are excluded, as in Paper I.
-`Control4C` is regenerated from the parent catalogue by
-`src/sample_construction.py`; the audit record for the 2026 statistical
-refactor lives in `audit/` and `CHANGES.md`.
+The code lives in `src/cores/` (`registry.py` HMCG funnel, `selection.py`
+cores and ILP, `models.py` standardised contrasts and bootstraps,
+`analysis.py` every reported analysis, `figures.py` the five figures):
+
+```bash
+./.venv_clean/bin/python -m src.cores.run        # output/cores/results.json + CSV tables (~1 min)
+./.venv_clean/bin/python -m src.cores.figures    # output/cores/figures/*.pdf
+./.venv_clean/bin/python -m src.main             # renders the paper (RENDER_PAPER_ONLY)
+```
+
+`python -m src.cores.run --quick` uses 199 bootstrap draws for fast checks;
+`--rebuild-registry` rebuilds `data/hmcg_registry.csv` from the HMCG inputs and
+the full Lim–Tempel catalogue (`LIM_TEMPEL`, default
+`../CG_Gals_old/data/Lim-Tempel_Gals.csv`). The selection is checked against
+the December 2026 reference fingerprint (`data/cores_reference_20261213.json`).
+The design is documented in `docs/PAPER_II_EXPLORATION_COEURS_20261213.md`.
+The template reads `output/cores/results.json` as the context key `K`.
+The previous four-member version of the manuscript (CG4 against Control4B,
+Control4C and RG4) is preserved at tag `pre-paper-ii-cores`; the online
+supplement template still describes that version.
 
 ## Repository layout
 
@@ -26,6 +50,7 @@ CG_Gals/
 ├── data/                 # input catalogues (CG4, controls, parent PC, caches)
 │   └── attic/            # retired files — never read by code
 ├── src/                  # analysis pipeline
+│   ├── cores/            # Paper II cores revision (samples, models, figures)
 │   ├── main.py           # entry point: analyses + paper rendering
 │   ├── config.py         # paths, flags (REBUILD_SAMPLE, RENDER_PAPER_ONLY, ...)
 │   ├── identity.py       # canonical objid/group identity layer

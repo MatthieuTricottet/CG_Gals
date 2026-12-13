@@ -9,11 +9,12 @@ Checks that
    `p<10^{-6}`, no unrendered Jinja markers, and `-9999` only inside the two
    methods sentences that legitimately document the MPA-JHU missing-value
    flag;
-2. the galaxy/group counts quoted in the paper match the committed data
-   files (recomputed independently here, not read from the JSON);
-3. headline numbers in the rendered TeX trace back to `results.json` /
-   `results_build.json` (spot-checked for the primary contrasts, the
-   matched group-level effect, and the sample counts).
+2. the compact-group and core counts quoted in the paper match the galaxy
+   table of the cores revision (output/cores/galaxies.csv, recomputed here,
+   not read from the JSON) and the HMCG registry;
+3. headline contrasts in the rendered TeX trace back to
+   output/cores/results.json, and the core selection is the December 2026
+   reference selection.
 
 Exit code 0 = gate passed. Used by tests/test_consistency_gate.py.
 """
@@ -31,6 +32,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEX = os.path.join(BASE, "output", "paper", "paper.tex")
 RESULTS = os.path.join(BASE, "output", "results.json")
 BUILD = os.path.join(BASE, "output", "results_build.json")
+CORES = os.path.join(BASE, "output", "cores", "results.json")
 
 FAILURES: list[str] = []
 
@@ -97,77 +99,55 @@ def check_vocabulary(tex: str) -> None:
 
 
 def check_sample_counts(tex: str) -> None:
-    data = os.path.join(BASE, "data")
-    cg_groups = pd.read_csv(os.path.join(data, "CG4_Groups.csv"))
-    cg_gals = pd.read_csv(os.path.join(data, "CG4_Gals.csv"))
-    nonsplit = cg_groups.loc[cg_groups["Class"] != "Split", "Group"]
+    """Counts of the cores revision, recomputed from the galaxy table."""
+
+    galaxies = pd.read_csv(os.path.join(BASE, "output", "cores", "galaxies.csv"))
+    registry = pd.read_csv(os.path.join(BASE, "data", "hmcg_registry.csv"))
+    cores_results = json.load(open(CORES))
+    cg = galaxies[galaxies.population == "CG"]
+    cores = galaxies[galaxies.population == "core"]
+    broad = galaxies[galaxies.population == "broad4"]
     counts = {
-        "CG4 groups (non-split)": int(nonsplit.nunique()),
-        "CG4 galaxies (non-split)": int(cg_gals["Group"].isin(nonsplit).sum()),
+        "compact groups": (int(cg.unit.nunique()), cores_results["funnel"]["total"]["final"]),
+        "registry final systems": (int(registry["final"].sum()), cores_results["funnel"]["total"]["final"]),
+        "compact-group satellites": (int((cg.sat == 1).sum()), cores_results["funnel"]["galaxies"]["final_satellites"]),
+        "matched cores": (int(cores.host.nunique()), cores_results["selection"]["cores"]["hosts"]),
+        "core satellites": (int((cores.sat == 1).sum()), cores_results["selection"]["cores"]["satellites"]),
+        "broad-core groups": (int(broad.host.nunique()), cores_results["selection"]["control_hosts"]),
     }
-    for name, expected_groups in [("Control4B", None), ("Control4C", None),
-                                  ("RG4", None)]:
-        frame = pd.read_csv(os.path.join(data, f"{name}_Gals.csv"))
-        frame = frame[frame["Group"] != 3688]
-        counts[f"{name} groups"] = int(frame["Group"].nunique())
-        counts[f"{name} galaxies"] = int(len(frame))
-
-    build = json.load(open(BUILD))
-    expectations = {
-        "CG4_Groups_nonsplit_N": counts["CG4 groups (non-split)"],
-        "CG4_Gals_nonsplit_N": counts["CG4 galaxies (non-split)"],
-        "Control4B_Groups_N": counts["Control4B groups"],
-        "Control4C_Groups_N": counts["Control4C groups"],
-        "RG4_Groups_N": counts["RG4 groups"],
-        "Control4B_Gals_N": counts["Control4B galaxies"],
-        "Control4C_Gals_N": counts["Control4C galaxies"],
-        "RG4_Gals_N": counts["RG4 galaxies"],
-    }
-    for key, expected in expectations.items():
-        got = build.get(key)
-        if got != expected:
-            fail(f"{key}: JSON has {got}, data files give {expected}")
+    for name, (recomputed, reported) in counts.items():
+        if recomputed != reported:
+            fail(f"{name}: galaxy table gives {recomputed}, results.json {reported}")
         else:
-            ok(f"{key} = {expected} matches the data files")
-
-    # the group counts must also appear verbatim in the rendered text
-    for key in ["Control4B_Groups_N", "Control4C_Groups_N", "RG4_Groups_N"]:
-        if str(expectations[key]) not in tex:
-            fail(f"count {expectations[key]} ({key}) not found in paper.tex")
-    ok("sample counts appear in the rendered text")
+            ok(f"{name} = {recomputed} matches the galaxy table")
+        if not re.search(rf"\b{recomputed}\b", tex):
+            fail(f"count {recomputed} ({name}) not found in paper.tex")
+    ok("sample counts checked against the rendered text")
 
 
 def check_headline_traceability(tex: str) -> None:
-    results = json.load(open(RESULTS))
-    es = results.get("extended_specialness", {})
+    res = json.load(open(CORES))
 
-    def expect_in_tex(value, digits, label):
-        if value is None:
+    def expect_signed(model, label):
+        if model is None:
             return
-        formatted = f"{value:.{digits}f}"
-        if formatted not in tex:
-            fail(f"{label} = {formatted} (results.json) not found in paper.tex")
-        else:
-            ok(f"{label} = {formatted} traces to results.json")
+        for key in ["estimate", "low", "high"]:
+            formatted = f"{model[key]:+.1f}"
+            if formatted not in tex:
+                fail(f"{label} {key} = {formatted} (cores results) not found in paper.tex")
+                return
+        ok(f"{label} = {model['estimate']:+.1f} traces to output/cores/results.json")
 
-    contrasts = es.get("primary_contrasts", {}).get("contrasts", {})
-    for control in ["Control4B", "Control4C", "RG4"]:
-        model = contrasts.get(control, {}).get("elliptical_all", {})
-        expect_in_tex(model.get("cg4_odds_ratio"), 2,
-                      f"primary elliptical OR vs {control}")
-
-    group_level = es.get("matched_controls", {}).get("group_level", {})
-    expect_in_tex(group_level.get("delta_smooth_satellite_fraction"), 3,
-                  "group-level matched smooth-satellite difference")
-
-    sweep = es.get("morphology_threshold_sweep", {})
-    if sweep.get("or_range"):
-        expect_in_tex(sweep["or_range"][0], 2, "threshold-sweep OR minimum")
-
-    host = es.get("host_controlled", {})
-    model = host.get("models", {}).get("elliptical", {})
-    expect_in_tex(model.get("cg_member_odds_ratio"), 2,
-                  "within-host elliptical OR")
+    ladder = res["ladder"]["models"]
+    expect_signed(ladder["cg75_broad"], "CG vs broad cores, satellite E")
+    expect_signed(ladder["cg75_cores"], "CG vs matched cores, satellite E")
+    expect_signed(ladder["cg75_cores_context"], "CG vs matched cores with host context")
+    expect_signed(res["ladder"]["bootstrap"]["broad_to_cores"], "broad-to-cores change")
+    expect_signed(res["isolation"]["raw"]["satellites"]["contrasts"]["interaction"], "isolation difference of gaps")
+    if not res["selection"]["reference"]["fingerprint_matches"]:
+        fail("core selection differs from the December 2026 reference")
+    else:
+        ok("core selection matches the December 2026 reference fingerprint")
 
 
 def main() -> int:

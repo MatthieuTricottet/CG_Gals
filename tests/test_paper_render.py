@@ -1,0 +1,59 @@
+"""Render smoke test for the Paper II manuscript (cores revision).
+
+The LaTeX build itself is exercised by the pipeline; here we only check that
+the Jinja template renders with the committed JSON outputs and that its
+headline numbers come from output/cores/results.json.
+"""
+
+import os
+
+import pytest
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
+from src import config as co
+from src import generate_report as gr
+
+
+def render():
+    build_data = gr._load_json(co.RESULTS_BUILD)
+    results_data = gr._load_json(co.RESULTS)
+    if not build_data or not results_data:
+        pytest.skip("results JSON files are unavailable")
+    ctx, _ = gr._build_render_context(build_data, results_data)
+    if not ctx.get("K"):
+        pytest.skip("cores analysis not run (python -m src.cores.run)")
+    env = Environment(
+        loader=FileSystemLoader(co.TEMPLATE_PATH),
+        undefined=StrictUndefined,
+        block_start_string="<%",
+        block_end_string="%>",
+        variable_start_string="<<",
+        variable_end_string=">>",
+        comment_start_string="<#",
+        comment_end_string="#>",
+    )
+    env.filters["fmt"] = gr._format_number
+    env.filters["pct"] = gr._format_percent
+    env.filters["fmth"] = gr._format_half_up
+    return env.get_template(co.TEMPLATE_FILE).render(ctx), ctx["K"]
+
+
+def test_template_renders_the_cores_revision():
+    tex, K = render()
+    assert "<<" not in tex and "<%" not in tex
+    for section in [
+        r"\subsection{Cores of ordinary groups}",
+        r"\subsection{Early-type satellites: from broad to matched cores}",
+        r"\subsection{Whole groups and embedded configurations}",
+        r"\section{Sensitivity of the main contrast}",
+    ]:
+        assert section in tex
+    for name in ["fig_cores_selection.pdf", "fig_cores_ladder.pdf", "fig_cores_isolation.pdf"]:
+        assert name in tex
+    main = K["ladder"]["models"]["cg75_cores"]
+    assert f"{main['estimate']:+.1f}" in tex
+    assert f"{K['selection']['cores']['hosts']} cores" in tex
+
+
+def test_latex_build_is_out_of_scope_here():
+    assert os.path.exists(os.path.join(co.TEMPLATE_PATH, co.TEMPLATE_FILE))

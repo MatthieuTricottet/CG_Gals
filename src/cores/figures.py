@@ -1,0 +1,292 @@
+"""Figures of the Paper II cores revision, drawn from output/cores/*.
+
+``python -m src.cores.figures`` redraws every figure from the stored JSON and
+CSV files without recomputing the analysis.
+"""
+
+from __future__ import annotations
+
+import json
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from .common import FIGURES, OUT, SEED, SIZE_BINS  # noqa: E402
+
+STYLE = {
+    "CG": dict(colour="#B2182B", marker="o", label="Compact groups"),
+    "core": dict(colour="#C88A00", marker="^", label="Cores"),
+    "broad4": dict(colour="#0072B2", marker="s", label="Broad cores"),
+    "whole_ordinary": dict(colour="#009E73", marker="D", label="Whole ordinary groups"),
+}
+EDGE = "#222222"
+SINGLE, DOUBLE = 3.46, 7.08
+
+plt.rcParams.update(
+    {
+        "font.size": 8,
+        "axes.labelsize": 8,
+        "axes.titlesize": 8,
+        "legend.fontsize": 7,
+        "xtick.labelsize": 7,
+        "ytick.labelsize": 7,
+        "font.family": "serif",
+        "mathtext.fontset": "stix",
+        "axes.linewidth": 0.6,
+        "xtick.direction": "in",
+        "ytick.direction": "in",
+        "xtick.top": True,
+        "ytick.right": True,
+        "savefig.bbox": "tight",
+        "savefig.pad_inches": 0.02,
+        "pdf.fonttype": 42,
+    }
+)
+
+
+def _load():
+    res = json.loads((OUT / "results.json").read_text())
+    gal = pd.read_csv(OUT / "galaxies.csv", dtype={"objid": "int64"})
+    cg = pd.read_csv(OUT / "cg_configurations.csv")
+    cores = pd.read_csv(OUT / "core_configurations.csv")
+    return res, gal, cg, cores
+
+
+def _ecdf(ax, x, **kw):
+    x = np.sort(np.asarray(x))
+    ax.step(np.r_[x[0], x], np.r_[0, np.arange(1, len(x) + 1) / len(x)], where="post", **kw)
+
+
+def fig_selection(res, gal, cg, cores):
+    """Mean pair separation, multiplicity by size bin and host richness."""
+
+    broad = gal[gal.population == "broad4"].groupby("unit").agg(dm=("dm", "first"), Nelig=("Nelig", "first"))
+    fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 2.15), gridspec_kw=dict(wspace=0.32))
+    ax = axes[0]
+    for key, d, ls in [("broad4", broad.dm, "--"), ("core", cores.dm, "-"), ("CG", cg.dm, "-")]:
+        st = STYLE[key]
+        short = {"broad4": "broad cores", "core": "cores", "CG": "CGs"}[key]
+        _ecdf(ax, d, color=st["colour"], lw=1.2 if key != "broad4" else 1.0, ls=ls, label=f"{short} ({len(d)})")
+    for b in SIZE_BINS:
+        ax.axvline(b, color="0.75", lw=0.5, zorder=0)
+    cap = res["selection"]["caps"]["dm"]
+    ax.axvline(cap, color="0.35", lw=0.6, ls=":", zorder=0)
+    ax.text(cap * 1.04, 0.62, "cap", fontsize=6.5, color="0.35", rotation=90, va="bottom")
+    ax.set_xscale("log")
+    ax.set_xlim(25, 1500)
+    ax.set_ylim(0, 1.02)
+    ax.set_xlabel(r"mean projected pair separation $\bar d$ (kpc)")
+    ax.set_ylabel("cumulative fraction")
+    ax.legend(loc="upper left", frameon=False, handlelength=1.2, fontsize=6.2, bbox_to_anchor=(-0.02, 0.9))
+    ax.text(0.03, 0.95, "(a)", transform=ax.transAxes, va="top")
+
+    ax = axes[1]
+    cells_cg = np.array(res["selection"]["cg"]["cells"], float)
+    cells_co = np.array(res["selection"]["cores"]["cells"], float)
+    labels = ["<100", "100–\n150", "150–\n200", r"$\geq$200"]
+    x = np.arange(4)
+    width = 0.36
+    hatches = ["", "////", "xxxx"]
+    for side, cells, off, key in [("CG", cells_cg, -width / 2 - 0.01, "CG"), ("cores", cells_co, width / 2 + 0.01, "core")]:
+        share = cells / cells.sum()
+        bottom = np.zeros(4)
+        for k, n in enumerate((4, 5, 6)):
+            ax.bar(x + off, share[:, k], width, bottom=bottom, color=STYLE[key]["colour"], alpha=[0.9, 0.55, 0.3][k], edgecolor=EDGE, lw=0.4, hatch=hatches[k], label=f"N = {n}" if side == "cores" else None)
+            bottom += share[:, k]
+    ax.set_xticks(x, labels)
+    ax.set_xlabel(r"$\bar d$ bin (kpc)")
+    ax.set_ylabel("fraction of configurations")
+    ax.set_ylim(0, 0.52)
+    handles = [plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=EDGE, lw=0.4, hatch=h) for h in hatches]
+    ax.legend(handles, ["N = 4", "N = 5", "N = 6"], loc="upper right", frameon=False, handlelength=1.2)
+    ax.text(0.03, 0.95, "(b)", transform=ax.transAxes, va="top")
+
+    ax = axes[2]
+    for key, d in [("broad4", broad.Nelig), ("core", cores.Nelig), ("CG", cg.Nelig)]:
+        st = STYLE[key]
+        _ecdf(ax, d, color=st["colour"], lw=1.2 if key != "broad4" else 1.0, ls="--" if key == "broad4" else "-")
+    ax.set_xscale("log")
+    ax.set_xlim(3.5, 200)
+    ax.set_ylim(0, 1.02)
+    ax.set_xlabel(r"eligible host members $N_{\rm elig}$")
+    ax.set_ylabel("cumulative fraction")
+    ax.text(0.97, 0.05, "(c)", transform=ax.transAxes, ha="right")
+    fig.savefig(FIGURES / "fig_cores_selection.pdf")
+    plt.close(fig)
+
+
+def fig_ladder(res):
+    """E-class satellite contrasts at fixed compact groups."""
+
+    L = res["ladder"]
+    m = L["models"]
+    alt = res["sensitivity"]["alternatives"]
+    hist = L.get("historical", {})
+    rows = []
+    if hist.get("full"):
+        rows.append(("Paper I quartets: 62 CG$_4$ vs 703 cores", hist["full"], None, "0.55"))
+        rows.append((r"  same, shared $\langle R_{ij}\rangle$ range", hist["window_no_separation"], None, "0.55"))
+        rows.append((r"  same, at $\langle R_{ij}\rangle$ = 150 kpc", hist["separate_slopes"], None, "0.55"))
+    rows.append(("54 CG$_4$ vs 622 broad cores", m["cg54_broad"], None, STYLE["broad4"]["colour"]))
+    rows.append(("75 CG vs 622 broad cores", m["cg75_broad"], m["cg75_broad_context"], STYLE["broad4"]["colour"]))
+    for key, lab in [("N179", "N only (179)"), ("N150", "N only, exact (150)"), ("T147", r"$\bar d$ only (147)"), ("NT147", r"N and $\bar d$ margins (147)")]:
+        rows.append((f"75 CG vs capped cores: {lab}", alt[key]["E"], dict(estimate=alt[key]["E_context"]), "#8C6D00"))
+    rows.append((r"75 CG vs 138 cores (N within $\bar d$ bins)", m["cg75_cores"], m["cg75_cores_context"], STYLE["core"]["colour"]))
+    fig, ax = plt.subplots(figsize=(SINGLE, 2.9))
+    y = np.arange(len(rows))[::-1]
+    for yi, (lab, a, b, col) in zip(y, rows):
+        ax.errorbar(a["estimate"], yi, xerr=[[a["estimate"] - a["low"]], [a["high"] - a["estimate"]]], fmt="o", ms=3.8, color=col, mec=EDGE, mew=0.5, elinewidth=0.9, capsize=1.5)
+        if b is not None:
+            ax.plot(b["estimate"], yi - 0.28, marker="o", ms=3.6, mfc="white", mec=col, mew=0.9, ls="none")
+    ax.axvline(0, color="0.4", lw=0.6)
+    ax.set_yticks(y, [r[0] for r in rows], fontsize=6.4)
+    ax.set_ylim(-2.1, len(rows) - 0.3)
+    ax.set_xlabel("satellite E-class difference (points)")
+    ax.plot([], [], "o", ms=3.6, color="0.3", mec=EDGE, mew=0.5, label="base model, 95% CI")
+    ax.plot([], [], "o", ms=3.6, mfc="white", mec="0.3", mew=0.9, label="+ host richness and halo mass")
+    ax.legend(loc="lower right", frameon=False, fontsize=6.0, handletextpad=0.3, ncol=2, columnspacing=0.8, bbox_to_anchor=(1.02, -0.02))
+    fig.savefig(FIGURES / "fig_cores_ladder.pdf")
+    plt.close(fig)
+
+
+def _bin_stats(df, y, edges, rng, B=500, kind="mean"):
+    out = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        s = df[(df.mass >= lo) & (df.mass < hi)].dropna(subset=[y])
+        if s.host.nunique() < 3:
+            out.append((np.nan,) * 4)
+            continue
+        hosts = s.host.unique()
+        groups = [s[s.host == h][y].to_numpy() for h in hosts]
+        f = np.mean if kind == "mean" else np.median
+        est = f(s[y])
+        bs = []
+        for _ in range(B):
+            pick = rng.integers(0, len(hosts), len(hosts))
+            bs.append(f(np.concatenate([groups[i] for i in pick])))
+        lo95, hi95 = np.quantile(bs, [0.16, 0.84])
+        out.append((s.mass.median(), est, lo95, hi95))
+    return np.array(out, float)
+
+
+def fig_mass_trends(gal):
+    """Satellite and BGG properties against stellar mass, compact groups and cores."""
+
+    rng = np.random.default_rng(SEED)
+    edges = np.array([9.0, 10.0, 10.5, 11.0, 12.5])
+    panels = [("E", "GZ1 E fraction", "mean", 100), ("Q", "quenched fraction", "mean", 100), ("sim", r"median $\log_{10}(R_{e,r}/{\rm kpc})$", "median", 1)]
+    fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 2.2), gridspec_kw=dict(wspace=0.3))
+    for ax, (y, lab, kind, mult) in zip(axes, panels):
+        for k, (key, off) in enumerate([("CG", -0.025), ("core", 0.025)]):
+            st = STYLE[key]
+            d = gal[(gal.population == key) & gal.mass.notna()]
+            sat = d[d.sat == 1]
+            if y == "E":
+                sat = sat[sat.E.notna()]
+            s = _bin_stats(sat, y, edges, rng, kind=kind)
+            ax.errorbar(s[:, 0] + off, mult * s[:, 1], yerr=[mult * (s[:, 1] - s[:, 2]), mult * (s[:, 3] - s[:, 1])], fmt=st["marker"] + "-", color=st["colour"], mec=EDGE, mew=0.5, ms=4, lw=0.9, elinewidth=0.8, capsize=1.2, label=f"{st['label']}, satellites")
+            b = d[d.sat == 0]
+            sb = _bin_stats(b, y, np.array([10.8, 12.5]), rng, kind=kind)
+            ax.errorbar(sb[:, 0] + off, mult * sb[:, 1], yerr=[mult * (sb[:, 1] - sb[:, 2]), mult * (sb[:, 3] - sb[:, 1])], fmt=st["marker"], mfc="white", color=st["colour"], mec=st["colour"], mew=0.9, ms=4.5, elinewidth=0.8, capsize=1.2, label=f"{st['label']}, BGGs")
+        ax.set_xlabel(r"$\log_{10}(M_\star/{\rm M}_\odot)$")
+        ax.set_ylabel(lab if mult == 1 else lab + " (%)")
+        ax.set_xlim(9.3, 11.75)
+    axes[0].legend(loc="upper left", frameon=False, fontsize=6.2, handletextpad=0.3)
+    for ax, t in zip(axes, "abc"):
+        ax.text(0.97, 0.05, f"({t})", transform=ax.transAxes, ha="right")
+    fig.savefig(FIGURES / "fig_cores_mass_trends.pdf")
+    plt.close(fig)
+
+
+def fig_properties(res):
+    """Adjusted contrasts of galaxy properties, compact groups minus cores."""
+
+    t = pd.DataFrame(res["properties"]["rows"])
+    t = t[t.status == "ok"]
+    binary = [("E", "GZ1 E class"), ("DS", r"DS18 $T\leq0$"), ("sersic", r"Sérsic $n_g>2.5$"), ("Q", "quenched"), ("Q_E", "quenched | E/S"), ("ha_E_ap", r"strong H$\alpha$ | E/S, aperture"), ("agn", "BPT AGN-like")]
+    cont = [("sim", r"$\log R_{e,r}$ (dex)"), ("petro", r"$\log R_{50,r}$ (dex)"), ("lssfr", r"$\log$ sSFR (dex)"), ("dn4000", r"$D_n4000$")]
+    fig, axes = plt.subplots(2, 1, figsize=(SINGLE, 3.9), gridspec_kw=dict(height_ratios=[len(binary), len(cont)], hspace=0.42))
+    series = [("cores", "sat", STYLE["core"]["colour"], "o", "full", "satellites vs cores", 0.22), ("cores", "BGG", STYLE["core"]["colour"], "s", "none", "BGGs vs cores", 0.0), ("broad", "sat", STYLE["broad4"]["colour"], "o", "full", "satellites vs broad cores", -0.22)]
+    for ax, items, unit in [(axes[0], binary, "points"), (axes[1], cont, "")]:
+        y = np.arange(len(items))[::-1]
+        for comp, pop, col, mk, fill, lab, off in series:
+            for yi, (key, _) in zip(y, items):
+                r = t[(t.comparison == comp) & (t["pop"] == pop) & (t.key == key)]
+                if r.empty:
+                    continue
+                r = r.iloc[0]
+                ax.errorbar(r.estimate, yi + off, xerr=[[r.estimate - r.low], [r.high - r.estimate]], fmt=mk, ms=3.4, color=col, mfc=col if fill == "full" else "white", mec=col if fill != "full" else EDGE, mew=0.7, elinewidth=0.8, capsize=1.2, alpha=0.95 if comp == "cores" else 0.6, label=lab if yi == y[0] else None)
+        ax.axvline(0, color="0.4", lw=0.6)
+        ax.set_yticks(y, [lab for _, lab in items], fontsize=6.6)
+        ax.set_ylim(-0.6, len(items) - 0.4)
+        ax.set_xlabel("difference" + (f" ({unit})" if unit else ""))
+    axes[0].legend(loc="lower center", frameon=False, fontsize=6.0, handletextpad=0.2, ncol=3, columnspacing=0.6, bbox_to_anchor=(0.32, 1.0))
+    fig.savefig(FIGURES / "fig_cores_properties.pdf")
+    plt.close(fig)
+
+
+def fig_isolation(res, gal):
+    """E fractions and sizes of the four populations of the isolation study."""
+
+    I = res["isolation"]
+    raw = I["raw"]["satellites"]
+    adj = I["adjusted"]["mass_z"]["fractions"]
+    arms = [("cg_whole", "whole\nCGs", "CG", True), ("cg_other", "other\nCGs", "CG", False), ("rg_whole", "whole\nordinary", "whole_ordinary", True), ("cores", "disjoint\ncores", "core", False)]
+    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.25), gridspec_kw=dict(wspace=0.28, width_ratios=[1, 1.25]))
+    ax = axes[0]
+    for i, (key, lab, sty, whole) in enumerate(arms):
+        st = STYLE[sty]
+        f = raw["fractions"][key]
+        lo, hi = raw["fraction_ci"][key]
+        ax.errorbar(i, f, yerr=[[f - lo], [hi - f]], fmt=st["marker"], ms=5, color=st["colour"], mfc=st["colour"] if not whole else "white", mec=st["colour"] if whole else EDGE, mew=0.9, capsize=2, elinewidth=0.9)
+        ax.plot(i + 0.22, adj[key], marker="x", color=st["colour"], ms=4.5, mew=1.0, ls="none")
+        n = I["table"][key]
+        ax.text(i, 3, f"{n['n_E']}/{n['n_es']}\n{n['hosts']} hosts", ha="center", va="bottom", fontsize=6.2)
+    ax.set_xticks(range(4), [a[1] for a in arms], fontsize=6.8)
+    ax.set_xlim(-0.5, 3.6)
+    ax.set_ylim(0, 75)
+    ax.set_ylabel("satellite GZ1 E fraction (%)")
+    ax.plot([], [], "o", color="0.3", mfc="0.3", mec=EDGE, ms=4, label="observed, host bootstrap 95% CI")
+    ax.plot([], [], "x", color="0.3", ms=4.5, label="adjusted for mass and redshift")
+    ax.legend(loc="upper right", frameon=False, fontsize=6.0, handletextpad=0.3)
+    ax.text(0.02, 0.95, "(a)", transform=ax.transAxes, va="top")
+
+    ax = axes[1]
+    g = gal.groupby(["population", "unit"]).agg(dm=("dm", "first"), iso=("iso", "first"), n=("n", "first"), host=("host", "first")).reset_index()
+    cg = g[g.population == "CG"]
+    rg = g[g.population == "whole_ordinary"]
+    co = g[(g.population == "core") & ~g.host.isin(rg.host)]
+    sets = [(cg[cg.iso], "CG", True, "whole CGs"), (cg[~cg.iso], "CG", False, "other CGs"), (rg, "whole_ordinary", True, "whole ordinary groups"), (co, "core", False, "disjoint cores")]
+    for i, (d, sty, whole, lab) in enumerate(sets):
+        st = STYLE[sty]
+        _ecdf(ax, d.dm, color=st["colour"], lw=1.2, ls="--" if whole else "-", label=f"{lab} ({len(d)})")
+    for b in SIZE_BINS:
+        ax.axvline(b, color="0.8", lw=0.5, zorder=0)
+    ax.set_xscale("log")
+    ax.set_xlim(25, 1500)
+    ax.set_ylim(0, 1.02)
+    ax.set_xlabel(r"mean projected pair separation $\bar d$ (kpc)")
+    ax.set_ylabel("cumulative fraction")
+    ax.legend(loc="lower center", frameon=False, fontsize=6.4, ncol=2, columnspacing=1.0, bbox_to_anchor=(0.5, 1.0))
+    ax.text(0.02, 0.95, "(b)", transform=ax.transAxes, va="top")
+    fig.savefig(FIGURES / "fig_cores_isolation.pdf")
+    plt.close(fig)
+
+
+def main():
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    res, gal, cg, cores = _load()
+    fig_selection(res, gal, cg, cores)
+    fig_ladder(res)
+    fig_mass_trends(gal)
+    fig_properties(res)
+    fig_isolation(res, gal)
+    print("figures written to", FIGURES)
+
+
+if __name__ == "__main__":
+    main()

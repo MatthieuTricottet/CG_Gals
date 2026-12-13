@@ -9,6 +9,7 @@ from jinja2 import (
     TemplateNotFound,
     TemplateSyntaxError,
 )
+import shutil
 import subprocess
 
 import numpy as np
@@ -339,6 +340,9 @@ def _build_render_context(build_data, results_data):
     ctx["freeze"] = freeze_values.load()
     # Checks added for the A&A submission (src/submission_checks.py).
     ctx["subm"] = _load_json(os.path.join(co.OUTPUT_PATH, "submission_checks.json"))
+    # Paper II revision on compact groups and ordinary-group cores
+    # (src/cores, ``python -m src.cores.run``).
+    ctx["K"] = _load_json(os.path.join(co.OUTPUT_PATH, "cores", "results.json"))
     _validate_render_context(ctx)
     return ctx, render_data
 
@@ -412,6 +416,11 @@ def generate_report():
     basename, _ = os.path.splitext(tex_file)
     os.makedirs(co.FIGURES_PATH, exist_ok=True)
     freeze_values.copy_figures(co.FIGURES_PATH)
+    cores_figures = os.path.join(co.OUTPUT_PATH, "cores", "figures")
+    if os.path.isdir(cores_figures):
+        for name in sorted(os.listdir(cores_figures)):
+            if name.endswith(".pdf"):
+                shutil.copy2(os.path.join(cores_figures, name), os.path.join(co.FIGURES_PATH, name))
 
     # 5) Helper to run commands without immediate exception
     def run_proc(cmd, *, cwd=None, description=None):

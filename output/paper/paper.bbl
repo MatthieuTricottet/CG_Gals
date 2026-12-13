@@ -1,4 +1,4 @@
-\begin{thebibliography}{64}
+\begin{thebibliography}{60}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 
 \bibitem[{{Abazajian} {et~al.}(2009){Abazajian}, {Adelman-McCarthy},
@@ -17,18 +17,14 @@
 {Alam}, S., {Albareti}, F.~D., {Allende Prieto}, C., {et~al.} 2015, \apjs, 219,
   12
 
-\bibitem[{{Austin}(2011)}]{Austin2011}
-{Austin}, P.~C. 2011, Pharm. Stat., 10, 150
-
-\bibitem[{{Baldwin} {et~al.}(1981){Baldwin}, {Phillips}, \&
-  {Terlevich}}]{BPT81}
-{Baldwin}, J.~A., {Phillips}, M.~M., \& {Terlevich}, R. 1981, \pasp, 93, 5
-
 \bibitem[{{Bamford} {et~al.}(2009){Bamford}, {Nichol}, {Baldry}, {Land},
   {Lintott}, {Schawinski}, {Slosar}, {Szalay}, {Thomas}, {Torki}, {Andreescu},
   {Edmondson}, {Miller}, {Murray}, {Raddick}, \& {Vandenberg}}]{Bamford+09}
 {Bamford}, S.~P., {Nichol}, R.~C., {Baldry}, I.~K., {et~al.} 2009, \mnras, 393,
   1324
+
+\bibitem[{{Beers} {et~al.}(1990){Beers}, {Flynn}, \& {Gebhardt}}]{Beers+90}
+{Beers}, T.~C., {Flynn}, K., \& {Gebhardt}, K. 1990, \aj, 100, 32
 
 \bibitem[{{Benjamini} \& {Hochberg}(1995)}]{BenjaminiHochberg1995}
 {Benjamini}, Y. \& {Hochberg}, Y. 1995, J. R. Stat. Soc. B, 57, 289
@@ -64,6 +60,11 @@
 {D{\'\i}az-Gim{\'e}nez}, E., {Taverna}, A., {Zandivarez}, A., \& {Mamon}, G.~A.
   2020, \mnras, 492, 2588
 
+\bibitem[{{D{\'\i}az-Gim{\'e}nez} {et~al.}(2021){D{\'\i}az-Gim{\'e}nez},
+  {Zandivarez}, \& {Mamon}}]{DiazGimenez+21}
+{D{\'\i}az-Gim{\'e}nez}, E., {Zandivarez}, A., \& {Mamon}, G.~A. 2021, \mnras,
+  503, 394
+
 \bibitem[{{D{\'\i}az-Gim{\'e}nez} {et~al.}(2018){D{\'\i}az-Gim{\'e}nez},
   {Zandivarez}, \& {Taverna}}]{DiazGimenez+18}
 {D{\'\i}az-Gim{\'e}nez}, E., {Zandivarez}, A., \& {Taverna}, A. 2018, \aap,
@@ -96,8 +97,9 @@ Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
 {Hickson}, P., {Mendes de Oliveira}, C., {Huchra}, J.~P., \& {Palumbo}, G.~G.
   1992, \apj, 399, 353
 
-\bibitem[{{Holm}(1979)}]{Holm1979}
-{Holm}, S. 1979, Scand. J. Stat., 6, 65
+\bibitem[{{Huangfu} \& {Hall}(2018)}]{Huangfu&Hall18}
+{Huangfu}, Q. \& {Hall}, J.~A.~J. 2018, Mathematical Programming Computation,
+  10, 119
 
 \bibitem[{{Johnson} {et~al.}(2007){Johnson}, {Hibbard}, {Gallagher},
   {Charlton}, {Hornschemeier}, {Jarrett}, \& {Reines}}]{Johnson+07}
@@ -126,9 +128,6 @@ Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
 {Kewley}, L.~J., {Dopita}, M.~A., {Sutherland}, R.~S., {Heisler}, C.~A., \&
   {Trevena}, J. 2001, \apj, 556, 121
 
-\bibitem[{{Kitagawa}(1955)}]{Kitagawa1955}
-{Kitagawa}, E.~M. 1955, J. Am. Stat. Assoc., 50, 1168
-
 \bibitem[{{Lim} {et~al.}(2017){Lim}, {Mo}, {Lu}, {Wang}, \& {Yang}}]{Lim+17}
 {Lim}, S.~H., {Mo}, H.~J., {Lu}, Y., {Wang}, H., \& {Yang}, X. 2017, \mnras,
   470, 2982
@@ -144,19 +143,16 @@ Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
 {Lintott}, C.~J., {Schawinski}, K., {Slosar}, A., {et~al.} 2008, \mnras, 389,
   1179
 
-\bibitem[{{Mahajan} {et~al.}(2011){Mahajan}, {Mamon}, \&
-  {Raychaudhury}}]{Mahajan+11}
-{Mahajan}, S., {Mamon}, G.~A., \& {Raychaudhury}, S. 2011, \mnras, 416, 2882
-
 \bibitem[{{Mamon}(1986)}]{Mamon86}
 {Mamon}, G.~A. 1986, \apj, 307, 426
 
 \bibitem[{{Mamon}(1992)}]{Mamon92}
 {Mamon}, G.~A. 1992, \apjl, 401, L3
 
-\bibitem[{{Mart{\'\i}nez} {et~al.}(2013){Mart{\'\i}nez}, {Coenda}, \&
-  {Muriel}}]{Martinez+13}
-{Mart{\'\i}nez}, H.~J., {Coenda}, V., \& {Muriel}, H. 2013, \aap, 557, A61
+\bibitem[{{McConnachie} {et~al.}(2008){McConnachie}, {Ellison}, \&
+  {Patton}}]{McConnachie+08}
+{McConnachie}, A.~W., {Ellison}, S.~L., \& {Patton}, D.~R. 2008, \mnras, 387,
+  1281
 
 \bibitem[{McLachlan \& Peel(2000)}]{McLachlanPeel2000}
 McLachlan, G. \& Peel, D. 2000, Finite Mixture Models (New York: Wiley)
@@ -204,9 +200,6 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
 \bibitem[{{Ochsenbein} {et~al.}(2000){Ochsenbein}, {Bauer}, \&
   {Marcout}}]{Ochsenbein+00}
 {Ochsenbein}, F., {Bauer}, P., \& {Marcout}, J. 2000, \aaps, 143, 23
-
-\bibitem[{{Oman} \& {Hudson}(2016)}]{Oman&Hudson16}
-{Oman}, K.~A. \& {Hudson}, M.~J. 2016, \mnras, 463, 3083
 
 \bibitem[{{Planck Collaboration} {et~al.}(2016){Planck Collaboration}, {Ade},
   {Aghanim}, {Arnaud}, {Ashdown}, {Aumont}, {Baccigalupi}, {Banday},
@@ -258,15 +251,6 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
 
 \bibitem[{{Postman} \& {Geller}(1984)}]{Postman&Geller84}
 {Postman}, M. \& {Geller}, M.~J. 1984, \apj, 281, 95
-
-\bibitem[{{Rosenbaum} \& {Rubin}(1983)}]{RosenbaumRubin1983}
-{Rosenbaum}, P.~R. \& {Rubin}, D.~B. 1983, Biometrika, 70, 41
-
-\bibitem[{{Salim} {et~al.}(2007){Salim}, {Rich}, {Charlot}, {Brinchmann},
-  {Johnson}, {Schiminovich}, {Seibert}, {Mallery}, {Heckman}, {Forster},
-  {Friedman}, {Martin}, {Morrissey}, {Neff}, {Small}, {Wyder}, {Bianchi},
-  {Donas}, {Lee}, {Madore}, {Milliard}, {Szalay}, {Welsh}, \& {Yi}}]{Salim+07}
-{Salim}, S., {Rich}, R.~M., {Charlot}, S., {et~al.} 2007, \apjs, 173, 267
 
 \bibitem[{{Simard} {et~al.}(2011){Simard}, {Mendel}, {Patton}, {Ellison}, \&
   {McConnachie}}]{Simard2011}
@@ -337,6 +321,11 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
 
 \bibitem[{{Wainer} \& {Thissen}(1976)}]{Wainer&Thissen76}
 {Wainer}, H. \& {Thissen}, D. 1976, Psychometrika, 41, 9
+
+\bibitem[{{Weinmann} {et~al.}(2006){Weinmann}, {van den Bosch}, {Yang}, \&
+  {Mo}}]{Weinmann+06}
+{Weinmann}, S.~M., {van den Bosch}, F.~C., {Yang}, X., \& {Mo}, H.~J. 2006,
+  \mnras, 366, 2
 
 \bibitem[{{Wetzel} {et~al.}(2013){Wetzel}, {Tinker}, {Conroy}, \& {van den
   Bosch}}]{Wetzel+13}
