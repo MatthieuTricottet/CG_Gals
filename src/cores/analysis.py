@@ -13,9 +13,10 @@ import numpy as np
 import pandas as pd
 from statsmodels.stats.multitest import multipletests
 
+from . import hickson as H
 from . import models as M
 from . import selection as S
-from .common import BASE, CONTEXT, DATA, MULTIPLICITIES, SEED, configuration_frame, size_bin
+from .common import BASE, CLOSE_ARCSEC, CONTEXT, DATA, MULTIPLICITIES, SEED, configuration_frame, hmcg_members, hmcg_table, size_bin
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
@@ -231,6 +232,7 @@ def morphology_ladder(P: Populations, freeze: dict | None, boot: M.CommonBootstr
     # before allowing the fourth and fifth satellites of the selected cores.
     same_hosts = broad[broad.host.isin(cores.host)]
     add("cg75_same_hosts_4", cg, same_hosts)
+    add("cg75_same_hosts_4_context", cg, same_hosts, BASE + CONTEXT)
     add("cg75_cores", cg, cores)
     add("cg75_broad_context", cg, broad, BASE + CONTEXT)
     add("cg75_cores_context", cg, cores, BASE + CONTEXT)
@@ -292,8 +294,7 @@ def multiplicity(P: Populations, boot: M.CommonBootstrap) -> dict:
     """E-class contrast by multiplicity, with the cores matched separately.
 
     A host can contribute to both class-specific comparisons. Use the same
-    bootstrap weight for it in each model. Compare separate margins with
-    crossed quotas on exactly the same probability-difference scale.
+    bootstrap weight for it in each model.
     """
 
     cg, pool, tg = P.cg, P.pool, P.targets
@@ -303,7 +304,6 @@ def multiplicity(P: Populations, boot: M.CommonBootstrap) -> dict:
     for key, ns, mode in [
         ("quartets", (4,), "T"),
         ("richer", (5, 6), "NT"),
-        ("richer_crossed", (5, 6), "NTX"),
     ]:
         sel = S.QuotaSelector(P.capped[P.capped.n.isin(ns)], tg[tg.n.isin(ns)], mode).select()
         hosts[key] = set(sel.host)
@@ -318,12 +318,9 @@ def multiplicity(P: Populations, boot: M.CommonBootstrap) -> dict:
             sersic=M.try_fit(u, "sersic", BASE),
         )
         draws[key] = (boot.draws(u), boot.draws(u, cols=BASE + CONTEXT))
-    for key in ("richer", "richer_crossed"):
-        out[key]["shared_hosts"] = len(hosts[key] & hosts["quartets"])
+    out["richer"]["shared_hosts"] = len(hosts["richer"] & hosts["quartets"])
     for i, suffix in enumerate(("", "_context")):
-        for key in ("richer", "richer_crossed"):
-            out[key + "_minus_quartets" + suffix] = boot.summary(draws[key][i] - draws["quartets"][i])
-        out["crossed_minus_margins" + suffix] = boot.summary(draws["richer_crossed"][i] - draws["richer"][i])
+        out["richer_minus_quartets" + suffix] = boot.summary(draws["richer"][i] - draws["quartets"][i])
 
     # For comparison, split the original selection after assigning hosts.
     cores = P.cores
@@ -555,6 +552,8 @@ PROPERTY_MODELS = [
     # key, outcome, extra covariates, populations
     ("E", "E", [], ("sat", "BGG", "all")),
     ("DS", "DS", [], ("sat", "BGG", "all")),
+    ("ell", "ell", [], ("sat", "BGG", "all")),
+    ("s0", "s0", [], ("sat", "BGG", "all")),
     ("sersic", "sersic", [], ("sat", "BGG", "all")),
     ("Q", "Q", [], ("sat", "BGG", "all")),
     ("Q_E", "Q", ["E"], ("sat", "BGG", "all")),
@@ -840,3 +839,153 @@ def bgg_contrasts(P: Populations) -> dict:
         except (M.Unestimable, np.linalg.LinAlgError) as err:
             out[y] = dict(status=str(err))
     return out
+
+
+# ---------------------------------------------------------------------------
+# HMCG criteria and post hoc checks
+# ---------------------------------------------------------------------------
+
+HICKSON_FLAGS = ["compact", "isolated", "isolated_strict", "isolated_host", "concordant", "bright", "hmcg_like"]
+
+
+def _hickson_counts(t: pd.DataFrame) -> dict:
+    out = {k: int(t[k].sum()) for k in HICKSON_FLAGS} | dict(n=int(len(t)))
+    ratio = t.ratio_tol.replace(np.inf, np.nan).dropna()
+    out["ratio_quantiles"] = {str(q): float(ratio.quantile(q)) for q in (0.25, 0.5, 0.75)} if len(ratio) else {}
+    return out
+
+
+def hickson_criteria(P: Populations) -> tuple[dict, dict]:
+    """The four HMCG criteria applied to the compact groups and to the cores.
+
+    The compact groups validate the implementation.  The cores show how many
+    dense ordinary-group cores a Hickson-like search would keep, and the
+    matched selection is repeated among the isolated configurations.
+    """
+
+    pc = P.pc
+    out = dict(range=H.RANGE, tolerance=H.TOLERANCE, mu_max=H.MU_MAX, dv_max=H.DV_MAX, rb_max=H.RB_MAX)
+    tables = {}
+    for key, df in [("cg_whole", P.cg_iso), ("cg_embedded", P.cg_other), ("cores", P.cores)]:
+        tables[key] = H.measure(df, pc)
+        out[key] = _hickson_counts(tables[key])
+    t = tables["cores"].merge(P.core_configs[["host", "Nelig", "dm"]], on="host", validate="1:1")
+    out["cores"] |= dict(
+        median_Nelig_isolated=float(t.loc[t.isolated, "Nelig"].median()),
+        median_Nelig_not_isolated=float(t.loc[~t.isolated, "Nelig"].median()),
+        failing_from_other_groups=int((t.isolated_host & ~t.isolated).sum()),
+        hmcg_like_without_tolerance=int((t.hmcg_like & t.isolated_strict).sum()),
+    )
+    # Embedded CGs that differ from the proximity core of their multiplicity:
+    # the core galaxies that are not CG members.
+    exceptions = []
+    for unit, g in P.cg_other.groupby("unit"):
+        q = pc[(pc.host == g.host.iloc[0]) & pc.eligible].sort_values(["r", "objid"])
+        extra = q.iloc[: len(g)]
+        extra = extra[~extra.objid.isin(g.objid)]
+        if extra.empty:
+            continue
+        m = pc.set_index("objid").loc[g.objid.to_numpy()]
+        ra0, dec0 = float(m.RA.mean()), float(m.Dec.mean())
+        centre, rg = H.smallest_circle(H.tangent(m.RA, m.Dec, ra0, dec0))
+        for x in extra.itertuples():
+            d = float(np.linalg.norm(H.tangent([x.RA], [x.Dec], ra0, dec0)[0] - centre))
+            exceptions.append(dict(unit=int(unit), dr=float(x.rmag - m.rmag.min()), r_kpc=float(x.r), d_over_rg=d / rg))
+    out["identity_exceptions"] = sorted(exceptions, key=lambda e: e["dr"])
+    lim = H.lim_catalogue().set_index("objid").logL
+    diff = pc.objid.map(lim) - np.log10(pc.Lum)
+    out["lim_logL_scatter"] = float(diff.std())
+    # Every capped configuration with four to six members.
+    cap = P.capped[P.capped.n <= max(MULTIPLICITIES)]
+    parts = [H.measure(S.members_of(P.pool, cap[cap.n == k]), pc) for k in MULTIPLICITIES]
+    flags = pd.concat(parts, ignore_index=True)[["host", "n", "isolated", "hmcg_like"]]
+    q = cap.merge(flags, on=["host", "n"], validate="1:1")
+    hosts_iso = q.groupby("host").isolated.any()
+    nelig = q.groupby("host").Nelig.first()
+    out["capped"] = dict(
+        configs=int(len(q)),
+        hosts=int(q.host.nunique()),
+        isolated=int(q.isolated.sum()),
+        hosts_isolated=int(hosts_iso.sum()),
+        hmcg_like=int(q.hmcg_like.sum()),
+        median_Nelig_isolated_hosts=float(nelig[hosts_iso].median()),
+        median_Nelig_other_hosts=float(nelig[~hosts_iso].median()),
+    )
+    # The matched selection repeated among the isolated configurations.
+    sel = S.QuotaSelector(q[q.isolated].reset_index(drop=True), P.targets, "NTX").select()
+    u = M.panel(P.cg, S.members_of(P.pool, sel))
+    out["matched_isolated"] = dict(
+        selection=S.describe_selection(sel, P.targets) | dict(cells=S.cell_table(sel)),
+        E=M.fit(u, "E", BASE),
+        E_context=M.fit(u, "E", BASE + CONTEXT),
+    )
+    # The isolated and non-isolated subsets of the 138 matched cores.
+    for key, mask in [("isolated", t.isolated), ("not_isolated", ~t.isolated)]:
+        sub = P.cores[P.cores.host.isin(t.host[mask])]
+        u = M.panel(P.cg, sub)
+        out["subset_" + key] = dict(
+            hosts=int(mask.sum()),
+            by_n={str(n): int((t.n[mask] == n).sum()) for n in MULTIPLICITIES},
+            median_Nelig=float(t.Nelig[mask].median()),
+            E=M.fit(u, "E", BASE),
+            E_context=M.fit(u, "E", BASE + CONTEXT),
+        )
+    return out, tables
+
+
+def mass_split(P: Populations) -> dict:
+    """Post hoc: satellite contrasts below and above 10^10 Msun (Fig. 3)."""
+
+    out = {}
+    for key, lo, hi in [("low", -np.inf, 10.0), ("high", 10.0, np.inf)]:
+
+        def keep(df):
+            return df[(df.sat == 1) & (df.mass >= lo) & (df.mass < hi)]
+
+        u = M.panel(keep(P.cg), keep(P.cores))
+        out[key] = dict(limit=10.0)
+        for y, extra in [("Q", []), ("E", []), ("Q_E", ["E"])]:
+            outcome = "Q" if y == "Q_E" else y
+            out[key][y] = M.try_fit(u, outcome, BASE + extra)
+            out[key][y + "_context"] = M.try_fit(u, outcome, BASE + extra + CONTEXT)
+    return out
+
+
+def identification_losses(reg: pd.DataFrame) -> dict:
+    """Why richer HMCGs are less often fully identified (Sect. 2.2).
+
+    Members are compared with the Lim catalogue itself, which the repository
+    holds; the registry gives the losses with respect to Lim--Tempel.
+    """
+
+    d = hmcg_members().join(hmcg_table()[["n", "flag"]], on="cg")
+    d = d[d.flag == 0].copy()
+    d["in_lim"] = d.objid.isin(H.lim_catalogue().objid)
+    nearest = []
+    for _, q in d.groupby("cg"):
+        ra, dec = np.deg2rad(q.ra0.to_numpy()), np.deg2rad(q.dec0.to_numpy())
+        c = np.sin(dec[:, None]) * np.sin(dec) + np.cos(dec[:, None]) * np.cos(dec) * np.cos(ra[:, None] - ra)
+        a = np.rad2deg(np.arccos(np.clip(c, -1, 1))) * 3600
+        np.fill_diagonal(a, np.inf)
+        nearest.append(pd.Series(a.min(axis=1), index=q.index))
+    d["nn"] = pd.concat(nearest)
+    miss = d[~d.in_lim]
+    r = reg[reg.flag == 0]
+    by_n = r.groupby(r.n.clip(upper=7))
+    return dict(
+        members=int(r.n.sum()),
+        missing=int((r.n - r.n_found).sum()),
+        missing_from_lim=int(len(miss)),
+        per_member_found={str(int(n)): float(s.n_found.sum() / s.n.sum()) for n, s in by_n if n <= 6},
+        median_r_missing=float(miss.r0.median()),
+        median_r_all=float(d.r0.median()),
+        close_missing=float((miss.nn < CLOSE_ARCSEC).mean()),
+        close_all=float((d.nn < CLOSE_ARCSEC).mean()),
+    )
+
+
+def morphology_composition(P: Populations) -> dict:
+    """DS18 classes of the GZ1 E galaxies of the parent catalogue."""
+
+    g = P.pc[(P.pc.E == 1) & P.pc.ell.notna()]
+    return dict(n=int(len(g)), ell=float(g.ell.mean()), s0=float(g.s0.mean()), late=float(1 - g.ell.mean() - g.s0.mean()))

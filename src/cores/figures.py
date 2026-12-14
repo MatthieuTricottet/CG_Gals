@@ -24,6 +24,7 @@ STYLE = {
     "whole_ordinary": dict(colour="#009E73", marker="D", label="Whole ordinary groups"),
 }
 EDGE = "#222222"
+ISOLATED = "#6A3D9A"
 SINGLE, DOUBLE = 3.46, 7.08
 
 plt.rcParams.update(
@@ -123,36 +124,48 @@ def fig_selection(res, gal, cg, cores):
 
 
 def fig_ladder(res):
-    """E-class satellite contrasts at fixed compact groups."""
+    """E-class satellite contrasts at fixed compact groups.
+
+    Drawn at the final column width with fixed margins, so that the fonts are
+    printed at their nominal size.
+    """
 
     L = res["ladder"]
     m = L["models"]
-    alt = res["sensitivity"]["alternatives"]
     hist = L.get("historical", {})
+    iso = res["hickson"]["matched_isolated"]
+    ncg = res["selection"]["cg"]["n_groups"]
+    n4 = res["selection"]["cg"]["by_n"]["4"]
+    nbr = res["selection"]["broad"]["hosts"]
+    nco = res["selection"]["cores"]["hosts"]
+    grey, blue, amber = "0.5", STYLE["broad4"]["colour"], STYLE["core"]["colour"]
     rows = []
     if hist.get("full"):
-        rows.append(("Paper I quartets: 62 CG$_4$ vs 703 cores", hist["full"], None, "0.55"))
-        rows.append((r"  same, shared $\langle R_{ij}\rangle$ range", hist["window_no_separation"], None, "0.55"))
-        rows.append((r"  same, at $\langle R_{ij}\rangle$ = 150 kpc", hist["separate_slopes"], None, "0.55"))
-    rows.append(("54 CG$_4$ vs 622 broad cores", m["cg54_broad"], None, STYLE["broad4"]["colour"]))
-    rows.append(("75 CG vs 622 broad cores", m["cg75_broad"], m["cg75_broad_context"], STYLE["broad4"]["colour"]))
-    for key, lab in [("N179", "N only (179)"), ("N150", "N only, exact (150)"), ("T147", r"$\bar d$ only (147)"), ("NT147", r"N and $\bar d$ margins (147)")]:
-        rows.append((f"75 CG vs capped cores: {lab}", alt[key]["E"], dict(estimate=alt[key]["E_context"]), "#8C6D00"))
-    rows.append((r"75 CG vs 138 cores (N within $\bar d$ bins)", m["cg75_cores"], m["cg75_cores_context"], STYLE["core"]["colour"]))
-    fig, ax = plt.subplots(figsize=(SINGLE, 2.9))
-    y = np.arange(len(rows))[::-1]
-    for yi, (lab, a, b, col) in zip(y, rows):
-        ax.errorbar(a["estimate"], yi, xerr=[[a["estimate"] - a["low"]], [a["high"] - a["estimate"]]], fmt="o", ms=3.8, color=col, mec=EDGE, mew=0.5, elinewidth=0.9, capsize=1.5)
-        if b is not None:
-            ax.plot(b["estimate"], yi - 0.28, marker="o", ms=3.6, mfc="white", mec=col, mew=0.9, ls="none")
-    ax.axvline(0, color="0.4", lw=0.6)
-    ax.set_yticks(y, [r[0] for r in rows], fontsize=6.4)
-    ax.set_ylim(-2.1, len(rows) - 0.3)
-    ax.set_xlabel("satellite E-class difference (points)")
-    ax.plot([], [], "o", ms=3.6, color="0.3", mec=EDGE, mew=0.5, label="base model, 95% CI")
-    ax.plot([], [], "o", ms=3.6, mfc="white", mec="0.3", mew=0.9, label="+ host richness and halo mass")
-    ax.legend(loc="lower right", frameon=False, fontsize=6.0, handletextpad=0.3, ncol=2, columnspacing=0.8, bbox_to_anchor=(1.02, -0.02))
-    fig.savefig(FIGURES / "fig_cores_ladder.pdf")
+        rows.append(("Paper I: 62 CG$_4$ vs 703 quartets", hist["full"], None, grey))
+        rows.append((r"  same, common $\langle R_{ij}\rangle$ range", hist["window_no_separation"], None, grey))
+        rows.append((r"  same, at $\langle R_{ij}\rangle$ = 150 kpc", hist["separate_slopes"], None, grey))
+    rows.append((f"{n4} CG$_4$ vs {nbr} broad cores", m["cg54_broad"], None, blue))
+    rows.append((f"{ncg} CGs vs {nbr} broad cores", m["cg75_broad"], m["cg75_broad_context"], blue))
+    rows.append((f"{ncg} CGs vs quartets of {nco} hosts", m["cg75_same_hosts_4"], m["cg75_same_hosts_4_context"], "#8C6D00"))
+    rows.append((f"{ncg} CGs vs {nco} matched cores", m["cg75_cores"], m["cg75_cores_context"], amber))
+    rows.append((f"{ncg} CGs vs {iso['selection']['hosts']} isolated cores", iso["E"], iso["E_context"], ISOLATED))
+    with plt.rc_context({"savefig.bbox": "standard"}):
+        fig = plt.figure(figsize=(SINGLE, 2.75))
+        ax = fig.add_axes([0.5, 0.155, 0.47, 0.74])
+        y = np.arange(len(rows))[::-1].astype(float)
+        for yi, (lab, a, b, col) in zip(y, rows):
+            ax.errorbar(a["estimate"], yi, xerr=[[a["estimate"] - a["low"]], [a["high"] - a["estimate"]]], fmt="o", ms=4, color=col, mec=EDGE, mew=0.5, elinewidth=1.0, capsize=1.6)
+            if b is not None:
+                ax.plot(b["estimate"], yi - 0.3, marker="o", ms=3.8, mfc="white", mec=col, mew=1.0, ls="none")
+        ax.axvline(0, color="0.4", lw=0.6)
+        ax.set_yticks(y, [r[0] for r in rows], fontsize=7)
+        ax.tick_params(axis="y", length=0, pad=3)
+        ax.set_ylim(-0.7, len(rows) - 0.4)
+        ax.set_xlabel("E-class difference (points)")
+        ax.plot([], [], "o", ms=4, color="0.3", mec=EDGE, mew=0.5, label="base model, 95% CI")
+        ax.plot([], [], "o", ms=3.8, mfc="white", mec="0.3", mew=1.0, label="with host richness and halo mass")
+        fig.legend(loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False, fontsize=7, handletextpad=0.3, columnspacing=1.2)
+        fig.savefig(FIGURES / "fig_cores_ladder.pdf")
     plt.close(fig)
 
 
@@ -213,25 +226,29 @@ def fig_properties(res):
 
     t = pd.DataFrame(res["properties"]["rows"])
     t = t[t.status == "ok"]
-    binary = [("E", "GZ1 E class"), ("DS", r"DS18 $T\leq0$"), ("sersic", r"Sérsic $n_g>2.5$"), ("Q", "quenched"), ("Q_E", "quenched | E/S"), ("ha_E_ap", r"strong H$\alpha$ | E/S, aperture"), ("agn", "BPT AGN-like")]
+    binary = [("E", "GZ1 E class"), ("DS", r"DS18 $T\leq0$"), ("ell", "DS18 elliptical"), ("s0", "DS18 lenticular"), ("sersic", r"Sérsic $n_g>2.5$"), ("Q", "quenched"), ("Q_E", "quenched | E/S"), ("ha_E_ap", r"strong H$\alpha$ | E/S, ap."), ("agn", "BPT AGN-like")]
     cont = [("sim", r"$\log R_{e,r}$ (dex)"), ("petro", r"$\log R_{50,r}$ (dex)"), ("lssfr", r"$\log$ sSFR (dex)"), ("dn4000", r"$D_n4000$")]
-    fig, axes = plt.subplots(2, 1, figsize=(SINGLE, 3.9), gridspec_kw=dict(height_ratios=[len(binary), len(cont)], hspace=0.42))
-    series = [("cores", "sat", STYLE["core"]["colour"], "o", "full", "satellites vs cores", 0.22), ("cores", "BGG", STYLE["core"]["colour"], "s", "none", "BGGs vs cores", 0.0), ("broad", "sat", STYLE["broad4"]["colour"], "o", "full", "satellites vs broad cores", -0.22)]
-    for ax, items, unit in [(axes[0], binary, "points"), (axes[1], cont, "")]:
-        y = np.arange(len(items))[::-1]
-        for comp, pop, col, mk, fill, lab, off in series:
-            for yi, (key, _) in zip(y, items):
-                r = t[(t.comparison == comp) & (t["pop"] == pop) & (t.key == key)]
-                if r.empty:
-                    continue
-                r = r.iloc[0]
-                ax.errorbar(r.estimate, yi + off, xerr=[[r.estimate - r.low], [r.high - r.estimate]], fmt=mk, ms=3.4, color=col, mfc=col if fill == "full" else "white", mec=col if fill != "full" else EDGE, mew=0.7, elinewidth=0.8, capsize=1.2, alpha=0.95 if comp == "cores" else 0.6, label=lab if yi == y[0] else None)
-        ax.axvline(0, color="0.4", lw=0.6)
-        ax.set_yticks(y, [lab for _, lab in items], fontsize=6.6)
-        ax.set_ylim(-0.6, len(items) - 0.4)
-        ax.set_xlabel("difference" + (f" ({unit})" if unit else ""))
-    axes[0].legend(loc="lower center", frameon=False, fontsize=6.0, handletextpad=0.2, ncol=3, columnspacing=0.6, bbox_to_anchor=(0.32, 1.0))
-    fig.savefig(FIGURES / "fig_cores_properties.pdf")
+    series = [("cores", "sat", STYLE["core"]["colour"], "o", "full", "satellites vs matched cores", 0.22), ("cores", "BGG", STYLE["core"]["colour"], "s", "none", "BGGs vs matched cores", 0.0), ("broad", "sat", STYLE["broad4"]["colour"], "o", "full", "satellites vs broad cores", -0.22)]
+    with plt.rc_context({"savefig.bbox": "standard"}):
+        fig = plt.figure(figsize=(SINGLE, 4.3))
+        top = fig.add_axes([0.37, 0.405, 0.6, 0.5])
+        bottom = fig.add_axes([0.37, 0.075, 0.6, 0.22])
+        for ax, items, unit in [(top, binary, "points"), (bottom, cont, "")]:
+            y = np.arange(len(items))[::-1]
+            for comp, pop, col, mk, fill, lab, off in series:
+                for yi, (key, _) in zip(y, items):
+                    r = t[(t.comparison == comp) & (t["pop"] == pop) & (t.key == key)]
+                    if r.empty:
+                        continue
+                    r = r.iloc[0]
+                    ax.errorbar(r.estimate, yi + off, xerr=[[r.estimate - r.low], [r.high - r.estimate]], fmt=mk, ms=3.6, color=col, mfc=col if fill == "full" else "white", mec=col if fill != "full" else EDGE, mew=0.7, elinewidth=0.9, capsize=1.3, alpha=0.95 if comp == "cores" else 0.6, label=lab if yi == y[0] else None)
+            ax.axvline(0, color="0.4", lw=0.6)
+            ax.set_yticks(y, [lab for _, lab in items], fontsize=7)
+            ax.tick_params(axis="y", length=0, pad=3)
+            ax.set_ylim(-0.6, len(items) - 0.4)
+            ax.set_xlabel("difference" + (f" ({unit})" if unit else ""))
+        fig.legend(*top.get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False, fontsize=7, handletextpad=0.25, columnspacing=1.0)
+        fig.savefig(FIGURES / "fig_cores_properties.pdf")
     plt.close(fig)
 
 

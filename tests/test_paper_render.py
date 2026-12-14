@@ -71,7 +71,12 @@ def test_template_renders_the_cores_revision():
         assert f"{change[key]:+.1f}" in abstract
     assert f"{K['meta']['z_max']:.4f}" in abstract
     wh = K["within_host"]
-    assert f"overlap in {wh['hosts_with_radial_overlap']} of these {wh['hosts_with_both_memberships']} hosts" in tex
+    assert f"in only {wh['hosts_with_radial_overlap']} of the {wh['hosts_with_both_memberships']} hosts" in tex
+    hk = K["hickson"]
+    assert f"Only {hk['cores']['isolated']} of the {K['selection']['cores']['hosts']} matched cores pass" in abstract
+    assert "either side of zero" not in tex and "crossed quotas" not in tex
+    assert "corrected for seeing" not in tex
+    assert "DS18 lenticular" in tex and "DS18 elliptical" in tex
     pairs = K["isolation"]["rg_pairs"]
     assert f"We match {pairs['matched']} of the {iso['rg_whole']['hosts']} whole ordinary groups" in tex
     assert f"{pairs['pairs']} pairs have classified satellites" in tex

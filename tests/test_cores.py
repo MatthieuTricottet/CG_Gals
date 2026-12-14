@@ -119,10 +119,7 @@ def test_multiplicity_classes_are_matched_separately(pops):
     assert len(q4) == 138 and (q4.n == 4).all() and q4.host.is_unique
     assert dict(q56.n.value_counts()) == {5: 63, 6: 15} and q56.host.is_unique
     assert (q4.dm <= pops.caps["dm"]).all() and (q56.rmax <= pops.caps["rmax"]).all()
-    crossed = S.QuotaSelector(cap[cap.n.isin([5, 6])], tg[tg.n > 4], "NTX").select()
     assert len(set(q4.host) & set(q56.host)) == 74
-    assert len(crossed) == 76 and crossed.host.is_unique
-    assert set(size_bin(crossed.loc[crossed.n == 6, "dm"])) == {2}
 
 
 @pytest.mark.parametrize("a,b,expected", [
@@ -194,8 +191,9 @@ def test_results_file_is_a_full_run():
         assert arm["n_whole"] == arm["adjusted_mass_z"]["n_cg"]
         assert arm["n_partial"] == arm["adjusted_mass_z"]["n_ctrl"]
     mu = res["multiplicity"]
-    assert mu["n_boot"] == 19999
-    for key in ["richer_minus_quartets", "richer_crossed_minus_quartets", "crossed_minus_margins"]:
+    assert mu["n_boot"] == res["ladder"]["n_boot"] == 3999
+    assert "richer_crossed" not in mu and "crossed_minus_margins" not in mu
+    for key in ["richer_minus_quartets", "richer_minus_quartets_context"]:
         assert mu[key]["draws"] == mu["n_boot"]
     boot = res["ladder"]["bootstrap"]
     assert boot["broad_to_same_hosts_4"]["estimate"] + boot["same_hosts_4_to_cores"]["estimate"] == pytest.approx(
@@ -204,3 +202,48 @@ def test_results_file_is_a_full_run():
     assert boot["same_hosts_4_to_cores"]["estimate"] == pytest.approx(-0.29, abs=0.01)
     assert res["multiplicity"]["quartets"]["selection"]["hosts"] == 138
     assert set(res["sensitivity"]["richness_capped"]) == {"8", "12"}
+
+
+@pytest.mark.skipif(not os.path.exists(RESULTS), reason="cores analysis not run")
+def test_hmcg_criteria_validate_on_the_compact_groups():
+    """The isolation test passes the CGs and rejects most matched cores."""
+
+    hk = json.load(open(RESULTS))["hickson"]
+    assert hk["tolerance"] == 0.3 and hk["mu_max"] == 26.33 and hk["dv_max"] == 1000.0
+    whole, embedded, cores = hk["cg_whole"], hk["cg_embedded"], hk["cores"]
+    assert whole["n"] == whole["isolated"] == whole["compact"] == 18
+    assert (embedded["n"], embedded["isolated"], embedded["isolated_strict"], embedded["compact"]) == (57, 56, 48, 56)
+    assert (cores["n"], cores["isolated"], cores["isolated_strict"], cores["isolated_host"]) == (138, 26, 18, 42)
+    assert (cores["compact"], cores["hmcg_like"], cores["failing_from_other_groups"]) == (114, 21, 16)
+    cap = hk["capped"]
+    assert (cap["configs"], cap["hosts"], cap["isolated"], cap["hosts_isolated"]) == (339, 179, 46, 43)
+    assert cap["median_Nelig_isolated_hosts"] < cap["median_Nelig_other_hosts"]
+    sel = hk["matched_isolated"]["selection"]
+    assert sel["hosts"] == 21 and sel["by_n"] == {"4": 15, "5": 5, "6": 1}
+    exc = hk["identity_exceptions"]
+    assert len(exc) == 3 and all(e["d_over_rg"] < 1 for e in exc)
+
+
+def test_smallest_circle_and_projection():
+    from src.cores import hickson as H
+
+    p = np.array([[0.0, 0.0], [2.0, 0.0], [1.0, 0.5]])
+    c, r = H.smallest_circle(p)
+    assert np.allclose(c, [1.0, 0.0]) and r == pytest.approx(1.0)
+    xy = H.tangent([10.0, 10.0], [20.0, 20.01], 10.0, 20.0)
+    assert np.allclose(xy[0], 0.0) and xy[1, 1] == pytest.approx(36.0, rel=1e-3)
+    ra, dec = H._centre_sky(H.tangent([10.01], [20.02], 10.0, 20.0)[0], 10.0, 20.0)
+    assert ra == pytest.approx(10.01, abs=1e-9) and dec == pytest.approx(20.02, abs=1e-9)
+
+
+@pytest.mark.skipif(not os.path.exists(RESULTS), reason="cores analysis not run")
+def test_ds18_split_adds_up_to_the_early_types():
+    """Ellipticals and lenticulars partition the DS18 early types."""
+
+    from src.cores.common import parent_catalogue
+
+    pc = parent_catalogue()
+    d = pc[pc.ell.notna()]
+    assert ((d.ell + d.s0) == d.DS).all()
+    rows = json.load(open(RESULTS))["properties"]
+    assert rows["bh"]["n_tests"] == 39

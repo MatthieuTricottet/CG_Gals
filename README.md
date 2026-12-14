@@ -55,9 +55,17 @@ then against quartets in the 138 selected hosts and finally against the
 selected cores of those hosts. A common bootstrap uses 3,999 draws.
 
 Exploratory comparisons use separate selections for quartets and richer
-systems. Both marginal and crossed multiplicity and size quotas are tested
-with 19,999 shared host draws. A split of the original 138 cores is retained
-as a diagnostic. In the direct richness check, the two sides have equal
+systems, with marginal multiplicity and size quotas and the same 3,999 host
+draws. A split of the original 138 cores is retained as a diagnostic.
+
+`src/cores/hickson.py` applies the four HMCG criteria (compactness, isolation,
+velocity concordance, flux limit) to every configuration. Isolation counts the
+other members of the host (Tempel apparent magnitudes) and the galaxies of
+other groups in the Lim catalogue (`data/SDSS(L) galaxy.dat`, r-band
+luminosities), with a 0.3 mag tolerance on the three-magnitude range that
+brings 56 of the 57 embedded CGs and all 18 whole CGs into agreement with the
+catalogue. Only 26 of the 138 matched cores pass; the matched selection is
+repeated among the 46 isolated capped configurations (21 cores). In the direct richness check, the two sides have equal
 multiplicity, a size difference of at most 0.08 dex and a richness difference
 of zero or at most one. Matched host IDs are in
 `sensitivity.richness_pairs` in the cores JSON. All paired contrasts require

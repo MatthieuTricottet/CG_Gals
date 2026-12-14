@@ -20,7 +20,7 @@ from scipy.stats import norm
 from .common import SEED
 
 Z95 = 1.959963984540054
-BINARY = {"E", "DS", "sersic", "Q", "ha", "agn", "missE", "missQ", "close"}
+BINARY = {"E", "DS", "ell", "s0", "sersic", "Q", "ha", "agn", "missE", "missQ", "close"}
 
 
 class Unestimable(ValueError):

@@ -144,6 +144,7 @@ def check_headline_traceability(tex: str) -> None:
     expect_signed(ladder["cg75_cores_context"], "CG vs matched cores with host context")
     expect_signed(res["ladder"]["bootstrap"]["broad_to_cores"], "broad-to-cores change")
     expect_signed(ladder["cg75_same_hosts_4"], "quartets of the selected hosts")
+    expect_signed(ladder["cg75_same_hosts_4_context"], "quartets of the selected hosts, context")
     for key in ["broad_to_same_hosts_4", "same_hosts_4_to_cores"]:
         expect_signed(res["ladder"]["bootstrap"][key], key)
     iso = res["isolation"]["adjusted"]["mass_z"]["contrasts"]
@@ -156,12 +157,30 @@ def check_headline_traceability(tex: str) -> None:
         model = pair["adjusted_mass_z"]
         if (pair["n_whole"], pair["n_partial"]) != (model["n_cg"], model["n_ctrl"]):
             fail(f"{key} uses different satellites for raw and adjusted estimates")
-        expect_signed(model, key + " (mass, z)")
+        expect_signed(pair, key + " raw gap")
     mult = res["multiplicity"]
     expect_signed(mult["quartets"]["E"], "CG quartets vs separately matched core quartets")
     expect_signed(mult["richer"]["E"], "richer CGs vs separately matched richer cores")
-    for key in ["richer_minus_quartets", "richer_crossed_minus_quartets", "crossed_minus_margins"]:
+    for key in ["richer_minus_quartets", "richer_minus_quartets_context"]:
         expect_signed(mult[key], key)
+    if mult["n_boot"] != res["ladder"]["n_boot"]:
+        fail("multiplicity does not use the common host bootstrap")
+    hk = res["hickson"]
+    expect_signed(hk["matched_isolated"]["E"], "CG vs isolated matched cores")
+    expect_signed(hk["matched_isolated"]["E_context"], "CG vs isolated matched cores, context")
+    expect_signed(res["mass_split"]["low"]["Q"], "quenched fraction below 10^10 Msun")
+    for name in ("cg_whole", "cg_embedded", "cores"):
+        if hk[name]["n"] < hk[name]["isolated"] or hk[name]["isolated"] < hk[name]["isolated_strict"]:
+            fail(f"HMCG isolation counts are inconsistent for {name}")
+    cores = hk["cores"]
+    if not re.search(rf"Only {cores['isolated']} of the {cores['n']} matched cores pass", tex):
+        fail("isolated-core count not quoted in paper.tex")
+    else:
+        ok(f"{cores['isolated']} of {cores['n']} matched cores pass the HMCG isolation test")
+    props = {(r["comparison"], r["key"], r["pop"]): r for r in res["properties"]["rows"]}
+    for key in ("ell", "s0"):
+        for comp in ("cores", "broad"):
+            expect_signed(props[(comp, key, "sat")], f"DS18 {key} vs {comp}")
     for key in ("0", "1"):
         expect_signed(res["sensitivity"]["richness_pairs"][key]["E"], "direct richness matching, tolerance " + key)
     expect_signed(res["sensitivity"]["richness_capped"]["8"]["E"], "cores in hosts with Nelig <= 8")

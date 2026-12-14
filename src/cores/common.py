@@ -227,6 +227,11 @@ def parent_catalogue() -> pd.DataFrame:
     pc["TType"] = pc.objid.map(ds.TType)
     pc["P_S0"] = pc.objid.map(ds.P_S0)
     pc["DS"] = _binary(pc.TType <= 0, pc.TType.notna())
+    # DS18 split of the early types: P_S0 is the probability of being S0
+    # rather than E, defined for T <= 0 only.
+    known = pc.TType.notna() & (pc.TType.gt(0) | pc.P_S0.notna())
+    pc["ell"] = _binary(pc.TType.le(0) & pc.P_S0.lt(0.5), known)
+    pc["s0"] = _binary(pc.TType.le(0) & pc.P_S0.ge(0.5), known)
 
     pc["missE"] = pc.E.isna().astype(float)
     pc["missQ"] = pc.Q.isna().astype(float)
