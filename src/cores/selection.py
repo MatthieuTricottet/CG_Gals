@@ -294,19 +294,24 @@ def random_allocation(pool: pd.DataFrame, quotas: dict, rng) -> pd.DataFrame:
 
 
 def pair_configurations(a: pd.DataFrame, b: pd.DataFrame, caliper: float = 0.08, extras: dict | None = None) -> pd.DataFrame:
-    """Pair each row of a with a configuration of a distinct host of b.
+    """Find a maximum set of pairs with distinct hosts on both sides.
 
     Same N, |log size difference| within the caliper (and optional extra
     calipers), each host used once, total standardised distance minimised.
+    A zero extra caliper requires equality without adding a distance term.
     """
 
-    cols = {"ldm": caliper, **(extras or {})}
+    extras = extras or {}
+    cols = {"ldm": caliper, **{c: v for c, v in extras.items() if v != 0}}
     a = a.reset_index(drop=True).assign(ldm=lambda x: np.log10(x.dm))
     b = b.reset_index(drop=True).assign(ldm=lambda x: np.log10(x.dm))
     na = a[list(cols)].to_numpy() / np.array(list(cols.values()))
     nb = b[list(cols)].to_numpy() / np.array(list(cols.values()))
     cost = cdist(na, nb)
     ok = (cdist(na, nb, metric="chebyshev") <= 1 + 1e-8) & (a.n.to_numpy()[:, None] == b.n.to_numpy()[None, :])
+    for col, tolerance in extras.items():
+        if tolerance == 0:
+            ok &= a[col].to_numpy()[:, None] == b[col].to_numpy()[None, :]
     hosts = np.unique(b.host.to_numpy())
     H = np.searchsorted(hosts, b.host.to_numpy())
     d = np.full((len(a), len(hosts)), 1e6)

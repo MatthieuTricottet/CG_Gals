@@ -81,7 +81,7 @@ def fig_selection(res, gal, cg, cores):
     ax.set_ylim(0, 1.02)
     ax.set_xlabel(r"mean projected pair separation $\bar d$ (kpc)")
     ax.set_ylabel("cumulative fraction")
-    ax.legend(loc="upper left", frameon=False, handlelength=1.2, fontsize=6.2, bbox_to_anchor=(-0.02, 0.9))
+    samples, sample_labels = ax.get_legend_handles_labels()
     ax.text(0.03, 0.95, "(a)", transform=ax.transAxes, va="top")
 
     ax = axes[1]
@@ -102,7 +102,10 @@ def fig_selection(res, gal, cg, cores):
     ax.set_ylabel("fraction of configurations")
     ax.set_ylim(0, 0.52)
     handles = [plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=EDGE, lw=0.4, hatch=h) for h in hatches]
-    ax.legend(handles, ["N = 4", "N = 5", "N = 6"], loc="upper right", frameon=False, handlelength=1.2)
+    ax.legend(samples + handles, sample_labels + ["N = 4", "N = 5", "N = 6"],
+              loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=6,
+              frameon=False, fontsize=6.8, handlelength=1.6,
+              handletextpad=0.45, columnspacing=1.5)
     ax.text(0.03, 0.95, "(b)", transform=ax.transAxes, va="top")
 
     ax = axes[2]
@@ -255,7 +258,8 @@ def fig_isolation(res, gal):
     ax.set_ylabel("satellite GZ1 E fraction (%)")
     ax.plot([], [], "o", color="0.3", mfc="0.3", mec=EDGE, ms=4, label="observed, host bootstrap 95% CI")
     ax.plot([], [], "x", color="0.3", ms=4.5, label="adjusted for mass and redshift")
-    ax.legend(loc="upper right", frameon=False, fontsize=6.0, handletextpad=0.3)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False,
+              fontsize=6.4, handletextpad=0.3)
     ax.text(0.02, 0.95, "(a)", transform=ax.transAxes, va="top")
 
     ax = axes[1]

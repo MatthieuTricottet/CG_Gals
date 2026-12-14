@@ -117,6 +117,7 @@ def selection_summary(P: Populations) -> dict:
         configs_capped=int(len(P.capped)),
         configs_capped_n46=int((P.capped.n <= 6).sum()),
         hosts_capped=int(P.capped.host.nunique()),
+        median_Nelig_capped=float(P.capped.drop_duplicates("host").Nelig.median()),
         cg=dict(
             n_groups=int(len(tg)),
             by_n={str(n): int((tg.n == n).sum()) for n in MULTIPLICITIES},
@@ -226,6 +227,10 @@ def morphology_ladder(P: Populations, freeze: dict | None, boot: M.CommonBootstr
 
     add("cg54_broad", cg54, broad)
     add("cg75_broad", cg, broad)
+    # Keep exactly the final hosts, taking the BGG and three neighbours
+    # before allowing the fourth and fifth satellites of the selected cores.
+    same_hosts = broad[broad.host.isin(cores.host)]
+    add("cg75_same_hosts_4", cg, same_hosts)
     add("cg75_cores", cg, cores)
     add("cg75_broad_context", cg, broad, BASE + CONTEXT)
     add("cg75_cores_context", cg, cores, BASE + CONTEXT)
@@ -261,6 +266,7 @@ def morphology_ladder(P: Populations, freeze: dict | None, boot: M.CommonBootstr
     d = {}
     draws = {
         "broad": boot.draws(M.panel(cg, broad)),
+        "same_hosts_4": boot.draws(M.panel(cg, same_hosts)),
         "cores": boot.draws(M.panel(cg, cores)),
         "broad_ctx": boot.draws(M.panel(cg, broad), cols=BASE + CONTEXT),
         "cores_ctx": boot.draws(M.panel(cg, cores), cols=BASE + CONTEXT),
@@ -271,6 +277,8 @@ def morphology_ladder(P: Populations, freeze: dict | None, boot: M.CommonBootstr
         d[key] = M.CommonBootstrap.summary(x)
     for key, (a, b) in {
         "broad_to_cores": ("cores", "broad"),
+        "broad_to_same_hosts_4": ("same_hosts_4", "broad"),
+        "same_hosts_4_to_cores": ("cores", "same_hosts_4"),
         "broad_to_cores_context": ("cores_ctx", "broad_ctx"),
         "context_inclusion_cores": ("cores_ctx", "cores"),
         "adding_rich_cg_broad": ("broad", "cg54_broad"),
@@ -283,22 +291,26 @@ def morphology_ladder(P: Populations, freeze: dict | None, boot: M.CommonBootstr
 def multiplicity(P: Populations, boot: M.CommonBootstrap) -> dict:
     """E-class contrast by multiplicity, with the cores matched separately.
 
-    The 138 matched cores cannot be split by N: with one core per host, the
-    hosts able to provide a compact quintet or sextet (the richest) go to the
-    N >= 5 cells, which leaves poorer hosts for the quartet cells.  Quartets
-    and richer configurations are therefore matched independently, each with
-    the size (and, for N = 5-6, multiplicity) quotas of its own compact groups.
+    A host can contribute to both class-specific comparisons. Use the same
+    bootstrap weight for it in each model. Compare separate margins with
+    crossed quotas on exactly the same probability-difference scale.
     """
 
     cg, pool, tg = P.cg, P.pool, P.targets
-    out = {}
+    out = dict(n_boot=boot.n)
     draws = {}
-    for key, ns, mode in [("quartets", (4,), "T"), ("richer", (5, 6), "NT")]:
+    hosts = {}
+    for key, ns, mode in [
+        ("quartets", (4,), "T"),
+        ("richer", (5, 6), "NT"),
+        ("richer_crossed", (5, 6), "NTX"),
+    ]:
         sel = S.QuotaSelector(P.capped[P.capped.n.isin(ns)], tg[tg.n.isin(ns)], mode).select()
+        hosts[key] = set(sel.host)
         a, b = cg[cg.n.isin(ns)], S.members_of(pool, sel)
         u = M.panel(a, b)
         out[key] = dict(
-            selection=S.describe_selection(sel, tg[tg.n.isin(ns)]),
+            selection=S.describe_selection(sel, tg[tg.n.isin(ns)]) | dict(cells=S.cell_table(sel)),
             cg=int(a.unit.nunique()),
             E=M.fit(u, "E", BASE),
             E_context=M.fit(u, "E", BASE + CONTEXT),
@@ -306,15 +318,21 @@ def multiplicity(P: Populations, boot: M.CommonBootstrap) -> dict:
             sersic=M.try_fit(u, "sersic", BASE),
         )
         draws[key] = (boot.draws(u), boot.draws(u, cols=BASE + CONTEXT))
-    out["richer_minus_quartets"] = M.CommonBootstrap.summary(draws["richer"][0] - draws["quartets"][0])
-    out["richer_minus_quartets_context"] = M.CommonBootstrap.summary(draws["richer"][1] - draws["quartets"][1])
+    for key in ("richer", "richer_crossed"):
+        out[key]["shared_hosts"] = len(hosts[key] & hosts["quartets"])
+    for i, suffix in enumerate(("", "_context")):
+        for key in ("richer", "richer_crossed"):
+            out[key + "_minus_quartets" + suffix] = boot.summary(draws[key][i] - draws["quartets"][i])
+        out["crossed_minus_margins" + suffix] = boot.summary(draws["richer_crossed"][i] - draws["richer"][i])
 
-    # The split of the 138 matched cores, kept to document its bias.
+    # For comparison, split the original selection after assigning hosts.
     cores = P.cores
     up = M.panel(cg, cores).assign(plus=lambda x: (x.n > 4).astype(float))
+    fours, richer = up[up.n == 4], up[up.n > 4]
     out["split_138"] = dict(
-        quartets=M.fit(M.panel(cg[cg.n == 4], cores[cores.n == 4]), "E", BASE),
-        richer=M.fit(M.panel(cg[cg.n > 4], cores[cores.n > 4]), "E", BASE),
+        quartets=M.fit(fours, "E", BASE),
+        richer=M.fit(richer, "E", BASE),
+        richer_minus_quartets=boot.summary(boot.draws(richer) - boot.draws(fours)),
         p_interaction=M.fit(up, "E", BASE + ["plus"], slope="plus")["p_interaction"],
     )
     # Host composition: the quartet core (BGG + 3 nearest) of the hosts that
@@ -365,6 +383,45 @@ def host_context(P: Populations) -> dict:
     return dict(models=out, groups=groups)
 
 
+def measured_pairs(left, right, pairs):
+    """Keep both hosts only if each has a satellite with mass and GZ1 class.
+
+    Matching precedes this restriction. Never reassign an incomplete pair
+    based on the availability or value of the outcome.
+    """
+    keep = pairs.whole.isin(M.measured(left).host) & pairs.partial.isin(M.measured(right).host)
+    complete = pairs.loc[keep].copy()
+    return left[left.host.isin(complete.whole)], right[right.host.isin(complete.partial)], complete
+
+
+def richness_pairs(P: Populations, tolerance: int) -> dict:
+    """Match CGs to capped configurations, using each ordinary host once."""
+    pairs = S.pair_configurations(P.targets, P.capped, caliper=0.08, extras={"Nelig": tolerance})
+    configs = pairs.rename(columns={"partial": "host"})[["host", "n"]]
+    comparison = S.members_of(P.pool, configs)
+    a, b, complete = measured_pairs(P.cg, comparison, pairs)
+    u = M.panel(a, b)
+    # Keep the same subset of CGs to compare modelling and direct matching.
+    original = M.panel(a, P.cores)
+    cg_meta = P.targets.set_index("host").loc[complete.whole]
+    co_meta = P.capped.set_index(["host", "n"]).loc[list(zip(complete.partial, complete.n))].reset_index()
+    cg_n, cg_nelig = cg_meta.n.to_numpy(), cg_meta.Nelig.to_numpy()
+    co_n, co_nelig = co_meta.n.to_numpy(), co_meta.Nelig.to_numpy()
+    return dict(
+        tolerance=tolerance, matched=len(pairs), pairs=len(complete),
+        whole_cg=int(a.loc[a.iso, "host"].nunique()),
+        core_richer=int((co_nelig > cg_nelig).sum()),
+        cg_richer=int((co_nelig < cg_nelig).sum()),
+        whole_cg_to_embedded_core=int(((cg_n == cg_nelig) & (co_n < co_nelig)).sum()),
+        median_size_cg=float(complete.dm_whole.median()),
+        median_size_core=float(complete.dm_partial.median()),
+        E=M.fit(u, "E", BASE), E_context=M.fit(u, "E", BASE + CONTEXT),
+        original_E=M.fit(original, "E", BASE),
+        original_E_context=M.fit(original, "E", BASE + CONTEXT),
+        host_pairs=complete[["whole", "partial", "n"]].rename(columns={"whole": "cg_host", "partial": "core_host"}),
+    )
+
+
 def sensitivity(P: Populations, alternatives: dict) -> dict:
     cg, cores = P.cg, P.cores
     u = M.panel(cg, cores)
@@ -409,6 +466,7 @@ def sensitivity(P: Populations, alternatives: dict) -> dict:
         uu = M.panel(cg, S.members_of(P.pool, sel))
         out["richness_capped"][str(cap)] = dict(
             cap=cap,
+            cg_above=int((P.targets.Nelig > cap).sum()),
             hosts=int(len(sel)),
             median_Nelig=float(sel.Nelig.median()),
             median_size=float(sel.dm.median()),
@@ -416,6 +474,7 @@ def sensitivity(P: Populations, alternatives: dict) -> dict:
             E_context=M.fit(uu, "E", BASE + CONTEXT),
         )
     out["cg_Nelig_quantiles"] = {str(q): float(P.targets.Nelig.quantile(q)) for q in (0.5, 0.75, 0.9)}
+    out["richness_pairs"] = {str(tol): richness_pairs(P, tol) for tol in (0, 1)}
     # Weights, crowding, whole groups.
     cells = size_bin(P.targets.dm) * 3 + P.targets.n.to_numpy() - 4
     share_cg = np.bincount(cells, minlength=12) / len(P.targets)
@@ -443,6 +502,8 @@ def sensitivity(P: Populations, alternatives: dict) -> dict:
             frac_Q=float(miss.Q.mean()),
             n_DS=int(miss.DS.notna().sum()),
             frac_DS=float(miss.DS.mean()),
+            n_DS_known=int(s.loc[s.E.notna(), "DS"].count()),
+            frac_DS_known=float(s.loc[s.E.notna(), "DS"].mean()),
         )
     bounds = {}
     for key, (vc, vt) in {"low": (0.0, 1.0), "high": (1.0, 0.0)}.items():
@@ -553,7 +614,12 @@ def coverage(P: Populations) -> dict:
         bgg = df[df.sat == 0]
         out[key] = dict(
             satellites=satellite_counts(df),
-            bgg=dict(n=int(len(bgg)), with_es=int(bgg.dropna(subset=["mass", "E"]).shape[0]), n_E=int(bgg.dropna(subset=["mass", "E"]).E.sum())),
+            bgg=dict(
+                n=int(len(bgg)),
+                with_es=int(bgg.dropna(subset=["mass", "E"]).shape[0]),
+                n_E=int(bgg.dropna(subset=["mass", "E"]).E.sum()),
+                measured={c: int(bgg.loc[bgg.mass.notna(), c].count()) for c in ("E", "Q", "sim")},
+            ),
             measured={c: int(mass[c].notna().sum()) for c in ["E", "DS", "sersic", "Q", "ha", "sim", "petro", "agn", "dn4000"]},
             galaxies=int(len(df)),
         )
@@ -596,6 +662,18 @@ def _arm_table(arms) -> dict:
             median_z=float(g.z.median()),
         )
     return table
+
+
+def _isolation_pairs(left, right, pairs):
+    a, b, complete = measured_pairs(left, right, pairs)
+    res, _ = M.paired_fraction_difference(a, b, complete)
+    res.update(
+        matched=len(pairs),
+        median_size_whole=float(complete.dm_whole.median()),
+        median_size_partial=float(complete.dm_partial.median()),
+        adjusted_mass_z=M.fit(M.panel(a, b), "E", ["mass", "z"]),
+    )
+    return a, b, res
 
 
 def isolation(P: Populations) -> dict:
@@ -659,23 +737,19 @@ def isolation(P: Populations) -> dict:
     gsz = rg.groupby("unit").dm.first()
     out["size_support"] = dict(cg_iso_range=[lo, hi], rg_in_range=int(gsz.between(lo, hi).sum()), rg_below_200=int((gsz < 200).sum()), rg4_below_200=int(((gsz < 200) & (rg.groupby("unit").n.first() == 4)).sum()))
 
-    # Pairs: each whole ordinary group with a configuration of the same N in a
-    # host with more eligible members (|log size difference| <= 0.08 dex).
+    # Match as many whole groups as possible, without replacement.
     pr = P.prefixes[(P.prefixes.n >= 4) & (P.prefixes.n <= 6)]
     partial = pr[~pr.host.isin(rg.host) & (pr.n < pr.Nelig)]
     whole = rg.groupby("unit").agg(host=("host", "first"), n=("n", "first"), dm=("dm", "first")).reset_index(drop=True)
     pairs = S.pair_configurations(whole, partial, 0.08)
     right = S.members_of(P.pool, pairs.rename(columns={"partial": "host"})[["host", "n"]])
-    res, _ = M.paired_fraction_difference(rg, right, pairs)
-    res["median_size_whole"] = float(pairs.dm_whole.median())
-    res["median_size_partial"] = float(pairs.dm_partial.median())
-    res["adjusted_mass_z"] = M.fit(M.panel(rg[rg.host.isin(pairs.whole)], right), "E", ["mass", "z"])
-    out["rg_pairs"] = res
+    ordinary, embedded, out["rg_pairs"] = _isolation_pairs(rg, right, pairs)
+    out["rg_pairs"]["candidate_hosts"] = int(partial.host.nunique())
     cgw = cg_iso.groupby("unit").agg(host=("host", "first"), n=("n", "first"), dm=("dm", "first")).reset_index(drop=True)
     cgo = W["cg_other"].groupby("unit").agg(host=("host", "first"), n=("n", "first"), dm=("dm", "first")).reset_index(drop=True)
     cpairs = S.pair_configurations(cgw, cgo, 0.08)
-    res_cg, _ = M.paired_fraction_difference(cg_iso, W["cg_other"], cpairs)
-    out["cg_pairs"] = res_cg
+    compact, other, out["cg_pairs"] = _isolation_pairs(cg_iso, W["cg_other"], cpairs)
+    out["paired_adjusted"] = M.four_arm_adjusted(_arms(compact, other, ordinary, embedded), ["mass", "z"])
 
     # Fixed-radius discs (200 kpc) under both definitions.
     cols = ["mass", "z", "lr", "lum1", "halo"]
@@ -692,6 +766,11 @@ def isolation(P: Populations) -> dict:
             n_iso=int(ud[ud.arm == 0].dropna(subset=["mass", "E"]).shape[0]),
         )
     return out
+
+
+def radial_overlap(a, b):
+    """Do the closed intervals spanned by two sets of measured radii intersect?"""
+    return bool(len(a) and len(b) and max(min(a), min(b)) <= min(max(a), max(b)))
 
 
 def within_host(P: Populations) -> dict:
@@ -714,13 +793,18 @@ def within_host(P: Populations) -> dict:
         res = ConditionalLogit(w.E.to_numpy(float), X.to_numpy(), groups=w.host.to_numpy()).fit(method="bfgs", disp=False, maxiter=500)
         b, se = res.params[0], res.bse[0]
         out[key] = dict(odds_ratio=float(np.exp(b)), low=float(np.exp(b - M.Z95 * se)), high=float(np.exp(b + M.Z95 * se)), p=float(res.pvalues[0]), n=int(len(w)), members=int(w.member.sum()), hosts=int(w.host.nunique()))
-    # Radial overlap between members and non-members in the same sample.
-    sat = m.dropna(subset=["E", "mass"])
-    overlap = 0
+    # Distinguish hosts with both membership states from those with both
+    # morphological classes. Only the latter inform the conditional fit.
+    sat = m.dropna(subset=["E", "mass", "rank_M", "r", "logr"])
+    both = informative = overlap = 0
     for _, q in sat.groupby("host"):
         a, b = q[q.member == 1].r, q[q.member == 0].r
-        if len(a) and len(b) and a.max() >= b.min():
-            overlap += 1
+        if len(a) and len(b):
+            both += 1
+            informative += int(q.E.nunique() > 1)
+            overlap += int(radial_overlap(a, b))
+    out["hosts_with_both_memberships"] = both
+    out["hosts_with_both_memberships_and_classes"] = informative
     out["hosts_with_radial_overlap"] = overlap
     out["hosts"] = int(len(hosts))
     return out

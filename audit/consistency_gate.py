@@ -143,12 +143,27 @@ def check_headline_traceability(tex: str) -> None:
     expect_signed(ladder["cg75_cores"], "CG vs matched cores, satellite E")
     expect_signed(ladder["cg75_cores_context"], "CG vs matched cores with host context")
     expect_signed(res["ladder"]["bootstrap"]["broad_to_cores"], "broad-to-cores change")
+    expect_signed(ladder["cg75_same_hosts_4"], "quartets of the selected hosts")
+    for key in ["broad_to_same_hosts_4", "same_hosts_4_to_cores"]:
+        expect_signed(res["ladder"]["bootstrap"][key], key)
     iso = res["isolation"]["adjusted"]["mass_z"]["contrasts"]
     expect_signed(iso["cg_whole_minus_other"], "whole minus embedded CGs (mass, z)")
     expect_signed(iso["interaction"], "isolation difference of gaps (mass, z)")
+    matched = res["isolation"]["paired_adjusted"]["contrasts"]
+    expect_signed(matched["interaction"], "isolation difference of gaps on complete pairs")
+    for key in ["rg_pairs", "cg_pairs"]:
+        pair = res["isolation"][key]
+        model = pair["adjusted_mass_z"]
+        if (pair["n_whole"], pair["n_partial"]) != (model["n_cg"], model["n_ctrl"]):
+            fail(f"{key} uses different satellites for raw and adjusted estimates")
+        expect_signed(model, key + " (mass, z)")
     mult = res["multiplicity"]
     expect_signed(mult["quartets"]["E"], "CG quartets vs separately matched core quartets")
     expect_signed(mult["richer"]["E"], "richer CGs vs separately matched richer cores")
+    for key in ["richer_minus_quartets", "richer_crossed_minus_quartets", "crossed_minus_margins"]:
+        expect_signed(mult[key], key)
+    for key in ("0", "1"):
+        expect_signed(res["sensitivity"]["richness_pairs"][key]["E"], "direct richness matching, tolerance " + key)
     expect_signed(res["sensitivity"]["richness_capped"]["8"]["E"], "cores in hosts with Nelig <= 8")
     if not res["selection"]["reference"]["fingerprint_matches"]:
         fail("core selection differs from the December 2026 reference")

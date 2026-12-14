@@ -60,7 +60,9 @@ def main(argv=None):
     res["ladder"] = A.morphology_ladder(P, freeze, boot)
     print("ladder", round(time.time() - t0, 1), flush=True)
     res["context"] = A.host_context(P)
-    res["multiplicity"] = A.multiplicity(P, boot)
+    # Resolve the tails of the exploratory comparison of allocation rules.
+    mult_boot = boot if args.quick else M.CommonBootstrap(pc.host, n_draws=19999)
+    res["multiplicity"] = A.multiplicity(P, mult_boot)
     print("multiplicity", round(time.time() - t0, 1), flush=True)
     alternatives = A.alternative_selections(P)
     res["sensitivity"] = A.sensitivity(P, alternatives)

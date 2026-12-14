@@ -20,7 +20,8 @@ of the 462 HMCG systems.
 | CGs | HMCG systems with N = 4/5/6 (54/17/4) | 75 (250 satellites) |
 | Matched cores | one core per group, N within size bins matched by integer programming | 138 (459 satellites) |
 | Broad cores | BGG + 3 nearest eligible companions in every pool group | 622 |
-| Whole ordinary groups | pool groups of 4–6 members, all eligible (isolation study) | 102 |
+| Whole ordinary groups | pool groups with 4–6 eligible members, fainter members allowed | 370 |
+| Disjoint cores | matched cores outside the 370 whole ordinary groups | 105 |
 
 The code lives in `src/cores/` (`registry.py` HMCG funnel, `selection.py`
 cores and ILP, `models.py` standardised contrasts and bootstraps,
@@ -49,8 +50,20 @@ Conventions of the cores revision: a configuration is *whole* when no other
 member of its Lim–Tempel host lies within three magnitudes of the BGG (fainter
 members allowed, since the volume is complete only for eligible members); the
 stricter definition without any other member is a sensitivity test.
-Multiplicity classes are compared with cores selected separately for each class
-(`analysis.multiplicity`), never by splitting the 138 matched cores.
+The main comparison uses the same 75 CGs first against all 622 quartets,
+then against quartets in the 138 selected hosts and finally against the
+selected cores of those hosts. A common bootstrap uses 3,999 draws.
+
+Exploratory comparisons use separate selections for quartets and richer
+systems. Both marginal and crossed multiplicity and size quotas are tested
+with 19,999 shared host draws. A split of the original 138 cores is retained
+as a diagnostic. In the direct richness check, the two sides have equal
+multiplicity, a size difference of at most 0.08 dex and a richness difference
+of zero or at most one. Matched host IDs are in
+`sensitivity.richness_pairs` in the cores JSON. All paired contrasts require
+at least one satellite with mass and GZ1 class on each side. The ordinary
+group comparison has 206 assignments and 205 complete pairs. The stricter
+definition of whole groups retains 102 ordinary groups.
 
 ## Repository layout
 

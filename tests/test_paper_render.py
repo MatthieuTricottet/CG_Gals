@@ -65,6 +65,20 @@ def test_template_renders_the_cores_revision():
     iso = K["isolation"]["table"]
     assert f"The {iso['cg_whole']['hosts']} whole CGs" in tex
     assert "bounds the raw difference" not in tex
+    abstract = tex.split(r"\abstract", 1)[1].split(r"\keywords", 1)[0]
+    change = K["ladder"]["bootstrap"]["broad_to_cores"]
+    for key in ("estimate", "low", "high"):
+        assert f"{change[key]:+.1f}" in abstract
+    assert f"{K['meta']['z_max']:.4f}" in abstract
+    wh = K["within_host"]
+    assert f"overlap in {wh['hosts_with_radial_overlap']} of these {wh['hosts_with_both_memberships']} hosts" in tex
+    pairs = K["isolation"]["rg_pairs"]
+    assert f"We match {pairs['matched']} of the {iso['rg_whole']['hosts']} whole ordinary groups" in tex
+    assert f"{pairs['pairs']} pairs have classified satellites" in tex
+    assert "(-22.29 and -22.22)" not in tex
+    assert "each whole ordinary group" not in tex.lower()
+    assert "removes this excess" not in tex
+    assert "arises from the one-core-per-group selection" not in tex
 
 
 def test_latex_build_is_out_of_scope_here():
