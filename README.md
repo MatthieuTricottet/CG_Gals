@@ -25,7 +25,8 @@ of the 462 HMCG systems.
 
 The code lives in `src/cores/` (`registry.py` HMCG funnel, `selection.py`
 cores and ILP, `models.py` standardised contrasts and bootstraps,
-`analysis.py` every reported analysis, `figures.py` the six figures).
+`analysis.py` galaxy properties and sensitivity checks, `environment.py`
+local isolation and distances to other groups, `figures.py` the seven figures).
 
 ```bash
 ./.venv_clean/bin/python -m src.cores.run        # output/cores/results.json + CSV tables (~1 min)
@@ -89,6 +90,38 @@ of zero or at most one. Matched host IDs are in
 at least one satellite with mass and GZ1 class on each side. The ordinary
 group comparison has 206 assignments and 205 complete pairs. The stricter
 definition of whole groups retains 102 ordinary groups.
+
+### Compactness, local isolation and proximity to other groups
+
+Figure 6 compares four disjoint populations. All have a projected distance
+D₄ ≥ 1.5 Mpc to the nearest other Lim group with at least four catalogue
+members and |c Δz| ≤ 1,000 km/s. Local isolation is measured separately by
+the absence of another bright galaxy within three times the enclosing radius
+in the reconstructed HMCG test. This galaxy can belong to the same host.
+
+The 59 CGs and 67 non-isolated compact cores are compared with 27 locally
+isolated and 91 non-isolated whole ordinary groups of mean pair separation
+400–600 kpc. The selection, sensitivities and host-clustered estimates are
+in `output/cores/results.json` under `environment`. The table
+`output/cores/environment.csv` lists the 244 hosts and their neighbours.
+The figure gives observed counts alongside adjusted contrasts, referenced
+to the CG satellites with measurements for each outcome. The low-mass cut
+is log₁₀(M★/M☉) < 10. Similar estimates do not establish equivalence.
+
+Appendix F fits the central-quartet models separately in the main catalogue
+and in 436 additional hosts with fainter BGGs. The latter use sSFRs from
+`SDSS_withAGN` in the processed sample. Coverage and sSFR estimates differ
+between the catalogues. The member data in `data/supplementary_hosts.csv.gz`
+allow an offline run. To regenerate this subset from the full Lim–Tempel
+file, use `python -m src.cores.run --rebuild-supplement` with the same
+`LIM_TEMPEL` setting as for the registry. The original host exclusions apply.
+
+After rendering, check the manuscript and analysis together with
+
+```bash
+PYTHONPATH=.:src .venv_clean/bin/python audit/consistency_gate.py
+PYTHONPATH=.:src .venv_clean/bin/python -m pytest -q
+```
 
 ## Repository layout
 

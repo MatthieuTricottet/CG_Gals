@@ -280,7 +280,7 @@ def four_arm_bootstrap(u, y="E", n_draws=9999, seed=SEED):
     return out
 
 
-def four_arm_adjusted(u, cols, y="E"):
+def four_arm_adjusted(u, cols, y="E", *, arms=ARMS, labels=LABELS, contrasts=CONTRASTS, reference=(0, 1)):
     """Logistic model with one intercept per arm and common slopes; predictions
     averaged over the compact-group satellites; delta-method intervals."""
 
@@ -289,7 +289,9 @@ def four_arm_adjusted(u, cols, y="E"):
     mat = (mat - mat.mean(0)) / mat.std(0)
     arm = w.arm.to_numpy()
     Z = np.column_stack([np.eye(4)[arm], mat])
-    ref = mat[arm < 2]
+    ref = mat[np.isin(arm, reference)]
+    if not len(ref) or set(arm) != set(range(4)):
+        raise Unestimable("incomplete four-population comparison")
     yy = w[y].to_numpy(dtype=float)
     ones = np.ones(len(w))
     b = glm(Z, yy, ones)
@@ -300,15 +302,15 @@ def four_arm_adjusted(u, cols, y="E"):
         f = expit(pred @ b)
         est.append(f.mean())
         jac.append((f * (1 - f)) @ pred / len(pred))
-    d = 100 * CONTRASTS @ np.array(est)
-    D = 100 * CONTRASTS @ np.array(jac)
+    d = 100 * contrasts @ np.array(est)
+    D = 100 * contrasts @ np.array(jac)
     err = np.sqrt(np.diag(D @ cov @ D.T))
     return {
         "covariates": "+".join(cols),
-        "fractions": {ARMS[i]: float(100 * est[i]) for i in range(4)},
+        "fractions": {arms[i]: float(100 * est[i]) for i in range(4)},
         "contrasts": {
-            LABELS[j]: dict(estimate=float(d[j]), low=float(d[j] - Z95 * err[j]), high=float(d[j] + Z95 * err[j]), p=float(2 * norm.sf(abs(d[j] / err[j]))))
-            for j in range(len(LABELS))
+            labels[j]: dict(estimate=float(d[j]), low=float(d[j] - Z95 * err[j]), high=float(d[j] + Z95 * err[j]), p=float(2 * norm.sf(abs(d[j] / err[j]))))
+            for j in range(len(labels))
         },
     }
 

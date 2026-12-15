@@ -169,6 +169,13 @@ def check_headline_traceability(tex: str) -> None:
     expect_signed(hk["matched_isolated"]["E"], "CG vs isolated matched cores")
     expect_signed(hk["matched_isolated"]["E_context"], "CG vs isolated matched cores, context")
     expect_signed(res["mass_split"]["low"]["Q"], "quenched fraction below 10^10 Msun")
+    environment = res["environment"]
+    for key in ("E", "low_Q"):
+        for comparison in ("cg_core", "cg_extended_iso", "cg_extended_other"):
+            expect_signed(environment[key]["base"]["contrasts"][comparison], f"{key}, {comparison}")
+    expect_signed(environment["low_Q"]["base"]["contrasts"]["interaction"], "local isolation difference of gaps")
+    expect_signed(environment["quartets"]["additional"]["isolated"], "local isolation in additional quartets")
+    expect_signed(res["bpt"]["strong_high"]["composite"], "massive composite strong emitters")
     for name in ("cg_whole", "cg_embedded", "cores"):
         if hk[name]["n"] < hk[name]["isolated"] or hk[name]["isolated"] < hk[name]["isolated_strict"]:
             fail(f"HMCG isolation counts are inconsistent for {name}")

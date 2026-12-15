@@ -184,8 +184,17 @@ def _bin_stats(df, y, edges, rng, B=500, kind="mean"):
         for _ in range(B):
             pick = rng.integers(0, len(hosts), len(hosts))
             bs.append(f(np.concatenate([groups[i] for i in pick])))
-        lo95, hi95 = np.quantile(bs, [0.16, 0.84])
-        out.append((s.mass.median(), est, lo95, hi95))
+        lower, upper = np.quantile(bs, [0.16, 0.84])
+        if kind == "mean" and est in (0, 1):
+            # With no events (or no failures), resampling hosts is degenerate.
+            # Approximate score bound with perfectly correlated outcomes per host.
+            from scipy.stats import norm
+
+            counts = s.groupby("host").size().to_numpy(float)
+            n_eff = counts.sum() ** 2 / (counts @ counts)
+            bound = norm.ppf(.84) ** 2 / (n_eff + norm.ppf(.84) ** 2)
+            lower, upper = (0, bound) if est == 0 else (1 - bound, 1)
+        out.append((s.mass.median(), est, lower, upper))
     return np.array(out, float)
 
 
@@ -334,6 +343,48 @@ def fig_isolation(res, gal):
     plt.close(fig)
 
 
+def fig_environment(res):
+    """Observed denominators alongside CG-standardised contrasts on the same hosts."""
+    env = res["environment"]
+    rows = [
+        ("cg", "Compact groups (CGs)", None),
+        ("core", "Non-isolated compact cores", "cg_core"),
+        ("extended_iso", "Isolated extended groups", "cg_extended_iso"),
+        ("extended_other", "Non-isolated extended groups", "cg_extended_other"),
+    ]
+    with plt.rc_context({"savefig.bbox": "standard"}):
+        fig = plt.figure(figsize=(DOUBLE, 1.86))
+        y = [.745, .557, .369, .181]
+        for x, label in [(0.007, "Population"), (.315, "Hosts"), (.394, "E"), (.481, "Q (low mass)")]:
+            fig.text(x, .92, label, fontsize=7.2, va="center", ha="left" if x < .1 else "center")
+        for yi, (key, name, _) in zip(y, rows):
+            fig.text(.007, yi, name, fontsize=7.1, va="center")
+            fig.text(.315, yi, str(env["groups"][key]["hosts"]), ha="center", va="center", fontsize=7.1)
+            for x, outcome in [(.394, "E"), (.481, "low_Q")]:
+                counts = env[outcome]["base"]["observed"][key]
+                fig.text(x, yi, f"{counts['events']}/{counts['n']}", va="center", ha="center", fontsize=7.1)
+        for yi in [.84, .65, .09]:
+            fig.add_artist(plt.Line2D([.007, .531], [yi, yi], color=".6", lw=.45))
+        for x, outcome, title, col, marker in [
+            (.566, "E", r"(a) $\Delta$E, all masses", STYLE["broad4"]["colour"], "o"),
+            (.802, "low_Q", r"(b) $\Delta$Q, low mass", STYLE["CG"]["colour"], "s"),
+        ]:
+            fig.text(x + .093, .92, title, ha="center", va="center", fontsize=7.4)
+            fig.text(x + .093, y[0], "CGs minus each row (points)", ha="center",
+                     fontsize=6.7, va="center", color=".25")
+            ax = fig.add_axes([x, .087, .186, .564])
+            ax.axvline(0, color=".45", lw=.6, ls="--")
+            for i, (_, _, pair) in enumerate(rows[1:]):
+                r = env[outcome]["base"]["contrasts"][pair]
+                value = r["estimate"]
+                ax.errorbar(value, 2 - i, xerr=[[value - r["low"]], [r["high"] - value]],
+                            color=col, fmt=marker, mec=EDGE, mew=.55, ms=4.5, lw=1.1, capsize=1.8)
+            ax.set(ylim=(-.5, 2.5), xlim=(-46, 36), xticks=[-40, -20, 0, 20], yticks=[])
+            ax.tick_params(pad=1.5, top=False)
+        fig.savefig(FIGURES / "fig_cores_environment.pdf")
+        plt.close(fig)
+
+
 def main():
     FIGURES.mkdir(parents=True, exist_ok=True)
     res, gal, cg, cores = _load()
@@ -343,6 +394,7 @@ def main():
     fig_mass_interactions(res)
     fig_properties(res)
     fig_isolation(res, gal)
+    fig_environment(res)
     print("figures written to", FIGURES)
 
 

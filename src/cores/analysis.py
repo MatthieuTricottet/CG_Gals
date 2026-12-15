@@ -912,7 +912,8 @@ def hickson_criteria(P: Populations) -> tuple[dict, dict]:
     # Every capped configuration with four to six members.
     cap = P.capped[P.capped.n <= max(MULTIPLICITIES)]
     parts = [H.measure(S.members_of(P.pool, cap[cap.n == k]), pc) for k in MULTIPLICITIES]
-    flags = pd.concat(parts, ignore_index=True)[["host", "n", "isolated", "hmcg_like"]]
+    flags = pd.concat(parts, ignore_index=True).drop(columns="unit")
+    tables["candidates"] = flags
     q = cap.merge(flags, on=["host", "n"], validate="1:1")
     hosts_iso = q.groupby("host").isolated.any()
     nelig = q.groupby("host").Nelig.first()
@@ -972,6 +973,8 @@ def mass_split(P: Populations, boot: M.CommonBootstrap) -> dict:
     bins = mass_bins(u)
     out = {k: dict(limit=10.0) for k in bins}
     out["difference"] = {}
+    out["active_low"] = M.fit(bins["low"][bins["low"].Q.eq(0)], "lssfr", BASE)
+    out["active_all"] = M.fit(u[u.Q.eq(0)], "lssfr", BASE)
     tests = {}
     # Fit the full measured sample. Limit the displayed range and also refit
     # within it to check the influence of galaxies in the sparse tails.
@@ -996,6 +999,7 @@ def mass_split(P: Populations, boot: M.CommonBootstrap) -> dict:
                 "quadratic": (u, cols + ["m2"]),
                 "context": (u, cols + CONTEXT),
                 "magnitude": (u, cols + ["M_r"]),
+                "bgg_magnitude": (u, cols + ["M_BGG"]),
                 "no_close": (u[u.close == 0], cols),
                 "no_agn_like": (u[u.agn != 1], cols),
             }
@@ -1018,9 +1022,22 @@ def mass_split(P: Populations, boot: M.CommonBootstrap) -> dict:
 def bpt_checks(P: Populations) -> dict:
     """The S/N cut changes the sample, the EW requirement changes the outcome."""
     u = M.panel(P.cg, P.cores)
+    # Keep the whole high-mass H-alpha denominator in every row, including
+    # weak emitters without a BPT class. Flag unclassified strong emitters.
+    cols = BASE + ["E", "ap"]
+    high = mass_bins(u)["high"].dropna(subset=["ha", *cols])
+    strong = high.ha.eq(1)
+    split = {"total": M.fit(high, "ha", cols)}
+    for label in ("starforming", "composite", "AGN_like"):
+        event = strong & high.bpt.eq(label)
+        split[label] = M.fit(high.assign(ha=event.astype(float)), "ha", cols)
+    secure = strong & high.bpt.eq("composite") & high.bpt_sn3
+    split["composite_sn3"] = M.fit(high.assign(ha=secure.astype(float)), "ha", cols)
+    split["unclassified"] = int((strong & high.bpt.eq("unclassified")).sum())
     joint = M.fit(u, "agn_strong", BASE)
     both = M.fit(u[u.ha.notna()], "agn", BASE)
     return dict(
+        strong_high=split,
         sn3=M.fit(u[u.bpt_sn3], "agn", BASE), joint=joint,
         **{arm: dict(agn=both["pos_" + arm], weak=both["pos_" + arm] - joint["pos_" + arm])
            for arm in ("cg", "ctrl")},

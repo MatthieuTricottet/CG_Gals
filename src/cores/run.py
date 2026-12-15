@@ -12,6 +12,7 @@ import pandas as pd
 
 from . import analysis as A
 from . import models as M
+from .environment import environment
 from . import registry as R
 from .common import OUT, ROOT, SEED, Z_MAX, M_LIM, parent_catalogue
 
@@ -35,6 +36,7 @@ def _clean(obj):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rebuild-registry", action="store_true")
+    parser.add_argument("--rebuild-supplement", action="store_true", help="refresh disjoint low-z host sample")
     parser.add_argument("--quick", action="store_true", help="fewer bootstrap draws (development only)")
     args = parser.parse_args(argv)
     t0 = time.time()
@@ -75,6 +77,8 @@ def main(argv=None):
     res["internal"] = A.internal_trends(P)
     print("isolation", round(time.time() - t0, 1), flush=True)
     res["hickson"], hick = A.hickson_criteria(P)
+    res["environment"], groups = environment(P, hick, args.rebuild_supplement)
+    groups.to_csv(OUT / "environment.csv", index=False, float_format="%.8g")
     res["mass_split"] = A.mass_split(P, boot)
     res["bpt"] = A.bpt_checks(P)
     res["identification"] = A.identification_losses(reg)

@@ -68,12 +68,14 @@ def test_template_renders_the_cores_revision():
     abstract = tex.split(r"\abstract", 1)[1].split(r"\keywords", 1)[0]
     change = K["ladder"]["bootstrap"]["broad_to_cores"]
     for key in ("estimate", "low", "high"):
-        assert f"{change[key]:+.1f}" in abstract
+        assert f"{change[key]:+.1f}" in tex
+        assert f"{main[key]:+.1f}" in abstract
     assert f"{K['meta']['z_max']:.4f}" in abstract
     wh = K["within_host"]
     assert f"in only {wh['hosts_with_radial_overlap']} of the {wh['hosts_with_both_memberships']} hosts" in tex
     hk = K["hickson"]
-    assert f"Only {hk['cores']['isolated']} of the {K['selection']['cores']['hosts']} matched cores pass" in abstract
+    assert f"Only {hk['cores']['isolated']} of the {hk['cores']['n']} matched cores pass local isolation" in tex
+    assert f"{hk['cores']['hmcg_like']} pass all four reconstructed criteria" in tex
     assert "either side of zero" not in tex and "crossed quotas" not in tex
     assert "corrected for seeing" not in tex
     assert "DS18 lenticular" in tex and "DS18 elliptical" in tex
@@ -91,18 +93,40 @@ def test_exploratory_mass_section_and_richness_check():
     ms = K["mass_split"]
     abstract = tex.split(r"\abstract", 1)[1].split(r"\keywords", 1)[0]
     exact = K["sensitivity"]["richness_pairs"]["0"]
-    assert f"{exact['pairs']} pairs" in abstract
-    assert f"{exact['E']['estimate']:+.1f}" in abstract
+    assert f"{exact['pairs']} pairs" in tex
+    assert f"{exact['E']['estimate']:+.1f}" in tex
     assert r"\subsection{Dependence on satellite stellar mass}" in tex
     assert tex.count("fig_cores_mass_interactions.pdf") == 1
     assert r"\label{tab:interactions}" in tex
     for arm in ("low", "high"):
-        assert f"{ms[arm]['ha_E_ap']['estimate']:+.1f}" in abstract
+        assert f"{ms[arm]['ha_E_ap']['estimate']:+.1f}" in tex
         assert f"{ms[arm]['lssfr']['estimate']:+.2f}" in tex
     for k in ("estimate", "low", "high"):
         assert f"{ms['difference']['ha_E_ap'][k]:+.1f}" in tex
     assert "exploratory" in abstract
     assert r"_{-0.0}" not in tex and r"_{+0.0}" not in tex
+
+
+def test_environment_and_emission_results_are_rendered():
+    tex, K = render()
+    abstract = tex.split(r"\abstract", 1)[1].split(r"\keywords", 1)[0]
+    env = K["environment"]
+    assert tex.count("fig_cores_environment.pdf") == 1
+    assert r"\label{tab:strong}" in tex and r"\label{tab:quartets}" in tex
+    assert abstract.count("\n  {") == 5
+    assert "local isolation" in abstract and "low-mass" in abstract
+    assert "Gas depletion" not in tex
+    for y in ("E", "low_Q"):
+        contrasts = env[y]["base"]["contrasts"]
+        for pair in ("cg_core", "cg_extended_iso"):
+            for key in ("estimate", "low", "high"):
+                assert f"{contrasts[pair][key]:+.1f}" in abstract
+    assert f"{env['low_Q']['base']['contrasts']['interaction']['estimate']:+.1f}" in tex
+    for arm in ("cg", "ctrl"):
+        row = K["bpt"]["strong_high"]["composite"]
+        assert f"{row['pos_'+arm]}/{row['n_'+arm]}" in tex
+    assert f"{K['mass_split']['active_low']['estimate']:+.3f}" in tex
+    assert f"{env['quartets']['additional']['isolated']['estimate']:+.1f}" in tex
 
 
 def test_latex_build_is_out_of_scope_here():
