@@ -24,7 +24,7 @@ STYLE = {
     "whole_ordinary": dict(colour="#009E73", marker="D", label="Whole ordinary groups"),
 }
 EDGE = "#222222"
-ISOLATED = "#6A3D9A"
+RICHNESS = "#6A3D9A"
 SINGLE, DOUBLE = 3.46, 7.08
 
 plt.rcParams.update(
@@ -124,7 +124,7 @@ def fig_selection(res, gal, cg, cores):
 
 
 def fig_ladder(res):
-    """E-class satellite contrasts at fixed compact groups.
+    """E-class contrasts, including the smaller richness-matched comparison.
 
     Drawn at the final column width with fixed margins, so that the fonts are
     printed at their nominal size.
@@ -133,7 +133,7 @@ def fig_ladder(res):
     L = res["ladder"]
     m = L["models"]
     hist = L.get("historical", {})
-    iso = res["hickson"]["matched_isolated"]
+    paired = res["sensitivity"]["richness_pairs"]["0"]
     ncg = res["selection"]["cg"]["n_groups"]
     n4 = res["selection"]["cg"]["by_n"]["4"]
     nbr = res["selection"]["broad"]["hosts"]
@@ -148,7 +148,7 @@ def fig_ladder(res):
     rows.append((f"{ncg} CGs vs {nbr} broad cores", m["cg75_broad"], m["cg75_broad_context"], blue))
     rows.append((f"{ncg} CGs vs quartets of {nco} hosts", m["cg75_same_hosts_4"], m["cg75_same_hosts_4_context"], "#8C6D00"))
     rows.append((f"{ncg} CGs vs {nco} matched cores", m["cg75_cores"], m["cg75_cores_context"], amber))
-    rows.append((f"{ncg} CGs vs {iso['selection']['hosts']} isolated cores", iso["E"], iso["E_context"], ISOLATED))
+    rows.append((f"{paired['pairs']} pairs, equal host richness", paired["E"], paired["E_context"], RICHNESS))
     with plt.rc_context({"savefig.bbox": "standard"}):
         fig = plt.figure(figsize=(SINGLE, 2.75))
         ax = fig.add_axes([0.5, 0.155, 0.47, 0.74])
@@ -218,6 +218,39 @@ def fig_mass_trends(gal):
     for ax, t in zip(axes, "abc"):
         ax.text(0.97, 0.05, f"({t})", transform=ax.transAxes, ha="right")
     fig.savefig(FIGURES / "fig_cores_mass_trends.pdf")
+    plt.close(fig)
+
+
+def fig_mass_interactions(res):
+    """Continuous mass contrasts and separate fits on each side of 10^10 Msun."""
+    split = res["mass_split"]
+    panels = [
+        ("ha_E_ap", r"Strong H$\alpha$", "points"),
+        ("lssfr", r"$\log_{10}$ sSFR", "dex"),
+        ("dn4000", r"$D_n4000$", ""),
+        ("E", "GZ1 E", "points"),
+    ]
+    colour = "#11577E"
+    fig, axes = plt.subplots(1, 4, figsize=(DOUBLE, 2.13))
+    fig.subplots_adjust(left=.063, right=.985, bottom=.22, top=.80, wspace=.37)
+    for ax, tag, (key, title, unit) in zip(axes, "abcd", panels):
+        curve = pd.DataFrame(split["interactions"][key]["curve"])
+        ax.axhline(0, color="0.35", lw=.65, ls="--")
+        ax.axvline(split["low"]["limit"], color="0.6", lw=.65, ls=":")
+        ax.fill_between(curve.mass, curve.low, curve.high, color="#C6E2F0", zorder=0)
+        ax.plot(curve.mass, curve.estimate, color=colour, lw=1.35)
+        for label in ("low", "high"):
+            r = split[label][key]
+            err = [[r["estimate"] - r["low"]], [r["high"] - r["estimate"]]]
+            ax.errorbar(r["median_mass"], r["estimate"], yerr=err, fmt="o", ms=4.4,
+                        color="#902F13", mfc="white", mew=.95, capsize=2, lw=.9)
+        ax.set_title(f"({tag}) {title}" + (f" ({unit})" if unit else ""), fontsize=8)
+        ax.set_xlim(curve.mass.min(), curve.mass.max())
+        ax.set_xticks([9.5, 10, 10.5, 11], ["9.5", "10", "10.5", "11"])
+        ax.locator_params(axis="y", nbins=5, symmetric=True)
+    fig.text(.52, .013, r"$\log_{10}(M_\star/{\rm M}_\odot)$", ha="center", fontsize=9)
+    fig.text(.002, .51, "CGs minus cores", rotation=90, va="center")
+    fig.savefig(FIGURES / "fig_cores_mass_interactions.pdf")
     plt.close(fig)
 
 
@@ -307,6 +340,7 @@ def main():
     fig_selection(res, gal, cg, cores)
     fig_ladder(res)
     fig_mass_trends(gal)
+    fig_mass_interactions(res)
     fig_properties(res)
     fig_isolation(res, gal)
     print("figures written to", FIGURES)

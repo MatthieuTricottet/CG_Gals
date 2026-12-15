@@ -25,7 +25,7 @@ of the 462 HMCG systems.
 
 The code lives in `src/cores/` (`registry.py` HMCG funnel, `selection.py`
 cores and ILP, `models.py` standardised contrasts and bootstraps,
-`analysis.py` every reported analysis, `figures.py` the five figures):
+`analysis.py` every reported analysis, `figures.py` the six figures).
 
 ```bash
 ./.venv_clean/bin/python -m src.cores.run        # output/cores/results.json + CSV tables (~1 min)
@@ -54,6 +54,21 @@ The main comparison uses the same 75 CGs first against all 622 quartets,
 then against quartets in the 138 selected hosts and finally against the
 selected cores of those hosts. A common bootstrap uses 3,999 draws.
 
+The exploratory stellar-mass analysis is stored under `mass_split` in
+`output/cores/results.json`. Its 14 satellite interactions have their own
+Benjamini–Hochberg correction, separate from the 39 secondary mean contrasts.
+The continuous fits use all measured satellites. The figure shows predicted
+CG minus core differences from log stellar mass 9.5 to 11, holding the other
+CG covariates fixed, with pointwise host-clustered 95% intervals. The two
+points in each panel are separate fits below and above log stellar mass 10
+(the upper bin includes 10), plotted at the median CG mass in each fit.
+This division was chosen after inspection. The same host weights in both
+bins give bootstrap intervals for differences of contrasts. Checks of the
+signs across 150 selections and at fixed richness are in
+`sensitivity.random_selections.activity` and `sensitivity.richness_pairs`.
+The `bpt` block distinguishes restricting the sample to four lines with
+S/N ≥ 3 from requiring both AGN-like line ratios and strong Hα emission.
+
 Exploratory comparisons use separate selections for quartets and richer
 systems, with marginal multiplicity and size quotas and the same 3,999 host
 draws. A split of the original 138 cores is retained as a diagnostic.
@@ -64,8 +79,10 @@ other members of the host (Tempel apparent magnitudes) and the galaxies of
 other groups in the Lim catalogue (`data/SDSS(L) galaxy.dat`, r-band
 luminosities), with a 0.3 mag tolerance on the three-magnitude range that
 brings 56 of the 57 embedded CGs and all 18 whole CGs into agreement with the
-catalogue. Only 26 of the 138 matched cores pass; the matched selection is
-repeated among the 46 isolated capped configurations (21 cores). In the direct richness check, the two sides have equal
+catalogue. Only 26 of the 138 matched cores pass the isolation test.
+Matching after isolation gives 21 cores out of 46 configurations in 43 hosts.
+Those 21 cores share 15 host and multiplicity combinations with the 21 cores
+passing all four tests among the original 138. In the direct richness check, the two sides have equal
 multiplicity, a size difference of at most 0.08 dex and a richness difference
 of zero or at most one. Matched host IDs are in
 `sensitivity.richness_pairs` in the cores JSON. All paired contrasts require

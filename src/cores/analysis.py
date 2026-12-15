@@ -377,7 +377,14 @@ def host_context(P: Populations) -> dict:
         g = df.groupby("unit").first()
         for n_lab, sub in [("4", g[g.n == 4]), ("5_6", g[g.n > 4])]:
             groups[key][f"median_Nelig_{n_lab}"] = float(sub.Nelig.median())
-    return dict(models=out, groups=groups)
+    dispersion = {}
+    for key, cols in [("base", BASE), ("richness", BASE + ["logN"])]:
+        d = M.Design(M.panel(cg, cores), "E", cols)
+        b = M.glm(d.X, d.yv, d.w, d.binary)
+        cov = M.robust_cov(d.X, d.yv, d.w, b, d.hosts, d.binary)
+        i = 2 + d.cols.index("sigma")
+        dispersion[key] = dict(beta=b[i], se=np.sqrt(cov[i, i]))
+    return dict(models=out, groups=groups, dispersion=dispersion)
 
 
 def measured_pairs(left, right, pairs):
@@ -415,6 +422,7 @@ def richness_pairs(P: Populations, tolerance: int) -> dict:
         E=M.fit(u, "E", BASE), E_context=M.fit(u, "E", BASE + CONTEXT),
         original_E=M.fit(original, "E", BASE),
         original_E_context=M.fit(original, "E", BASE + CONTEXT),
+        mass_split=activity_split(u),
         host_pairs=complete[["whole", "partial", "n"]].rename(columns={"whole": "cg_host", "partial": "core_host"}),
     )
 
@@ -441,19 +449,25 @@ def sensitivity(P: Populations, alternatives: dict) -> dict:
         )
     # 150 random-priority selections with the same crossed quotas.
     rng = np.random.default_rng(SEED)
-    ests, ests_ctx = [], []
+    ests, ests_ctx, activity = [], [], []
     m = len(P.core_configs)
     for _ in range(150):
         sel = P.ntx.q.iloc[P.ntx.solve(m, rng.random(len(P.ntx.q)))]
         uu = M.panel(cg, S.members_of(P.pool, sel))
         ests.append(M.fit(uu, "E", BASE)["estimate"])
         ests_ctx.append(M.fit(uu, "E", BASE + CONTEXT)["estimate"])
+        activity.append(activity_split(uu))
     out["random_selections"] = dict(
         n=150,
         median=float(np.median(ests)),
         p05=float(np.quantile(ests, 0.05)),
         p95=float(np.quantile(ests, 0.95)),
         median_context=float(np.median(ests_ctx)),
+        activity={key: dict(
+            reversal=sum(r[key]["low"] > 0 > r[key]["high"] for r in activity),
+            **{part: np.quantile([r[key][part] for r in activity], [.05, .5, .95]).tolist()
+               for part in ("low", "high")},
+        ) for key in activity[0]},
     )
     # Cores restricted to hosts no richer than a cap, same NTX rule: 8 is the
     # upper quartile of the CG host richness, 12 about its 90th percentile.
@@ -916,9 +930,14 @@ def hickson_criteria(P: Populations) -> tuple[dict, dict]:
     u = M.panel(P.cg, S.members_of(P.pool, sel))
     out["matched_isolated"] = dict(
         selection=S.describe_selection(sel, P.targets) | dict(cells=S.cell_table(sel)),
+        hmcg_like=int(sel.hmcg_like.sum()),
+        overlap_four=len(sel.merge(t.loc[t.hmcg_like, ["host", "n"]], on=["host", "n"], validate="1:1")),
         E=M.fit(u, "E", BASE),
         E_context=M.fit(u, "E", BASE + CONTEXT),
     )
+    # Apply all four proxies before computing feasible quotas.
+    four = S.QuotaSelector(q[q.hmcg_like].reset_index(drop=True), P.targets, "NTX").select()
+    out["matched_four"] = dict(hosts=len(four), E=M.try_fit(M.panel(P.cg, S.members_of(P.pool, four)), "E", BASE))
     # The isolated and non-isolated subsets of the 138 matched cores.
     for key, mask in [("isolated", t.isolated), ("not_isolated", ~t.isolated)]:
         sub = P.cores[P.cores.host.isin(t.host[mask])]
@@ -933,22 +952,79 @@ def hickson_criteria(P: Populations) -> tuple[dict, dict]:
     return out, tables
 
 
-def mass_split(P: Populations) -> dict:
-    """Post hoc: satellite contrasts below and above 10^10 Msun (Fig. 3)."""
+def mass_bins(u):
+    """Split a satellite panel, excluding missing masses on both sides."""
+    return {"low": u[u.mass < 10], "high": u[u.mass >= 10]}
 
-    out = {}
-    for key, lo, hi in [("low", -np.inf, 10.0), ("high", 10.0, np.inf)]:
 
-        def keep(df):
-            return df[(df.sat == 1) & (df.mass >= lo) & (df.mass < hi)]
+def activity_split(u):
+    """Repeat the two activity contrasts on alternative control selections."""
+    bins = mass_bins(u)
+    return {
+        key: {part: M.fit(v, y, BASE + extra)["estimate"] for part, v in bins.items()}
+        for key, y, extra, _ in PROPERTY_MODELS if key in ("ha_E_ap", "lssfr")
+    }
 
-        u = M.panel(keep(P.cg), keep(P.cores))
-        out[key] = dict(limit=10.0)
-        for y, extra in [("Q", []), ("E", []), ("Q_E", ["E"])]:
-            outcome = "Q" if y == "Q_E" else y
-            out[key][y] = M.try_fit(u, outcome, BASE + extra)
-            out[key][y + "_context"] = M.try_fit(u, outcome, BASE + extra + CONTEXT)
+
+def mass_split(P: Populations, boot: M.CommonBootstrap) -> dict:
+    """Exploratory satellite mass interactions, separate from the mean tests."""
+    u = M.panel(P.cg, P.cores)
+    bins = mass_bins(u)
+    out = {k: dict(limit=10.0) for k in bins}
+    out["difference"] = {}
+    tests = {}
+    # Fit the full measured sample. Limit the displayed range and also refit
+    # within it to check the influence of galaxies in the sparse tails.
+    grid = np.linspace(9.5, 11., 61)
+    for key, y, extra, pops in PROPERTY_MODELS:
+        if "sat" not in pops:
+            continue
+        cols = BASE + extra
+        plot = key in ("E", "ha_E_ap", "lssfr", "dn4000")
+        test = M.mass_interaction(u, y, cols, grid if plot else None)
+        tests[key] = test
+        if not plot and key not in ("Q", "Q_E"):
+            continue
+        for label, frame in bins.items():
+            out[label][key] = M.fit(frame, y, cols)
+            ref = frame[frame.cg == 1].dropna(subset=[y, *cols])
+            out[label][key]["median_mass"] = ref.mass.median()
+            out[label][key + "_context"] = M.fit(frame, y, cols + CONTEXT)
+        if key in ("ha_E_ap", "lssfr", "dn4000"):
+            checks = {
+                "range": (u[u.mass.between(grid[0], grid[-1])], cols),
+                "quadratic": (u, cols + ["m2"]),
+                "context": (u, cols + CONTEXT),
+                "magnitude": (u, cols + ["M_r"]),
+                "no_close": (u[u.close == 0], cols),
+                "no_agn_like": (u[u.agn != 1], cols),
+            }
+            test["sensitivity"] = {name: M.mass_interaction(v, y, c) for name, (v, c) in checks.items()}
+        if key == "ha_E_ap":
+            for label, frame in bins.items():
+                out[label]["ha_no_agn_like"] = M.fit(frame[frame.agn != 1], y, cols)
+        if key in ("ha_E_ap", "Q"):
+            # The same host can contribute to both mass ranges.
+            draws = [boot.draws(bins[k], y, cols) for k in ("low", "high")]
+            out["difference"][key] = boot.summary(draws[0] - draws[1])
+    q = multipletests([test["p"] for test in tests.values()], method="fdr_bh")[1]
+    for test, value in zip(tests.values(), q):
+        test["q_bh"] = value
+    out["interactions"] = tests
+    out["bh"] = dict(n_tests=len(tests), n_below_005=int((q < .05).sum()))
     return out
+
+
+def bpt_checks(P: Populations) -> dict:
+    """The S/N cut changes the sample, the EW requirement changes the outcome."""
+    u = M.panel(P.cg, P.cores)
+    joint = M.fit(u, "agn_strong", BASE)
+    both = M.fit(u[u.ha.notna()], "agn", BASE)
+    return dict(
+        sn3=M.fit(u[u.bpt_sn3], "agn", BASE), joint=joint,
+        **{arm: dict(agn=both["pos_" + arm], weak=both["pos_" + arm] - joint["pos_" + arm])
+           for arm in ("cg", "ctrl")},
+    )
 
 
 def identification_losses(reg: pd.DataFrame) -> dict:

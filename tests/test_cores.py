@@ -94,6 +94,72 @@ def test_reference_morphology_contrasts(pops):
         assert fit["estimate"] == pytest.approx(value, abs=0.01)
 
 
+@pytest.mark.parametrize("outcome,extra", [("ha", ["E", "ap"]), ("lssfr", [])])
+def test_mass_interaction_predictions_use_the_same_reference(pops, outcome, extra):
+    """Evaluate the continuous model independently on the CG covariates."""
+    from scipy.special import expit
+
+    u = M.panel(pops.cg, pops.cores)
+    cols = BASE + extra
+    result = M.mass_interaction(u, outcome, cols, [9.5, 10.0, 10.5])
+    d = M.Design(u.assign(offset=u.mass - 10), outcome, cols, slope="offset")
+    b = M.glm(d.X, d.yv, d.w, d.binary)
+    assert result["p"] == pytest.approx(M.fit(d.v, outcome, cols, slope="offset")["p_interaction"])
+    for r in result["curve"]:
+        # Set the main mass term and the interaction to the new mass.
+        z = d.C.copy()
+        z[:, 2] = (r["mass"] - d.mu[0]) / d.sd[0]
+        base = z @ b
+        gap = b[1] + b[-1] * (r["mass"] - 10)
+        expected = 100 * (expit(base + gap) - expit(base)).mean() if d.binary else gap
+        assert r["estimate"] == pytest.approx(expected)
+        assert r["low"] < r["estimate"] < r["high"]
+
+
+@pytest.mark.skipif(not os.path.exists(RESULTS), reason="cores analysis not run")
+def test_exploratory_mass_family_and_robustness():
+    from src.cores.analysis import PROPERTY_MODELS
+
+    res = json.load(open(RESULTS))
+    ms = res["mass_split"]
+    models = ms["interactions"]
+    assert set(models) == {key for key, _, _, pops in PROPERTY_MODELS if "sat" in pops}
+    assert res["properties"]["bh"]["n_tests"] == 39
+    assert ms["bh"]["n_tests"] == len(models) == 14
+    # Independently recompute the monotone BH adjustment in ascending p order.
+    ordered = sorted(models.values(), key=lambda t: t["p"])
+    raw = np.array([t["p"] for t in ordered]) * len(models) / np.arange(1, len(models) + 1)
+    np.testing.assert_allclose([t["q_bh"] for t in ordered], np.minimum.accumulate(raw[::-1])[::-1])
+    assert {k for k, t in models.items() if t["q_bh"] < .05} == {"Q_E", "ha_E_ap", "agn", "lssfr", "dn4000"}
+    for key in ("ha_E_ap", "Q", "E", "lssfr", "dn4000"):
+        for arm in ("n_cg", "n_ctrl"):
+            assert ms["low"][key][arm] + ms["high"][key][arm] == models[key][arm]
+    for key in ("Q", "ha_E_ap"):
+        delta = ms["difference"][key]
+        assert delta["estimate"] == pytest.approx(ms["low"][key]["estimate"] - ms["high"][key]["estimate"])
+        assert .98 * res["meta"]["n_boot"] < delta["draws"] <= res["meta"]["n_boot"]
+    ha = ms["difference"]["ha_E_ap"]
+    assert [ha[k] for k in ("estimate", "low", "high")] == pytest.approx([25.15, 12.42, 38.88], abs=.01)
+    sens = res["sensitivity"]
+    for key in ("ha_E_ap", "lssfr"):
+        assert sens["random_selections"]["activity"][key]["reversal"] == 150
+        exact = sens["richness_pairs"]["0"]["mass_split"][key]
+        assert exact["low"] > 0 > exact["high"]
+        curve = models[key]["curve"]
+        assert curve[0]["estimate"] > 0 > curve[-1]["estimate"]
+        assert all(t["beta"] < 0 for t in models[key]["sensitivity"].values())
+
+
+@pytest.mark.skipif(not os.path.exists(RESULTS), reason="cores analysis not run")
+def test_bpt_weak_lines_and_signal_to_noise():
+    bpt = json.load(open(RESULTS))["bpt"]
+    assert bpt["cg"] == {"weak": 65, "agn": 67}
+    assert bpt["ctrl"] == {"weak": 80, "agn": 89}
+    assert (bpt["sn3"]["n_cg"], bpt["sn3"]["n_ctrl"]) == (119, 197)
+    for arm in ("cg", "ctrl"):
+        assert bpt["joint"]["pos_" + arm] == bpt[arm]["agn"] - bpt[arm]["weak"]
+
+
 def test_wholeness_definitions(pops):
     """Whole = no other eligible host member (adopted); stricter = no other member."""
 
@@ -220,6 +286,9 @@ def test_hmcg_criteria_validate_on_the_compact_groups():
     assert cap["median_Nelig_isolated_hosts"] < cap["median_Nelig_other_hosts"]
     sel = hk["matched_isolated"]["selection"]
     assert sel["hosts"] == 21 and sel["by_n"] == {"4": 15, "5": 5, "6": 1}
+    assert hk["matched_isolated"]["hmcg_like"] == 16
+    assert hk["matched_isolated"]["overlap_four"] == 15
+    assert hk["matched_four"]["hosts"] == 8
     exc = hk["identity_exceptions"]
     assert len(exc) == 3 and all(e["d_over_rg"] < 1 for e in exc)
 

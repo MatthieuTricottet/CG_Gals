@@ -1,4 +1,4 @@
-\begin{thebibliography}{60}
+\begin{thebibliography}{62}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 
 \bibitem[{{Abazajian} {et~al.}(2009){Abazajian}, {Adelman-McCarthy},
@@ -26,6 +26,11 @@
 \bibitem[{{Beers} {et~al.}(1990){Beers}, {Flynn}, \& {Gebhardt}}]{Beers+90}
 {Beers}, T.~C., {Flynn}, K., \& {Gebhardt}, K. 1990, \aj, 100, 32
 
+\bibitem[{{Belfiore} {et~al.}(2016){Belfiore}, {Maiolino}, {Maraston},
+  {et~al.}}]{Belfiore+16}
+{Belfiore}, F., {Maiolino}, R., {Maraston}, C., {et~al.} 2016, \mnras, 461,
+  3111
+
 \bibitem[{{Benjamini} \& {Hochberg}(1995)}]{BenjaminiHochberg1995}
 {Benjamini}, Y. \& {Hochberg}, Y. 1995, J. R. Stat. Soc. B, 57, 289
 
@@ -48,6 +53,11 @@
   {Zandivarez}}]{Callen+26}
 {Callen}, A.~R., {D{\'\i}az-Gim{\'e}nez}, E., \& {Zandivarez}, A. 2026, arXiv
   e-prints, arXiv:2612.04297
+
+\bibitem[{{Cid Fernandes} {et~al.}(2011){Cid Fernandes}, {Stasi{\'n}ska},
+  {Mateus}, \& {Vale Asari}}]{CidFernandes+11}
+{Cid Fernandes}, R., {Stasi{\'n}ska}, G., {Mateus}, A., \& {Vale Asari}, N.
+  2011, \mnras, 413, 1687
 
 \bibitem[{{Coenda} {et~al.}(2012){Coenda}, {Muriel}, \& {Martinez}}]{Coenda+12}
 {Coenda}, V., {Muriel}, H., \& {Martinez}, H.~J. 2012, \aap, 543, A119

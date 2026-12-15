@@ -86,5 +86,24 @@ def test_template_renders_the_cores_revision():
     assert "arises from the one-core-per-group selection" not in tex
 
 
+def test_exploratory_mass_section_and_richness_check():
+    tex, K = render()
+    ms = K["mass_split"]
+    abstract = tex.split(r"\abstract", 1)[1].split(r"\keywords", 1)[0]
+    exact = K["sensitivity"]["richness_pairs"]["0"]
+    assert f"{exact['pairs']} pairs" in abstract
+    assert f"{exact['E']['estimate']:+.1f}" in abstract
+    assert r"\subsection{Dependence on satellite stellar mass}" in tex
+    assert tex.count("fig_cores_mass_interactions.pdf") == 1
+    assert r"\label{tab:interactions}" in tex
+    for arm in ("low", "high"):
+        assert f"{ms[arm]['ha_E_ap']['estimate']:+.1f}" in abstract
+        assert f"{ms[arm]['lssfr']['estimate']:+.2f}" in tex
+    for k in ("estimate", "low", "high"):
+        assert f"{ms['difference']['ha_E_ap'][k]:+.1f}" in tex
+    assert "exploratory" in abstract
+    assert r"_{-0.0}" not in tex and r"_{+0.0}" not in tex
+
+
 def test_latex_build_is_out_of_scope_here():
     assert os.path.exists(os.path.join(co.TEMPLATE_PATH, co.TEMPLATE_FILE))

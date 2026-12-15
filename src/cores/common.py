@@ -200,6 +200,12 @@ def parent_catalogue() -> pd.DataFrame:
     )
     pc["agn"] = bpt.agn_like.to_numpy()
     pc["bpt"] = bpt.bpt_class.to_numpy()
+    # Joint endpoint among galaxies with both a BPT class and an EW.
+    pc["agn_strong"] = pc.agn * pc.ha
+    pc["bpt_sn3"] = True
+    for line in ("h_alpha", "nii_6584", "h_beta", "oiii_5007"):
+        error = spec.map(lines[line + "_flux_err"])
+        pc["bpt_sn3"] &= (error > 0) & (flux(line) >= 3 * error)
 
     # Sizes: Simard et al. (2011) pure-Sersic fits through the DR7 bridge, and
     # SDSS Petrosian radii; physical sizes use the cosmology of the separations.

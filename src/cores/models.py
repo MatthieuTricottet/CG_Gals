@@ -20,7 +20,7 @@ from scipy.stats import norm
 from .common import SEED
 
 Z95 = 1.959963984540054
-BINARY = {"E", "DS", "ell", "s0", "sersic", "Q", "ha", "agn", "missE", "missQ", "close"}
+BINARY = {"E", "DS", "ell", "s0", "sersic", "Q", "ha", "agn", "agn_strong", "missE", "missQ", "close"}
 
 
 class Unestimable(ValueError):
@@ -117,12 +117,38 @@ class Design:
         return Z
 
     def contrast(self, b):
+        return self._contrast(b, self.A, self.C)
+
+    def _contrast(self, b, A, C):
         if self.binary:
-            p1, p0 = expit(self.A @ b), expit(self.C @ b)
+            p1, p0 = expit(A @ b), expit(C @ b)
             d = 100 * self.rw @ (p1 - p0)
-            grad = 100 * ((self.rw * p1 * (1 - p1)) @ self.A - (self.rw * p0 * (1 - p0)) @ self.C)
+            grad = 100 * ((self.rw * p1 * (1 - p1)) @ A - (self.rw * p0 * (1 - p0)) @ C)
             return d, grad
-        return self.rw @ ((self.A - self.C) @ b), self.rw @ (self.A - self.C)
+        return self.rw @ ((A - C) @ b), self.rw @ (A - C)
+
+    def mass_curve(self, b, cov, grid):
+        """Pointwise CG minus core contrasts at a common CG covariate mix."""
+        curve = []
+        for m in grid:
+            ref = self.ref.assign(mass=m, mass_offset=m - 10.0, m2=(m - 10.5) ** 2)
+            est, grad = self._contrast(b, self.matrix(ref, 1.0), self.matrix(ref, 0.0))
+            half = Z95 * np.sqrt(grad @ cov @ grad)
+            curve.append(dict(mass=m, estimate=est, low=est - half, high=est + half))
+        return curve
+
+
+def mass_interaction(u, y, cols, grid=None):
+    """CG x log stellar mass, per dex on the linear predictor scale."""
+    d = Design(u.assign(mass_offset=u.mass - 10.0), y, cols, slope="mass_offset")
+    b = glm(d.X, d.yv, d.w, d.binary)
+    cov = robust_cov(d.X, d.yv, d.w, b, d.hosts, d.binary)
+    se = np.sqrt(cov[-1, -1])
+    out = dict(outcome=y, covariates=d.cols, binary=d.binary, n_cg=len(d.ref),
+               n_ctrl=len(d.v) - len(d.ref), beta=b[-1], se=se, p=2 * norm.sf(abs(b[-1] / se)))
+    if grid is not None:
+        out["curve"] = d.mass_curve(b, cov, grid)
+    return out
 
 
 def fit(u, y="E", cols=("mass", "z", "logL", "sigma"), weights=None, slope=None, target=None, min_arm=20, **meta):
