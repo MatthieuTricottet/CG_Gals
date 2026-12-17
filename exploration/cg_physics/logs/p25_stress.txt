@@ -1,0 +1,45 @@
+baseline (colour / MPA)
+   compact  +2.8±2.3  iso -10.8±2.0  n=2093  |  compact  -0.4±2.7  iso  -9.7±2.4  n=1392
+   isolation at 2 theta_G: compact  +1.8±2.3  isoX  -5.1±1.9  n=2093  |  compact  -1.1±2.7  isoX  -6.1±2.4  n=1392  share isolated 0.47
+   isolation at 3 theta_G: compact  +2.8±2.3  isoX -10.8±2.0  n=2093  |  compact  -0.4±2.7  isoX  -9.7±2.4  n=1392  share isolated 0.27
+   isolation at 4 theta_G: compact  +2.0±2.3  isoX  -8.0±2.5  n=2093  |  compact  -1.3±2.7  isoX  -7.3±3.0  n=1392  share isolated 0.17
+   isolation at 5 theta_G: compact  +2.0±2.3  isoX  -9.4±2.7  n=2093  |  compact  -1.4±2.7  isoX  -7.7±3.3  n=1392  share isolated 0.12
+   compact = radius < 150 kpc       rg_small  +5.6±2.4  iso -11.0±2.0  n=2093  |  rg_small  +4.7±2.9  iso -10.3±2.4  n=1392
+   equal weight per host            compact  +4.1±2.4  iso -10.6±2.1  n=2093
+   764 hosts of the paper           compact  -0.2±3.8  iso  -9.6±3.4  n=753  |  compact  -2.1±3.9  iso  -7.2±3.7  n=690
+   other hosts only                 compact  +5.0±3.0  iso -10.9±2.5  n=1340  |  compact  +2.5±3.8  iso -10.6±3.2  n=702
+   N_elig=4                         compact  -3.9±4.5  iso  -7.2±3.1  n=793
+   N_elig 5-8                       compact  +2.5±3.5  iso  -7.9±3.7  n=1000
+   N_elig>8                         compact  -2.8±4.9  iso -12.1±6.7  n=300
+   R<150 kpc                        compact  +0.7±3.4  iso -14.3±3.6  n=682
+    R 150-400 failed Singular matrix
+   z<0.03                           compact  +5.5±4.7  iso -16.0±3.9  n=611
+   z 0.03-0.0452                    compact  +0.4±3.6  iso -10.9±3.1  n=898
+   z>0.0452                         compact  +3.6±3.4  iso  -1.0±3.0  n=584
+   with satellite colours of BGG     compact  +2.5±2.3  iso  -9.8±2.0  n=2093
+mass thresholds
+   9-9.5:  compact  +2.0±3.7  iso  -3.0±2.6  n=452
+   9.5-9.75:  compact  +5.0±3.7  iso -11.3±2.8  n=589
+   9.75-10:  compact  +1.1±3.8  iso -12.7±3.5  n=1019
+   10-10.25:  compact  +1.3±3.3  iso  -6.7±3.0  n=1381
+   10.25-10.5:  compact  +1.1±2.8  iso  -6.9±2.9  n=1465
+   10.5-10.75:  compact  +3.0±2.8  iso  -6.9±2.8  n=1154
+   10.75-11.2:  compact  +4.1±2.7  iso  -4.8±3.3  n=692
+outer galaxies within 1 Mpc replace isolation
+    compact  -0.2±2.3  iso  -7.9±2.3  n=2093
+    compact  -3.1±2.8  iso  -7.3±2.7  n=1392
+    +lo5 compact  -1.9±2.4  iso  -7.5±2.3  n=2093
+raw quenched fraction (colour) versus outer galaxies within 1 Mpc, compact / non compact, M<10, R<300
+   0-0: compact 20±4% (83)   loose 26±2% (380)
+   1-1: compact 26±4% (99)   loose 30±3% (188)
+   2-3: compact 37±4% (153)   loose 39±4% (158)
+   4-7: compact 35±5% (111)   loose 40±5% (90)
+   8-200: compact 42±6% (60)   loose 38±12% (16)
+interloper test: |dv|/sigma_host of low-mass satellites by cell
+              count    50%    75%
+compact iso                      
+0.0     0.0  1207.0  102.0  190.0
+        1.0   368.0   97.0  170.0
+1.0     0.0   316.0  177.0  303.0
+        1.0   202.0  122.0  239.0
+   dv<0.8 v200 only: compact  +0.6±2.6  iso  -9.4±2.2  n=1695

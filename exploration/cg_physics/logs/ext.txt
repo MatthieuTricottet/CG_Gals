@@ -1,0 +1,23 @@
+overlap with paper parent 11076 r diff [0.0, 0.0] halo-logM180 [11076.0, -0.1404, 0.0078, -0.1572, -0.1462, -0.1395, -0.1336, -0.1222]
+log r200 - halo/3 -1.680848070953834 0.0009574539529056547
+mass - limM count    10515.000
+mean        -0.099
+std          0.160
+min         -3.722
+25%         -0.150
+50%         -0.084
+75%         -0.035
+max          1.462
+corr lssfr,gr -0.8334670748217266
+hosts 2269 eligible sats 19595
+missing colour 0.0
+count    2269.000000
+mean        0.045724
+std         0.016588
+min         0.008448
+25%         0.032541
+50%         0.043910
+75%         0.056538
+max         0.089403
+Name: zb, dtype: float64
+in volume 764

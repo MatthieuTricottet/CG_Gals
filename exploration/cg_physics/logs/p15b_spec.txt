@@ -1,0 +1,39 @@
+z<=0.0452 satellites 7225  with MPA sSFR 0.89
+{'': (6720, np.float64(0.892)), 'A paper 75': (250, np.float64(0.868)), 'B HMCG outside volume': (109, np.float64(0.927)), 'C CG-like, not in HMCG': (146, np.float64(0.808))}
+ordinary 4662 903
+
+ M<10
+   m+r+z+MB     A paper 75               n= 59 Q 20% vs 38%:  -18.0± 5.3 | sSFR +0.27±0.08 | Ha  +12.4± 4.6 (n=59) | E   -5.2± 5.9 (n=56)
+   m+r+z+MB     B HMCG outside volume    n= 55 Q 15% vs 30%:  -15.8± 4.2 | sSFR +0.20±0.08 | Ha  +10.1± 5.5 (n=55) | E   +1.3± 6.9 (n=52)
+   m+r+z+MB     C CG-like, not in HMCG   n= 36 Q 22% vs 23%:   -0.8± 6.4 | sSFR -0.07±0.10 | Ha   +2.4± 6.8 (n=36) | E   -4.1± 9.3 (n=31)
+   m+r+z+MB     B+C                      n= 91 Q 18% vs 27%:   -9.9± 3.7 | sSFR +0.09±0.07 | Ha   +7.0± 4.3 (n=91) | E   -0.7± 5.5 (n=83)
+   m+r+z+MB     ALL                      n=150 Q 19% vs 32%:  -13.0± 3.1 | sSFR +0.16±0.05 | Ha   +9.1± 3.2 (n=150) | E   -2.5± 4.0 (n=139)
+   m+r+z+MB+N   A paper 75               n= 59 Q 20% vs 39%:  -18.3± 5.5 | sSFR +0.27±0.08 | Ha  +11.1± 5.1 (n=59) | E   -4.7± 6.3 (n=56)
+   m+r+z+MB+N   B HMCG outside volume    n= 55 Q 15% vs 29%:  -14.8± 3.7 | sSFR +0.15±0.07 | Ha   +8.3± 4.8 (n=55) | E   +3.0± 7.1 (n=50)
+   m+r+z+MB+N   C CG-like, not in HMCG   n= 31 Q 19% vs 21%:   -1.8± 7.0 | sSFR -0.07±0.10 | Ha   +2.1± 7.6 (n=31) | E   +2.8±11.1 (n=26)
+   m+r+z+MB+N   B+C                      n= 86 Q 16% vs 26%:  -10.1± 3.5 | sSFR +0.07±0.06 | Ha   +6.1± 4.1 (n=86) | E   +3.0± 5.9 (n=76)
+   m+r+z+MB+N   ALL                      n=145 Q 18% vs 31%:  -13.4± 3.1 | sSFR +0.16±0.05 | Ha   +8.1± 3.2 (n=145) | E   -0.3± 4.4 (n=132)
+
+ 10-10.5
+   m+r+z+MB     A paper 75               n= 82 Q 71% vs 63%:   +7.4± 5.1 | sSFR -0.13±0.09 | Ha  -14.1± 5.4 (n=82) | E   +9.3± 5.7 (n=81)
+   m+r+z+MB     B HMCG outside volume    n= 26 Q 73% vs 63%:  +10.4± 9.5 | sSFR -0.23±0.16 | Ha  -12.6± 9.4 (n=26) | E   +3.6± 7.4 (n=25)
+   m+r+z+MB     C CG-like, not in HMCG   n= 42 Q 60% vs 67%:   -7.9± 7.6 | sSFR +0.24±0.16 | Ha   +7.4± 7.8 (n=42) | E   +9.4± 9.8 (n=40)
+   m+r+z+MB     B+C                      n= 68 Q 65% vs 66%:   -0.9± 6.0 | sSFR +0.06±0.12 | Ha   -0.2± 6.1 (n=68) | E   +7.1± 6.6 (n=65)
+   m+r+z+MB     ALL                      n=150 Q 68% vs 64%:   +3.6± 3.9 | sSFR -0.05±0.07 | Ha   -7.8± 4.1 (n=150) | E   +8.4± 4.3 (n=146)
+   m+r+z+MB+N   A paper 75               n= 81 Q 70% vs 61%:   +9.1± 5.0 | sSFR -0.18±0.09 | Ha  -15.2± 5.2 (n=81) | E  +10.3± 5.6 (n=80)
+   m+r+z+MB+N   B HMCG outside volume    n= 26 Q 73% vs 59%:  +14.6± 9.0 | sSFR -0.29±0.15 | Ha  -15.5± 9.7 (n=26) | E   +6.0± 7.5 (n=24)
+   m+r+z+MB+N   C CG-like, not in HMCG   n= 40 Q 57% vs 67%:   -9.2± 7.5 | sSFR +0.25±0.15 | Ha  +10.8± 7.8 (n=40) | E   +7.9± 9.1 (n=38)
+   m+r+z+MB+N   B+C                      n= 66 Q 64% vs 64%:   +0.1± 6.1 | sSFR +0.04±0.12 | Ha   +0.4± 6.3 (n=66) | E   +7.1± 6.2 (n=62)
+   m+r+z+MB+N   ALL                      n=147 Q 67% vs 62%:   +5.1± 3.9 | sSFR -0.08±0.07 | Ha   -8.2± 4.2 (n=147) | E   +8.9± 4.1 (n=142)
+
+ >10.5
+   m+r+z+MB     A paper 75               n= 75 Q 88% vs 78%:   +9.6± 4.2 | sSFR -0.21±0.09 | Ha   -7.6± 5.4 (n=75) | E   +4.4± 5.9 (n=71)
+   m+r+z+MB     B HMCG outside volume    n= 16 Q 69% vs 81%:  -12.3±12.4 | sSFR +0.21±0.23 | Ha  +16.7±13.4 (n=16) | E  +19.9±15.7 (n=11)
+   m+r+z+MB     C CG-like, not in HMCG   n= 34 Q 74% vs 80%:   -6.9± 9.0 | sSFR +0.18±0.16 | Ha   +9.6± 9.5 (n=34) | E  -26.7± 7.8 (n=32)
+   m+r+z+MB     B+C                      n= 50 Q 72% vs 81%:   -8.7± 7.3 | sSFR +0.19±0.13 | Ha  +11.9± 7.7 (n=50) | E  -14.8± 7.7 (n=43)
+   m+r+z+MB     ALL                      n=125 Q 82% vs 79%:   +2.3± 4.0 | sSFR -0.05±0.08 | Ha   +0.2± 4.6 (n=125) | E   -2.9± 4.8 (n=114)
+   m+r+z+MB+N   A paper 75               n= 72 Q 88% vs 76%:  +11.4± 4.7 | sSFR -0.23±0.09 | Ha   -6.3± 5.6 (n=72) | E   +6.8± 6.3 (n=68)
+   m+r+z+MB+N   B HMCG outside volume    n= 15 Q 73% vs 77%:   -3.3±12.8 | sSFR +0.03±0.23 | Ha  +16.5±13.2 (n=15) | E  +27.3±12.6 (n=10)
+   m+r+z+MB+N   C CG-like, not in HMCG   n= 29 Q 72% vs 77%:   -4.2± 9.6 | sSFR +0.10±0.18 | Ha   +1.8±10.3 (n=29) | E  -11.0± 8.7 (n=28)
+   m+r+z+MB+N   B+C                      n= 44 Q 73% vs 77%:   -3.9± 7.5 | sSFR +0.07±0.14 | Ha   +6.8± 8.1 (n=44) | E   -0.9± 7.7 (n=38)
+   m+r+z+MB+N   ALL                      n=116 Q 82% vs 76%:   +5.6± 4.2 | sSFR -0.11±0.08 | Ha   -1.3± 4.7 (n=116) | E   +4.0± 4.9 (n=106)

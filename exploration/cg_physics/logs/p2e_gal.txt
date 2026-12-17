@@ -1,0 +1,11 @@
+model count per synthetic sky: mean 97.2 sd 9.5 ; P(>=112) 0.051
+CG configurations 10530 radius median 117.0 kpc
+elapsed since onset: quartiles [0.06, 0.12, 0.3, 0.68, 0.98]  frac>1 Gyr 0.152  >2 Gyr 0.057
+3D: median max separation 430.0  projected 231.0 ; frac with 3D extent < 2x projected 0.539 ; <300 kpc 0.253  <143 kpc(100/h) 0.025
+DG&M10-like physically dense fraction (all members) 0.201 ; chance alignment within the group (spar>2 sperp) 0.419
+CG sats 34728 R med 118.0 r3D med 195.0  frac r3D<200 0.513 ; r3D>2R 0.319 ; frac r3D>400 0.156
+   mean fraction of last 0.5/1/2/4 Gyr spent inside a CG: [0.634, 0.478, 0.365, 0.306]  inside r3D<200 kpc: [0.479, 0.433, 0.402, 0.399]
+   same galaxy in a CG 1 Gyr ago 0.272  2 Gyr ago 0.246  ; in a compact core (isolation ignored) 1/2 Gyr ago 0.424 0.395
+non-isolated compact sats 49523 R med 128.0 r3D med 206.0  frac r3D<200 0.483 ; r3D>2R 0.315 ; frac r3D>400 0.171
+   mean fraction of last 0.5/1/2/4 Gyr spent inside a CG: [0.114, 0.123, 0.119, 0.119]  inside r3D<200 kpc: [0.439, 0.395, 0.368, 0.366]
+   same galaxy in a CG 1 Gyr ago 0.122  2 Gyr ago 0.119  ; in a compact core (isolation ignored) 1/2 Gyr ago 0.415 0.399

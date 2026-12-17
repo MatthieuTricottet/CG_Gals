@@ -7,8 +7,7 @@ special?"* (Tricottet & Mamon, in prep.), the companion paper to
 
 ## Cores revision (branch `paper-ii-cores`, December 2026)
 
-The current manuscript compares galaxies rather than groups, so it no longer
-fixes the multiplicity to four. It compares the satellites of 75 compact
+The main sample compares the satellites of 75 compact
 groups of four to six galaxies (HMCG catalogue of Díaz-Giménez et al. 2018;
 non-split, sharing the BGG of their Lim–Tempel host, all members within
 3 mag of the BGG) with ordinary-group **cores**: the BGG and its N−1 nearest
@@ -18,6 +17,7 @@ of the 462 HMCG systems.
 | Sample | Definition | Configurations |
 |---|---|---|
 | CGs | HMCG systems with N = 4/5/6 (54/17/4) | 75 (250 satellites) |
+| Extension | fainter BGGs outside the Paper I magnitude cut, N = 4/5 (31/4) | 35 (109 satellites) |
 | Matched cores | one core per group, N within size bins matched by integer programming | 138 (459 satellites) |
 | Broad cores | BGG + 3 nearest eligible companions in every pool group | 622 |
 | Whole ordinary groups | pool groups with 4–6 eligible members, fainter members allowed | 370 |
@@ -26,7 +26,9 @@ of the 462 HMCG systems.
 The code lives in `src/cores/` (`registry.py` HMCG funnel, `selection.py`
 cores and ILP, `models.py` standardised contrasts and bootstraps,
 `analysis.py` galaxy properties and sensitivity checks, `environment.py`
-local isolation and distances to other groups, `figures.py` the seven figures).
+local isolation and distances to other groups, `halo.py` projected radii and
+halo masses, `stellar_mass.py` the fainter extension and field comparison,
+`figures.py` the nine figures).
 
 ```bash
 ./.venv_clean/bin/python -m src.cores.run        # output/cores/results.json + CSV tables (~1 min)
@@ -55,10 +57,10 @@ The main comparison uses the same 75 CGs first against all 622 quartets,
 then against quartets in the 138 selected hosts and finally against the
 selected cores of those hosts. A common bootstrap uses 3,999 draws.
 
-The exploratory stellar-mass analysis is stored under `mass_split` in
+The exploratory matched-core stellar-mass analysis is stored under `mass_split` in
 `output/cores/results.json`. Its 14 satellite interactions have their own
 Benjamini–Hochberg correction, separate from the 39 secondary mean contrasts.
-The continuous fits use all measured satellites. The figure shows predicted
+The continuous fits use all measured satellites. Figure E.2 shows predicted
 CG minus core differences from log stellar mass 9.5 to 11, holding the other
 CG covariates fixed, with pointwise host-clustered 95% intervals. The two
 points in each panel are separate fits below and above log stellar mass 10
@@ -91,9 +93,63 @@ at least one satellite with mass and GZ1 class on each side. The ordinary
 group comparison has 206 assignments and 205 complete pairs. The stricter
 definition of whole groups retains 102 ordinary groups.
 
+### Stellar mass, projected radius and the field
+
+The 75 CGs in the Paper I volume define the main sample. The matched-core
+selection and the halo map use only this sample. A separate set of 35 CGs
+with fainter BGGs comes from 436 additional hosts. The extension has its
+own pool of 358 ordinary hosts. See `output/cores/extension.csv` for all
+144 members, including BGGs and satellites without joint measurements.
+
+Table 6 compares quenching below and above log₁₀(M★/M☉) = 10. The halo
+fits use the same satellites for quenching and GZ1 morphology. The main and
+additional samples contribute 60 + 56 low-mass and 163 + 36 higher-mass
+satellites. `stellar_mass.main`, `.extension` and `.combined` in
+`output/cores/results.json` report the separate fits and a pooled fit with
+a catalogue indicator. The mass division was chosen after inspection.
+
+Figure 4 uses `output/cores/mass_field.csv`. The rows labelled `both`
+compare the 315 CG satellites with predictions from a continuous fit to
+4,787 ordinary satellites, and with 60 stellar mass and redshift matches
+per satellite in single-member Lim groups. The latter must pass the
+relative luminosity cut for that CG. This field proxy is distinct from
+Hickson isolation. The five plotted bins and the two broad summaries use
+the same fit per outcome. The figure draws `cg` with its 95% interval
+(`cg_lo`, `cg_hi`), `ordinary` with the uncertainty of the fit alone
+(`ordinary_fit_lo`, `ordinary_fit_hi`) and `field`. The CG minus reference
+differences and their intervals are in the same table (`ordinary_d`,
+`ordinary_lo`, `ordinary_hi` and the `field_` columns) but are not drawn. The rows labelled `same_SDSS` repeat the
+comparison with a common source for all measurements. Appendix I describes
+uncertainty estimates, including reuse of field matches. The per-catalogue
+field offsets are under `stellar_mass.field.Q.by_catalogue` and its E analogue.
+
+Three further blocks of `stellar_mass` support the discussion. `radius`
+repeats the pooled quenching fit with and without the radial terms in the
+stellar mass ranges of published comparisons that do not match projected
+radius. `isolation.isolated_hosts` keeps the CG satellites but restricts the
+ordinary hosts to those whose central quartet is locally isolated,
+`isolated_shift` gives the resulting change of each contrast, and `dn4000`
+compares the 4000 Å break of massive quenched satellites.
+`velocity` asks whether projection could produce the low-mass quenching
+deficit. `speed` is the CG minus ordinary difference in the mean absolute
+line-of-sight offset from the BGG, in units of the circular velocity at r₂₀₀c
+(`speed_main` and `speed_extension` treat the two catalogues separately), and
+`beyond` the difference in the share of offsets above that velocity, in
+points. `slow` and `fast` repeat the quenching contrast on either side of the
+median offset of the CG satellites (`cut`). `interlopers` is the share of
+these satellites that would have to be projected field galaxies to produce
+the whole deficit. The test is sensitive to unrelated galaxies beyond about
+eight virial radii and to first infall through the inner halo. It does not
+detect nearer interlopers, whose offsets resemble those of satellites.
+
+`output/cores/visual_check.csv` lists the seven low-mass satellites of the
+75 main CGs classified E in GZ1 and star-forming by total sSFR. The unit
+is the HMCG identifier, RA and Dec are in degrees and the SDSS object ID
+is a 64-bit integer. The inspection list leaves classifications unchanged.
+
 ### Compactness, local isolation and proximity to other groups
 
-Figure 6 compares four disjoint populations. All have a projected distance
+Figure F.1 compares four disjoint populations. All have a projected distance
 D₄ ≥ 1.5 Mpc to the nearest other Lim group with at least four catalogue
 members and |c Δz| ≤ 1,000 km/s. Local isolation is measured separately by
 the absence of another bright galaxy within three times the enclosing radius
@@ -103,10 +159,29 @@ The 59 CGs and 67 non-isolated compact cores are compared with 27 locally
 isolated and 91 non-isolated whole ordinary groups of mean pair separation
 400–600 kpc. The selection, sensitivities and host-clustered estimates are
 in `output/cores/results.json` under `environment`. The table
-`output/cores/environment.csv` lists the 244 hosts and their neighbours.
-The figure gives observed counts alongside adjusted contrasts, referenced
-to the CG satellites with measurements for each outcome. The low-mass cut
-is log₁₀(M★/M☉) < 10. Similar estimates do not establish equivalence.
+`output/cores/environment.csv` lists the 244 hosts, their nearest group,
+local isolation, the presence of a disqualifying neighbour within the
+same host and the isolation aperture in kpc and in units of r₂₀₀c. Figure F.1 uses
+`environment.paired`. In each stellar mass bin, both the counts and the
+adjusted contrasts require satellite status, a GZ1 E/S class and an sSFR.
+The low-mass cut is log₁₀(M★/M☉) < 10. The results with separate measurement
+requirements are retained in Appendix F.
+
+Table 5 and Figure 5 use all 75 CGs and the full pool of 622 ordinary
+groups, without a D₄ cut. The common sample has 223 CG satellites and
+3,627 ordinary satellites. All radii are projected. The two comparisons
+answer different questions.
+
+* Table 5 uses `halo.low` and `halo.high` to predict ordinary fractions at
+  the stellar mass, BGG redshift, halo mass and projected R/r₂₀₀c of each
+  CG satellite. Host-level scores account for shared hosts across outcomes
+  and mass bins. Appendix H also checks physical radii, an alternative centre,
+  direct matching and changes in the stellar mass cut.
+* Figure 5 uses the scaled rows of `output/cores/halo_cells.csv`. Each
+  ordinary cell is compared to the full CG sample in its stellar mass bin
+  after standardising stellar mass and BGG redshift. The column `cg_inside`
+  counts actual CG satellites in the cell. The CSV also contains the grid in
+  kpc. Similar fractions do not establish equivalence or a unique location.
 
 Appendix F fits the central-quartet models separately in the main catalogue
 and in 436 additional hosts with fainter BGGs. The latter use sSFRs from
@@ -115,6 +190,9 @@ between the catalogues. The member data in `data/supplementary_hosts.csv.gz`
 allow an offline run. To regenerate this subset from the full Lim–Tempel
 file, use `python -m src.cores.run --rebuild-supplement` with the same
 `LIM_TEMPEL` setting as for the registry. The original host exclusions apply.
+The `environment.neighbours` results distinguish bright neighbours in the
+same host, outside the host, or both. The `ordinary_halo` fits exclude
+hosts sharing any member with an HMCG in each catalogue.
 
 After rendering, check the manuscript and analysis together with
 

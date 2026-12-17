@@ -1,0 +1,21 @@
+75 CGs: 75; other HMCGs: 35 (N = {4: 31, 5: 4}), BGG magnitudes -21.78 to -20.57
+
+1. Velocity offset from the BGG, |dv|/v200c, CG minus ordinary at the same positions
+   M<10  both samples n = 116/1699; median |dv| 110 and 110 km/s, |dv|/v200c 0.40 and 0.39
+         mean -0.071 [-0.174, +0.031] | log10 -0.072 [-0.144, +0.000] dex | beyond v200c -4.400 [-11.726, +2.927] points | beyond v200c/2 -5.740 [-16.282, +4.802] points
+   M<10  main         n = 60/1023; median |dv| 133 and 134 km/s, |dv|/v200c 0.38 and 0.37
+         mean -0.127 [-0.233, -0.021] | log10 -0.100 [-0.200, -0.001] dex | beyond v200c -10.893 [-17.785, -4.001] points | beyond v200c/2 -3.304 [-17.419, +10.812] points
+   M<10  extension    n = 56/676; median |dv| 83 and 86 km/s, |dv|/v200c 0.43 and 0.41
+         mean -0.013 [-0.193, +0.168] | log10 -0.045 [-0.151, +0.061] dex | beyond v200c +2.581 [-10.103, +15.264] points | beyond v200c/2 -7.995 [-23.748, +7.757] points
+   M>=10 both samples n = 199/3088; median |dv| 145 and 144 km/s, |dv|/v200c 0.38 and 0.37
+         mean -0.083 [-0.149, -0.018] | log10 -0.046 [-0.102, +0.009] dex | beyond v200c -4.942 [-10.725, +0.841] points | beyond v200c/2 -3.931 [-12.052, +4.190] points
+   M>=10 main         n = 163/2604; median |dv| 148 and 158 km/s, |dv|/v200c 0.38 and 0.36
+         mean -0.065 [-0.140, +0.011] | log10 -0.029 [-0.093, +0.035] dex | beyond v200c -3.158 [-9.812, +3.496] points | beyond v200c/2 -2.705 [-11.854, +6.443] points
+   M>=10 extension    n = 36/484; median |dv| 99 and 100 km/s, |dv|/v200c 0.42 and 0.44
+         mean -0.142 [-0.260, -0.023] | log10 -0.102 [-0.205, +0.001] dex | beyond v200c -11.741 [-21.413, -2.069] points | beyond v200c/2 -6.943 [-24.046, +10.160] points
+
+2. Quenching contrast of the slow and fast halves (both samples; cut at the median of the CG satellites)
+   M<10  slow: 6/58 = 10.3%, CG minus ordinary -22.540 [-31.411, -13.670] points (cut 0.40 v200c)
+   M<10  fast: 13/58 = 22.4%, CG minus ordinary -8.342 [-18.501, +1.816] points (cut 0.40 v200c)
+   M>=10 slow: 74/100 = 74.0%, CG minus ordinary +4.355 [-4.854, +13.564] points (cut 0.38 v200c)
+   M>=10 fast: 77/99 = 77.8%, CG minus ordinary +8.435 [+0.156, +16.715] points (cut 0.38 v200c)

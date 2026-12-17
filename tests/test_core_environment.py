@@ -42,6 +42,12 @@ def test_environment_cells_and_support(result):
     assert groups[groups.arm.str.startswith("extended")].dm.between(*env.EXTENDED_KPC).all()
     assert groups.groupby("arm").size().reindex(env.ARMS).tolist() == [59, 67, 27, 91]
     assert info["groups"]["core"]["poor"] == 6
+    for arm, t in groups.groupby("arm"):
+        assert t.isolation_kpc.median() == pytest.approx(info["groups"][arm]["isolation_kpc"])
+        assert t.isolation_scaled.median() == pytest.approx(info["groups"][arm]["isolation_scaled"])
+        assert (~t.isolated & ~t.internal_veto).sum() == info["groups"][arm]["external_only"]
+    assert info["groups"]["extended_other"]["external_only"] == 91
+    assert groups[groups.arm == "core"].internal_veto.sum() == 65
     assert info["selection"]["distant_failed"] == 73
     assert info["checks"]["excluding_like"]["hosts"] == 117
     assert info["checks"]["nonisolated"]["hosts"] == 107
@@ -63,6 +69,12 @@ def test_alternative_four_arm_parameterisation(result):
     s = s[s.host.isin(table.index)].copy()
     assert s.objid.is_unique
     s["arm"] = s.host.map(table.arm).map(dict(zip(env.ARMS, range(4))))
+    joint = s.dropna(subset=["E", "Q", *BASE])
+    for label, sub in [("low", joint[joint.mass < 10]), ("high", joint[joint.mass >= 10])]:
+        observed = result["environment"]["paired"][label]["observed"]
+        for i, t in sub.groupby("arm"):
+            assert observed[env.ARMS[i]] == dict(n=len(t), hosts=t.host.nunique(),
+                                                E=t.E.sum(), Q=t.Q.sum())
     for key, y, data in [("E", "E", s), ("low_Q", "Q", s[s.mass < 10])]:
         v = data.dropna(subset=[y, *BASE])
         X = np.column_stack([np.ones(len(v)), pd.get_dummies(v.arm, drop_first=True), v[BASE]]).astype(float)
@@ -95,6 +107,16 @@ def test_quartet_check_is_disjoint_and_separate(result):
     assert d["additional"]["isolated"]["estimate"] == pytest.approx(-8.949, abs=.01)
     assert d["additional"]["far"]["low"] < 0 < d["additional"]["far"]["high"]
     assert d["visible"]["n"] == result["environment"]["visibility"]["additional"]["visible"]
+    neighbours = result["environment"]["neighbours"]
+    c = neighbours["additional"]["classes"]
+    counts = [c["isolated_hosts"], *(c[k]["hosts"] for k in ("internal_only", "external_only", "both"))]
+    assert counts == [115, 52, 113, 83]
+    assert sum(counts) == c["measured_hosts"]
+    for catalogue in ("parent", "additional"):
+        m = neighbours[catalogue]["ordinary_halo"]
+        assert m["far"]["low"] < 0 < m["far"]["high"]
+    assert neighbours["additional"]["ordinary_halo"]["isolated"]["high"] < 0
+    assert neighbours["parent"]["ordinary_halo"]["isolated"]["high"] > 0
 
 
 def test_ha_events_use_common_denominators(result):

@@ -1,0 +1,11 @@
+quartets: compact 828  isolated 525  both 232
+nb     False  True 
+mu                 
+False   1148    293
+True     596    232
+mu     nb   
+False  False    299.044677
+       True     255.903349
+True   False    126.752906
+       True     103.997205
+Name: rg, dtype: float64

@@ -1,0 +1,28 @@
+placebo hosts with >=1 background neighbour: 0.37
+  Qc: concordant and background neighbours together (log-odds per dex): lin +0.80±0.25  lex +0.77±0.21  lpl -0.10±0.27 n=2093  | flags: compact  +2.2±2.4  iso -10.9±2.0  fpl  -2.0±2.0  n=2093
+  Q: concordant and background neighbours together (log-odds per dex): lin +0.87±0.32  lex +1.01±0.25  lpl -0.06±0.34 n=1392  | flags: compact  -1.2±2.8  iso -10.0±2.4  fpl  -2.8±2.5  n=1392
+
+passive sequence M_r = -2.31 (log M*) +3.34, scatter 0.15 mag
+  M<10: passive galaxies of this mass brighter than M_BGG+3.0: n=1105 compact  +1.8±3.9  iso -16.0±3.4  n=1105 | compact  -3.7±4.1  iso -13.6±3.8  n=843
+  10-10.5: passive galaxies of this mass brighter than M_BGG+3.0: n=2722 compact  +1.9±2.2  iso  -6.9±2.1  n=2722 | compact  +5.9±3.7  iso  -7.4±3.3  n=1208
+  M<10: passive galaxies of this mass brighter than M_BGG+2.8: n=792 compact  +0.6±4.7  iso -15.9±4.0  n=792 | compact  -6.3±4.8  iso -15.5±4.4  n=636
+  10-10.5: passive galaxies of this mass brighter than M_BGG+2.8: n=2476 compact  +1.0±2.3  iso  -6.9±2.2  n=2476 | compact  +6.1±3.7  iso  -7.3±3.3  n=1173
+  M<10: passive galaxies of this mass brighter than M_BGG+2.6: n=548 compact  +1.0±5.7  iso -16.5±4.8  n=548 | compact  -4.5±5.6  iso -14.2±5.2  n=464
+  10-10.5: passive galaxies of this mass brighter than M_BGG+2.6: n=2165 compact  +2.0±2.4  iso  -7.0±2.4  n=2165 | compact  +7.5±3.9  iso  -8.7±3.5  n=1105
+
+likelihood gain, all concordant neighbours: {500: (np.float64(51.5), np.float64(28.5)), 1000: (np.float64(30.2), np.float64(23.5)), 1500: (np.float64(23.8), np.float64(20.5)), 2000: (np.float64(18.8), np.float64(15.6)), 3000: (np.float64(12.7), np.float64(10.9))}  inside 3 theta_G (with size): 44.8 37.0
+  flags with all neighbours within 500 kpc controlled: compact  -1.6±2.3  iso  -5.9±2.4  n=2093 | compact  -4.5±2.8  iso  -4.8±2.9  n=1392
+  flags with all neighbours within 1000 kpc controlled: compact  +1.0±2.3  iso  -7.7±2.4  n=2093 | compact  -2.7±2.7  iso  -5.5±2.9  n=1392
+
+raw quenched fraction versus all neighbours within 1 Mpc (R<300 kpc, M<10^10)
+   0-0: compact 15±6 (33) loose 23±4 (120) | MPA compact 17±8 (23) loose 18±4 (80)
+   1-1: compact 25±6 (53) loose 24±3 (152) | MPA compact 20±7 (30) loose 24±4 (107)
+   2-3: compact 27±4 (143) loose 27±3 (217) | MPA compact 20±4 (102) loose 25±3 (165)
+   4-6: compact 33±5 (107) loose 34±4 (176) | MPA compact 28±5 (71) loose 29±4 (136)
+   7-12: compact 39±4 (122) loose 40±5 (114) | MPA compact 35±5 (75) loose 31±5 (95)
+   13-200: compact 50±7 (48) loose 57±7 (53) | MPA compact 53±9 (30) loose 58±9 (33)
+   closure mass, R, M_BGG, z            colour -11.9±3.1 (n=266)   MPA -10.8±3.7 (n=186)
+   closure + N_elig                     colour -11.3±3.1 (n=259)   MPA -12.0±3.8 (n=182)
+   closure + all neighbours <500 kpc    colour -11.6±3.2 (n=251)   MPA -11.1±3.8 (n=177)
+   closure + all neighbours <1 Mpc      colour -10.4±3.3 (n=248)   MPA -11.7±3.9 (n=175)
+   closure + both                       colour -11.9±3.3 (n=246)   MPA -12.5±3.9 (n=172)

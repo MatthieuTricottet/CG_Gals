@@ -1,0 +1,37 @@
+field with M_r 29870
+
+mass 9-10
+  CG                   nQ=  63 fQ=0.19 field 0.12 eps_q=+0.08 [-0.02,+0.18] | nE=  60 fE=0.30 field 0.20 eps_E=+0.12 [-0.01,+0.26]
+  matched cores        nQ= 120 fQ=0.38 field 0.12 eps_q=+0.29 [+0.19,+0.40] | nE= 106 fE=0.33 field 0.22 eps_E=+0.15 [+0.04,+0.26]
+  ordinary R<150       nQ= 175 fQ=0.40 field 0.12 eps_q=+0.32 [+0.24,+0.40] | nE= 150 fE=0.41 field 0.22 eps_E=+0.25 [+0.16,+0.34]
+  ordinary 150-300     nQ= 225 fQ=0.28 field 0.12 eps_q=+0.18 [+0.12,+0.24] | nE= 201 fE=0.22 field 0.21 eps_E=+0.02 [-0.05,+0.10]
+  ordinary 300-600     nQ= 418 fQ=0.20 field 0.11 eps_q=+0.10 [+0.06,+0.14] | nE= 377 fE=0.20 field 0.20 eps_E=+0.01 [-0.04,+0.06]
+  ordinary >600        nQ= 323 fQ=0.14 field 0.09 eps_q=+0.06 [+0.02,+0.10] | nE= 295 fE=0.19 field 0.18 eps_E=+0.02 [-0.03,+0.07]
+  CG hosts, outside    nQ=  55 fQ=0.13 field 0.08 eps_q=+0.05 [-0.03,+0.14] | nE=  48 fE=0.25 field 0.17 eps_E=+0.09 [-0.04,+0.23]
+
+mass 10-10.5
+  CG                   nQ=  88 fQ=0.69 field 0.38 eps_q=+0.50 [+0.34,+0.66] | nE=  90 fE=0.61 field 0.35 eps_E=+0.40 [+0.23,+0.56]
+  matched cores        nQ= 166 fQ=0.72 field 0.38 eps_q=+0.55 [+0.43,+0.66] | nE= 154 fE=0.58 field 0.35 eps_E=+0.36 [+0.23,+0.48]
+  ordinary R<150       nQ= 222 fQ=0.72 field 0.38 eps_q=+0.55 [+0.44,+0.64] | nE= 206 fE=0.58 field 0.36 eps_E=+0.35 [+0.25,+0.46]
+  ordinary 150-300     nQ= 293 fQ=0.60 field 0.39 eps_q=+0.34 [+0.25,+0.44] | nE= 274 fE=0.47 field 0.35 eps_E=+0.19 [+0.10,+0.27]
+  ordinary 300-600     nQ= 523 fQ=0.54 field 0.38 eps_q=+0.25 [+0.18,+0.33] | nE= 485 fE=0.44 field 0.35 eps_E=+0.13 [+0.06,+0.21]
+  ordinary >600        nQ= 523 fQ=0.47 field 0.38 eps_q=+0.14 [+0.06,+0.21] | nE= 500 fE=0.42 field 0.35 eps_E=+0.11 [+0.03,+0.20]
+  CG hosts, outside    nQ= 107 fQ=0.53 field 0.39 eps_q=+0.24 [+0.08,+0.40] | nE= 103 fE=0.45 field 0.35 eps_E=+0.15 [-0.01,+0.32]
+
+mass >10.5
+  CG                   nQ=  80 fQ=0.85 field 0.59 eps_q=+0.63 [+0.44,+0.82] | nE=  76 fE=0.63 field 0.38 eps_E=+0.41 [+0.25,+0.58]
+  matched cores        nQ= 130 fQ=0.80 field 0.60 eps_q=+0.50 [+0.30,+0.67] | nE= 116 fE=0.65 field 0.38 eps_E=+0.43 [+0.28,+0.57]
+  ordinary R<150       nQ= 151 fQ=0.81 field 0.60 eps_q=+0.52 [+0.37,+0.67] | nE= 138 fE=0.62 field 0.38 eps_E=+0.38 [+0.24,+0.52]
+  ordinary 150-300     nQ= 202 fQ=0.75 field 0.60 eps_q=+0.38 [+0.22,+0.52] | nE= 190 fE=0.59 field 0.38 eps_E=+0.34 [+0.22,+0.45]
+  ordinary 300-600     nQ= 386 fQ=0.78 field 0.60 eps_q=+0.46 [+0.36,+0.56] | nE= 370 fE=0.49 field 0.38 eps_E=+0.18 [+0.10,+0.26]
+  ordinary >600        nQ= 474 fQ=0.74 field 0.60 eps_q=+0.34 [+0.22,+0.44] | nE= 449 fE=0.51 field 0.38 eps_E=+0.21 [+0.13,+0.29]
+  CG hosts, outside    nQ=  93 fQ=0.70 field 0.60 eps_q=+0.24 [-0.02,+0.46] | nE=  87 fE=0.44 field 0.38 eps_E=+0.09 [-0.09,+0.26]
+
+mass all
+  CG                   nQ= 231 fQ=0.61 field 0.38 eps_q=+0.37 [+0.28,+0.46] | nE= 226 fE=0.54 field 0.32 eps_E=+0.31 [+0.23,+0.40]
+  matched cores        nQ= 416 fQ=0.65 field 0.37 eps_q=+0.43 [+0.36,+0.51] | nE= 376 fE=0.53 field 0.32 eps_E=+0.31 [+0.23,+0.39]
+  ordinary R<150       nQ= 548 fQ=0.64 field 0.36 eps_q=+0.44 [+0.38,+0.50] | nE= 494 fE=0.54 field 0.32 eps_E=+0.32 [+0.26,+0.39]
+  ordinary 150-300     nQ= 720 fQ=0.54 field 0.36 eps_q=+0.28 [+0.22,+0.33] | nE= 665 fE=0.43 field 0.32 eps_E=+0.17 [+0.12,+0.22]
+  ordinary 300-600     nQ=1327 fQ=0.50 field 0.36 eps_q=+0.22 [+0.18,+0.27] | nE=1232 fE=0.38 field 0.31 eps_E=+0.10 [+0.05,+0.14]
+  ordinary >600        nQ=1320 fQ=0.48 field 0.39 eps_q=+0.15 [+0.10,+0.21] | nE=1244 fE=0.40 field 0.32 eps_E=+0.12 [+0.07,+0.17]
+  CG hosts, outside    nQ= 255 fQ=0.51 field 0.40 eps_q=+0.18 [+0.08,+0.27] | nE= 238 fE=0.40 field 0.33 eps_E=+0.11 [+0.01,+0.21]

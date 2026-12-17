@@ -1,4 +1,4 @@
-\begin{thebibliography}{62}
+\begin{thebibliography}{69}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 
 \bibitem[{{Abazajian} {et~al.}(2009){Abazajian}, {Adelman-McCarthy},
@@ -61,6 +61,9 @@
 
 \bibitem[{{Coenda} {et~al.}(2012){Coenda}, {Muriel}, \& {Martinez}}]{Coenda+12}
 {Coenda}, V., {Muriel}, H., \& {Martinez}, H.~J. 2012, \aap, 543, A119
+
+\bibitem[{{Coenda} {et~al.}(2015){Coenda}, {Muriel}, \& {Martinez}}]{Coenda+15}
+{Coenda}, V., {Muriel}, H., \& {Martinez}, H.~J. 2015, \aap, 573, A96
 
 \bibitem[{{D{\'\i}az-Gim{\'e}nez} \& {Mamon}(2010)}]{DiazGimenez&Mamon10}
 {D{\'\i}az-Gim{\'e}nez}, E. \& {Mamon}, G.~A. 2010, \mnras, 409, 1227
@@ -153,11 +156,18 @@ Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
 {Lintott}, C.~J., {Schawinski}, K., {Slosar}, A., {et~al.} 2008, \mnras, 389,
   1179
 
+\bibitem[{{Mahajan} {et~al.}(2011){Mahajan}, {Mamon}, \&
+  {Raychaudhury}}]{Mahajan+11}
+{Mahajan}, S., {Mamon}, G.~A., \& {Raychaudhury}, S. 2011, \mnras, 416, 2882
+
 \bibitem[{{Mamon}(1986)}]{Mamon86}
 {Mamon}, G.~A. 1986, \apj, 307, 426
 
 \bibitem[{{Mamon}(1992)}]{Mamon92}
 {Mamon}, G.~A. 1992, \apjl, 401, L3
+
+\bibitem[{{Mamon} {et~al.}(2010){Mamon}, {Biviano}, \& {Murante}}]{Mamon+10}
+{Mamon}, G.~A., {Biviano}, A., \& {Murante}, G. 2010, \aap, 520, A30
 
 \bibitem[{{McConnachie} {et~al.}(2008){McConnachie}, {Ellison}, \&
   {Patton}}]{McConnachie+08}
@@ -337,10 +347,18 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
 {Weinmann}, S.~M., {van den Bosch}, F.~C., {Yang}, X., \& {Mo}, H.~J. 2006,
   \mnras, 366, 2
 
+\bibitem[{{Wetzel} {et~al.}(2012){Wetzel}, {Tinker}, \& {Conroy}}]{Wetzel+12}
+{Wetzel}, A.~R., {Tinker}, J.~L., \& {Conroy}, C. 2012, \mnras, 424, 232
+
 \bibitem[{{Wetzel} {et~al.}(2013){Wetzel}, {Tinker}, {Conroy}, \& {van den
   Bosch}}]{Wetzel+13}
 {Wetzel}, A.~R., {Tinker}, J.~L., {Conroy}, C., \& {van den Bosch}, F.~C. 2013,
   \mnras, 432, 336
+
+\bibitem[{{Woo} {et~al.}(2013){Woo}, {Dekel}, {Faber}, {Noeske}, {Koo},
+  {Gerke}, {Cooper}, {Salim}, {Dutton}, {Newman}, {Weiner}, {Bundy}, {Willmer},
+  {Davis}, \& {Yan}}]{Woo+13}
+{Woo}, J., {Dekel}, A., {Faber}, S.~M., {et~al.} 2013, \mnras, 428, 3306
 
 \bibitem[{{Yang} {et~al.}(2007){Yang}, {Mo}, {Van den Bosch}, {Pasquali}, {Li},
   \& {Barden}}]{Yang+07}
@@ -351,8 +369,16 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
 {York}, D.~G., {Adelman}, J., {Anderson}, Jr., J.~E., {et~al.} 2000, \aj, 120,
   1579
 
+\bibitem[{{Zandivarez} {et~al.}(2024){Zandivarez}, {D{\'\i}az-Gim{\'e}nez},
+  {Taverna}, {Rodriguez}, \& {Merch{\'a}n}}]{Zandivarez+24}
+{Zandivarez}, A., {D{\'\i}az-Gim{\'e}nez}, E., {Taverna}, A., {Rodriguez}, F.,
+  \& {Merch{\'a}n}, M. 2024, \aap, 691, A6
+
 \bibitem[{{Zepf} \& {Whitmore}(1993)}]{ZepfWhitmore93}
 {Zepf}, S.~E. \& {Whitmore}, B.~C. 1993, \apj, 418, 72
+
+\bibitem[{{Zheng} {et~al.}(2022){Zheng}, {Shen}, \& {Feng}}]{Zheng+22}
+{Zheng}, Y., {Shen}, S., \& {Feng}, S. 2022, \apj, 926, 119
 
 \bibitem[{{Zheng} \& {Shen}(2021)}]{Zheng&Shen21}
 {Zheng}, Y.-L. \& {Shen}, S.-Y. 2021, \apj, 911, 105

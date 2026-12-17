@@ -1,0 +1,17 @@
+time 11.097025871276855
+all                        hosts  764 observed  112 (0.147) | azimuth  109.2± 6.0 | universal profile  104.0± 9.9  obs/exp 1.08
+Nelig 4-4                  hosts  187 observed   12 (0.064) | azimuth   11.2± 2.2 | universal profile   10.4± 3.2  obs/exp 1.15
+Nelig 5-5                  hosts  145 observed   25 (0.172) | azimuth   21.9± 2.5 | universal profile   17.5± 4.0  obs/exp 1.42
+Nelig 6-7                  hosts  163 observed   34 (0.209) | azimuth   35.0± 3.1 | universal profile   28.3± 5.0  obs/exp 1.20
+Nelig 8-10                 hosts  130 observed   19 (0.146) | azimuth   16.6± 2.8 | universal profile   21.1± 4.4  obs/exp 0.90
+Nelig 11-15                hosts   78 observed   12 (0.154) | azimuth   13.2± 2.1 | universal profile   15.8± 3.5  obs/exp 0.76
+Nelig 16-200               hosts   61 observed   10 (0.164) | azimuth   11.3± 2.0 | universal profile   10.9± 2.7  obs/exp 0.92
+halo 12-12.95              hosts  183 observed   27 (0.148) | azimuth   24.4± 3.0 | universal profile   19.4± 4.0  obs/exp 1.39
+halo 12.95-13.2            hosts  221 observed   29 (0.131) | azimuth   27.9± 3.4 | universal profile   28.5± 5.1  obs/exp 1.02
+halo 13.2-13.5             hosts  179 observed   29 (0.162) | azimuth   29.0± 2.9 | universal profile   26.4± 4.8  obs/exp 1.10
+halo 13.5-15               hosts  181 observed   27 (0.149) | azimuth   28.0± 2.9 | universal profile   29.7± 4.9  obs/exp 0.91
+n= 4 observed 88  azimuth 84.7  profile 81.3 ± 8.8
+n= 5 observed 19  azimuth 18.3  profile 16.7 ± 4.1
+n= 6 observed 4  azimuth 5.1  profile 4.3 ± 2.1
+n= 7 observed 1  azimuth 0.8  profile 1.3 ± 1.1
+median radius of passing: observed 121.63670744330352  profile 112.95814538348074

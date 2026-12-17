@@ -1,0 +1,37 @@
+(a) density puzzle: naive density n = N / (4/3 pi R^3) with R = radius of the smallest circle around the members; GZ1 classes of satellites
+   75 compact groups                  median R   125 kpc  log n(Mpc^-3) 2.73  satellites: E 54%  S 46% (n=226)
+   138 matched cores                  median R   122 kpc  log n(Mpc^-3) 2.76  satellites: E 53%  S 47% (n=377)
+   622 quartets                       median R   255 kpc  log n(Mpc^-3) 1.76  satellites: E 40%  S 60% (n=1632)
+   whole hosts (eligible, r200)       median R   512 kpc  log n(Mpc^-3) 1.03  satellites: E 43%  S 57% (n=4808)
+      ordinary quartets with log n 0-1: E 37±4% (n=171)  R median 580 N_elig 5.0
+      ordinary quartets with log n 1-1.5: E 32±2% (n=413)  R median 416 N_elig 5.0
+      ordinary quartets with log n 1.5-2: E 37±2% (n=440)  R median 290 N_elig 5.0
+      ordinary quartets with log n 2-2.5: E 43±3% (n=342)  R median 191 N_elig 7.0
+      ordinary quartets with log n 2.5-3.5: E 54±3% (n=239)  R median 115 N_elig 9.0
+      ordinary quartets with log n 3.5-5: E 55±11% (n=22)  R median 58 N_elig 17.0
+
+(b) post-starburst / fast quenching: HdA > 3 and EW(Ha) > -3 (weak emission)
+   CG satellites              0/222 = 0.00%
+   matched cores              3/389 = 0.77%
+   622 quartets               10/1765 = 0.57%
+   all ordinary satellites    12/2420 = 0.50%
+   HdA at fixed Dn4000 (linear model, all satellites): CG offset -0.10±0.09 A; cores -0.12±0.06 A
+
+(c) green valley (-11.6 < log sSFR < -10.8)
+   CG satellites              30/231 = 13.0%  M<10: 15.9%  M>=10: 11.9%
+   matched cores              84/420 = 20.0%  M<10: 22.0%  M>=10: 19.2%
+   all ordinary satellites    722/3942 = 18.3%  M<10: 17.0%  M>=10: 18.9%
+   log-odds at fixed mass, R, N: CG -0.60±0.22; cores -0.01±0.16
+
+(d) merger time with the BGG, Kitzbichler & White (2008): T = 2.2 Gyr (rp/50 h^-1 kpc)(M*/4e10 h^-1)^-0.3 (1+z/8)
+   CG satellites: median 5.5 Gyr, 16-84% 2.5-10.2, fraction <1 Gyr 0.04
+
+(e) GZ1 unclassified satellites
+   CG: 24/250; no votes 16, votes but uncertain 8; median r 73 mass 10.47 rmag 15.24
+   cores: 82/459; no votes 50, votes but uncertain 32; median r 105 mass 10.17 rmag 15.58
+   with stellar mass: [('CG', 8, 234), ('cores', 43, 420)] SignificanceResult(statistic=np.float64(0.3103519242642519), pvalue=np.float64(0.0013160203896200168))
+
+(f) paper base model with the CG-like controls removed
+    138 cores E +1.5±4.0  Q -2.1±3.6
+    116 cores without CG-like E +0.1±4.2  Q -2.0±3.8
+    22 CG-like cores E +6.5±6.8  Q -3.8±6.7

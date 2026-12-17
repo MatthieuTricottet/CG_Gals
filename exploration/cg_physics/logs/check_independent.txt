@@ -1,0 +1,9 @@
+hosts 2269 satellites 6806  cells of hosts (compact, isolated): {(0.0, 0.0): 1141, (1.0, 0.0): 599, (0.0, 1.0): 299, (1.0, 1.0): 230}
+low mass, effect in points on the red fraction: ({'compact': (np.float64(4.7), np.float64(2.5)), 'iso': (np.float64(-11.1), np.float64(2.2))}, 2095) 
+   at fixed richness: ({'compact': (np.float64(3.4), np.float64(2.6)), 'iso': (np.float64(-9.7), np.float64(2.4))}, 2095)
+raw red fraction: {(0.0, 0.0): {'mean': 0.485, 'size': 1199}, (0.0, 1.0): {'mean': 0.361, 'size': 377}, (1.0, 0.0): {'mean': 0.597, 'size': 318}, (1.0, 1.0): {'mean': 0.493, 'size': 201}}
+at least one neighbour, same host / other group: ({'compact': (np.float64(4.9), np.float64(2.6)), 'fin': (np.float64(5.4), np.float64(2.0)), 'fex': (np.float64(6.8), np.float64(2.2))}, 2095)
+b         0-1   2-3   4-6  7-12   13+
+compact                              
+0.0      48.2  45.6  49.1  63.6  62.5
+1.0      45.9  48.6  55.9  60.8  68.0

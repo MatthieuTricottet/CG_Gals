@@ -1,0 +1,16 @@
+median v200 427.8409367562645 r200 619.626094643074 halo 13.419895419702168
+R/r200 0-0.15: n= 435 rms dv/v200 0.779  MAD 0.685  rms km/s 365 | about group median rms 0.660
+R/r200 0.15-0.3: n= 643 rms dv/v200 0.750  MAD 0.604  rms km/s 386 | about group median rms 0.603
+R/r200 0.3-0.5: n= 809 rms dv/v200 0.680  MAD 0.617  rms km/s 358 | about group median rms 0.550
+R/r200 0.5-0.8: n=1136 rms dv/v200 0.656  MAD 0.643  rms km/s 331 | about group median rms 0.520
+R/r200 0.8-1.2: n=1196 rms dv/v200 0.551  MAD 0.529  rms km/s 286 | about group median rms 0.438
+R/r200 1.2-2.5: n=1296 rms dv/v200 0.468  MAD 0.418  rms km/s 232 | about group median rms 0.358
+R/r200 0-2.5: n=5515 rms dv/v200 0.622  MAD 0.552  rms km/s 316 | about group median rms 0.498
+Nelig 4-5: n=1141 rms/v200 0.570 MAD 0.476 v200 320 x50 0.70
+Nelig 6-8: n=1249 rms/v200 0.576 MAD 0.533 v200 341 x50 0.74
+Nelig 9-15: n=1544 rms/v200 0.630 MAD 0.578 v200 443 x50 0.77
+Nelig 16-200: n=1590 rms/v200 0.688 MAD 0.604 v200 651 x50 0.70
+halo 12-12.95: n=829 rms/v200 0.662 MAD 0.573 v200 278 x50 0.75
+halo 12.95-13.2: n=1184 rms/v200 0.617 MAD 0.583 v200 327 x50 0.73
+halo 13.2-13.5: n=1100 rms/v200 0.583 MAD 0.531 v200 408 x50 0.72
+halo 13.5-15: n=2411 rms/v200 0.632 MAD 0.535 v200 596 x50 0.72

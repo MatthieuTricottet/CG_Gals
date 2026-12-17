@@ -1,0 +1,70 @@
+75 CGs: 75; other HMCGs: 35 (N = {4: 31, 5: 4}), BGG magnitudes -21.78 to -20.57
+
+1. Quenched fraction compared as in published studies, without projected radius, and as in the paper
+   M<10                             stellar mass and redshift   CG 19/116 = 16.4%, expected 25.0%:   -8.6 [-15.3,  -1.9]
+   M<10                             + halo mass                 CG 19/116 = 16.4%, expected 26.0%:   -9.6 [-16.1,  -3.1]
+   M<10                             + projected radius (paper)  CG 19/116 = 16.4%, expected 31.6%:  -15.2 [-21.9,  -8.5]
+   10 to 10.5                       stellar mass and redshift   CG 79/112 = 70.5%, expected 53.0%:  +17.5 [ +8.9, +26.2]
+   10 to 10.5                       + halo mass                 CG 79/112 = 70.5%, expected 52.0%:  +18.5 [+10.0, +27.0]
+   10 to 10.5                       + projected radius (paper)  CG 79/112 = 70.5%, expected 63.1%:   +7.4 [ -1.4, +16.2]
+   M<10.3 (GAMA limit, 10^10 h^-2)  stellar mass and redshift   CG 68/189 = 36.0%, expected 33.7%:   +2.3 [ -3.8,  +8.5]
+   M<10.3 (GAMA limit, 10^10 h^-2)  + halo mass                 CG 68/189 = 36.0%, expected 34.4%:   +1.6 [ -4.6,  +7.8]
+   M<10.3 (GAMA limit, 10^10 h^-2)  + projected radius (paper)  CG 68/189 = 36.0%, expected 43.2%:   -7.2 [-13.4,  -1.0]
+   M<10.5 (Coenda+15 limit)         stellar mass and redshift   CG 98/228 = 43.0%, expected 38.1%:   +4.9 [ -0.8, +10.6]
+   M<10.5 (Coenda+15 limit)         + halo mass                 CG 98/228 = 43.0%, expected 38.1%:   +4.8 [ -0.8, +10.5]
+   M<10.5 (Coenda+15 limit)         + projected radius (paper)  CG 98/228 = 43.0%, expected 46.7%:   -3.7 [ -9.5,  +2.1]
+   M>=10.5                          stellar mass and redshift   CG 72/87 = 82.8%, expected 73.7%:   +9.1 [ +0.5, +17.7]
+   M>=10.5                          + halo mass                 CG 72/87 = 82.8%, expected 72.8%:   +9.9 [ +1.4, +18.5]
+   M>=10.5                          + projected radius (paper)  CG 72/87 = 82.8%, expected 77.3%:   +5.5 [ -3.8, +14.7]
+   Visibility in Coenda+15 (z >= 0.06, r <= 17.77): M_r < -19.44 before K correction. With the median log M/L_r = 0.26 of quenched satellites this is log M* > 9.91
+      quenched satellites with log M* 9.5-9.7: 12% bright enough (n=90)
+      quenched satellites with log M* 9.7-9.8: 26% bright enough (n=73)
+      quenched satellites with log M* 9.8-9.9: 52% bright enough (n=97)
+      quenched satellites with log M* 9.9-10: 89% bright enough (n=136)
+      quenched satellites with log M* 10-10.2: 99% bright enough (n=363)
+
+2. Inside the compact group and in the rest of the same hosts (model fitted to ordinary satellites only)
+   M<10  Q: inside 19/116, expected 36.5 | outside 9/59, expected 9.9 | log odds inside minus outside -0.91 +- 0.44 (-2.0 sigma)
+   M<10  E: inside 34/116, expected 35.8 | outside 15/59, expected 11.8 | log odds inside minus outside -0.45 +- 0.37 (-1.2 sigma)
+   M>=10 Q: inside 151/199, expected 139.0 | outside 124/199, expected 125.8 | log odds inside minus outside +0.37 +- 0.25 (+1.5 sigma)
+   M>=10 E: inside 122/199, expected 107.6 | outside 87/199, expected 97.8 | log odds inside minus outside +0.49 +- 0.21 (+2.4 sigma)
+   Placebo, low-mass Q, inside minus outside: observed -13.5; ordinary hosts -4.5 +- 6.0; as low in 6.7% of 600 draws
+
+3. Are the massive quenched satellites of CGs recently quenched? (main sample, Dn4000 and HdeltaA)
+   dn4000  CG minus ordinary, same halo mass and radius +0.018 +- 0.010 (+1.8 sigma) (n=120 and 1035) | against isolated hosts +0.035 +- 0.015 (+2.4 sigma)
+           scale: ordinary satellites at R < 0.2 r200 minus the others +0.034 +- 0.010 (+3.4 sigma)
+   hda     CG minus ordinary, same halo mass and radius -0.125 +- 0.090 (-1.4 sigma) (n=120 and 1032) | against isolated hosts -0.358 +- 0.157 (-2.3 sigma)
+           scale: ordinary satellites at R < 0.2 r200 minus the others -0.296 +- 0.090 (-3.3 sigma)
+
+4. Galaxies in transition between the star-forming and quenched populations
+   110 CGs                       within 0.3 dex of the boundary CG 27/315 = 8.6%, expected 13.8%:   -5.2 [ -8.6,  -1.8] | -11.8 < log sSFR < -10.8 CG 64/315 = 20.3%, expected 28.0%:   -7.7 [-12.5,  -3.0]
+   the 75                        within 0.3 dex of the boundary CG 18/223 = 8.1%, expected 14.2%:   -6.1 [-10.2,  -2.0] | -11.8 < log sSFR < -10.8 CG 49/223 = 22.0%, expected 30.0%:   -8.0 [-13.9,  -2.2]
+   the 35                        within 0.3 dex of the boundary CG 9/92 = 9.8%, expected 13.7%:   -3.9 [-10.2,  +2.4] | -11.8 < log sSFR < -10.8 CG 15/92 = 16.3%, expected 24.0%:   -7.7 [-15.8,  +0.5]
+   110, M<10                     within 0.3 dex of the boundary CG 11/116 = 9.5%, expected 14.9%:   -5.4 [-11.1,  +0.3] | -11.8 < log sSFR < -10.8 CG 17/116 = 14.7%, expected 26.1%:  -11.4 [-17.9,  -5.0]
+   110, M>=10                    within 0.3 dex of the boundary CG 16/199 = 8.0%, expected 13.4%:   -5.4 [ -9.9,  -0.9] | -11.8 < log sSFR < -10.8 CG 47/199 = 23.6%, expected 28.6%:   -5.0 [-11.5,  +1.5]
+   isolated ordinary hosts only  within 0.3 dex of the boundary CG 27/315 = 8.6%, expected 15.8%:   -7.3 [-12.2,  -2.3] | -11.8 < log sSFR < -10.8 CG 64/315 = 20.3%, expected 25.5%:   -5.1 [-11.5,  +1.2]
+   width of the band: 0.15 dex -1.8 [ -4.4,  +0.8]; 0.2 dex -2.9 [ -5.7,  -0.1]; 0.3 dex -5.2 [ -8.6,  -1.8]; 0.4 dex -8.5 [-12.9,  -4.2]; 0.6 dex -11.8 [-17.3,  -6.3]
+   75 CGs against the 138 matched cores, halo model: CG 18/223 = 8.1%, expected 13.6%:   -5.5 [-10.4,  -0.7] | CG 49/223 = 22.0%, expected 28.5%:   -6.5 [-13.4,  +0.4]
+   the same with the base model of the paper:         CG 20/231 = 8.7%, expected 12.1%:   -3.4 [ -8.3,  +1.5] | CG 49/231 = 21.2%, expected 26.2%:   -5.0 [-11.6,  +1.7]
+   46 CG-like configurations outside the HMCG catalogue: CG 19/115 = 16.5%, expected 13.3%:   +3.3 [ -4.2, +10.8] | CG 27/115 = 23.5%, expected 27.4%:   -3.9 [-12.0,  +4.1]
+   placebo, band: observed -5.2; ordinary hosts -0.0 +- 1.9; as low in 0.2% of 400 draws
+   placebo, valley: observed -7.7; ordinary hosts -1.5 +- 2.6; as low in 1.0% of 400 draws
+
+5. Against ordinary hosts whose central quartet is also locally isolated
+   all    E CG 156/315 = 49.5%, expected 38.6%:  +11.0 [ +4.4, +17.5] | Q CG 170/315 = 54.0%, expected 48.5%:   +5.5 [ -0.6, +11.5]
+   M<10   E CG 34/116 = 29.3%, expected 22.6%:   +6.7 [ -3.7, +17.1] | Q CG 19/116 = 16.4%, expected 20.7%:   -4.4 [-13.1,  +4.3]
+   M>=10  E CG 122/199 = 61.3%, expected 46.7%:  +14.6 [ +5.7, +23.5] | Q CG 151/199 = 75.9%, expected 64.2%:  +11.6 [ +3.7, +19.6]
+   M>=10, with richness          E CG 122/199 = 61.3%, expected 47.1%:  +14.2 [ +5.3, +23.1] | Q CG 151/199 = 75.9%, expected 65.6%:  +10.3 [ +2.3, +18.2]
+   M>=10, central quartets only  E CG 122/199 = 61.3%, expected 47.4%:  +13.9 [ +4.4, +23.5] | Q CG 151/199 = 75.9%, expected 64.2%:  +11.7 [ +3.5, +19.9]
+   M>=10, hosts with Nelig <= 6  E CG 122/199 = 61.3%, expected 48.8%:  +12.6 [ +3.0, +22.1] | Q CG 151/199 = 75.9%, expected 62.3%:  +13.6 [ +5.0, +22.2]
+   M>=10, the 75                 E CG 100/163 = 61.3%, expected 47.7%:  +13.6 [ +3.5, +23.8] | Q CG 125/163 = 76.7%, expected 66.4%:  +10.3 [ +1.5, +19.2]
+   M>=10, the 35                 E CG 22/36 = 61.1%, expected 40.8%:  +20.3 [ +0.3, +40.4] | Q CG 26/36 = 72.2%, expected 55.9%:  +16.3 [ -3.4, +36.1]
+   the 75, DS18 early type   M<10 CG 15/55 = 27.3%, expected 32.1%:   -4.8 [-19.3,  +9.7] | M>=10 CG 94/138 = 68.1%, expected 55.2%:  +12.9 [ +0.8, +25.1]
+   the 75, Sersic n_g > 2.5  M<10 CG 9/60 = 15.0%, expected 34.6%:  -19.6 [-31.1,  -8.1] | M>=10 CG 116/154 = 75.3%, expected 67.8%:   +7.5 [ -2.1, +17.1]
+   46 CG-like configurations outside the HMCG catalogue, M>=10: E CG 39/77 = 50.6%, expected 45.9%:   +4.7 [ -9.6, +19.1] | Q CG 54/77 = 70.1%, expected 67.3%:   +2.8 [ -9.2, +14.8]
+
+6. Local isolation and surface brightness of the central quartet, in one model (a CG has both)
+   M<10  E ordinary hosts: isolated -9.2 [-13.8, -4.6], compact +3.4 [-1.7, +8.5] (with richness -7.7 [-12.5, -2.9], +0.1 [-5.8, +6.0]) | CG beyond both +4.4 [-6.4, +15.2]
+   M<10  Q ordinary hosts: isolated -8.9 [-13.9, -3.9], compact +3.5 [-1.2, +8.1] (with richness -6.6 [-11.9, -1.2], -1.5 [-6.9, +4.0]) | CG beyond both -8.4 [-15.8, -1.0]
+   M>=10 E ordinary hosts: isolated -3.9 [-10.5, +2.6], compact +5.7 [+1.3, +10.2] (with richness -1.6 [-6.8, +3.6], -2.1 [-6.8, +2.6]) | CG beyond both +7.5 [-1.7, +16.7]
+   M>=10 Q ordinary hosts: isolated -6.8 [-13.0, -0.6], compact +8.8 [+4.4, +13.2] (with richness -4.5 [-9.5, +0.5], +1.8 [-3.3, +6.8]) | CG beyond both +7.3 [-1.2, +15.9]

@@ -1,0 +1,169 @@
+"""Sample membership, joint denominators and references for the mass-dependent comparison."""
+
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.cores.common import COSMO, M_LIM, OUT
+from src.cores.hickson import C_KMS
+from src.cores.registry import load_registry
+from src.cores.stellar_mass import LABELS, PUBLISHED, _velocities
+
+
+@pytest.fixture(scope="module")
+def samples():
+    table = pd.read_csv(OUT / "galaxies.csv")
+    main = table[table.population == "CG"]
+    extra = pd.read_csv(OUT / "extension.csv")
+    return main, extra, json.loads((OUT / "results.json").read_text())["stellar_mass"]
+
+
+def test_fainter_groups_are_separate_and_selected_before_measuring_satellites(samples):
+    main, extra, x = samples
+    assert (main.host.nunique(), extra.host.nunique()) == (75, 35)
+    assert not extra.host.isin(main.host).any()
+    assert not extra.objid.isin(main.objid).any()
+    reg = load_registry().set_index("cg").loc[extra.unit.unique()]
+    assert (reg.identified & (reg.flag == 0) & (reg.nlim == 1) & reg.all_eligible & ~reg.volume).all()
+    assert extra.groupby("host").size().value_counts().to_dict() == {4: 31, 5: 4}
+    assert (extra.M_BGG >= M_LIM).all() and (extra.M_r <= extra.M_BGG + 3).all()
+    assert extra.objid.is_unique
+    assert (
+        extra[extra.sat == 0]
+        .set_index("unit")
+        .objid.sort_index()
+        .equals(reg.bgg.astype("int64").sort_index())
+    )
+    assert extra.sat.sum() == x["selection"]["eligible"] == 109
+
+
+def test_individual_and_joint_counts(samples):
+    main, extra, x = samples
+    for key, frame in [("main", main), ("extension", extra), ("combined", pd.concat([main, extra]))]:
+        a = frame[frame.sat == 1].dropna(subset=["mass", "E", "Q"])
+        for mass in ["low", "high"]:
+            b = a[(a.mass < 10) == (mass == "low")]
+            row = x[key][mass]
+            assert (b.host.nunique(), len(b), b.Q.sum()) == (row["hosts"], row["n"], row["events"])
+            assert 100 * b.Q.mean() - row["expected"] == pytest.approx(row["Q"]["estimate"])
+        for y in ["Q", "E"]:
+            assert x[key]["change"][y]["estimate"] == pytest.approx(
+                x[key]["high"][y]["estimate"] - x[key]["low"][y]["estimate"]
+            )
+    assert x["isolation"]["both"]["n"] == sum(x["isolation"][k]["n"] for k in ("parent", "additional"))
+    for name in ("parent", "additional", "both"):
+        item = x["isolation"][name]
+        assert item["difference"]["estimate"] == pytest.approx(
+            item["Q"]["estimate"] - item["E"]["estimate"]
+        )
+
+
+def test_field_and_ordinary_comparisons(samples):
+    _, _, x = samples
+    data = pd.read_csv(OUT / "mass_field.csv")
+    for (sample, y), cells in data.groupby(["sample", "outcome"]):
+        source, tag = ("field", "combined") if sample == "both" else ("field_uniform", "uniform")
+        summary = x[source][y]
+        bins = cells.set_index("bin").loc[LABELS]
+        assert (bins.n > 0).all()
+        assert 0 < x[source]["distinct"] <= x[source]["n_field"]
+        assert x[source]["mass_p95"] < 0.06 and x[source]["redshift_p95"] < 0.003
+        np.testing.assert_allclose(100 * cells.events / cells.n, cells.cg)
+        for k in ("field", "ordinary"):
+            np.testing.assert_allclose(cells.cg - cells[k], cells[k + "_d"], atol=1e-6)
+            assert (cells[k + "_lo"] < cells[k + "_d"]).all()
+            assert (cells[k + "_hi"] > cells[k + "_d"]).all()
+            # The shading of Fig. 4 leaves out the scatter of the CG satellites.
+            band = cells[k + "_fit_hi"] - cells[k + "_fit_lo"]
+            assert (band > 0).all() and (band < cells[k + "_hi"] - cells[k + "_lo"]).all()
+        assert ((0 <= cells.cg_lo) & (cells.cg_lo < cells.cg)).all()
+        assert ((cells.cg < cells.cg_hi) & (cells.cg_hi <= 100)).all()
+        for mass, rows in [("low", bins.iloc[:2]), ("high", bins.iloc[2:])]:
+            assert rows.n.sum() == x[tag][mass]["n"] == summary[mass]["n"]
+            for k in ("cg", "ordinary", "field"):
+                assert np.average(rows[k], weights=rows.n) == pytest.approx(summary[mass][k])
+            separate = [summary["by_catalogue"][key][mass] for key in ("main", "extension")]
+            assert np.average(
+                [s["estimate"] for s in separate], weights=[s["n"] for s in separate]
+            ) == pytest.approx(summary[mass]["field_d"])
+        for key, ref in [("field_change", "field_d"), ("change", "ordinary_d")]:
+            assert summary[key]["estimate"] == pytest.approx(summary["high"][ref] - summary["low"][ref])
+            assert summary[key]["low"] < summary[key]["estimate"] < summary[key]["high"]
+
+
+def test_published_mass_ranges_with_and_without_projected_radius(samples):
+    main, extra, x = samples
+    a = pd.concat([main, extra])
+    a = a[a.sat == 1].dropna(subset=["mass", "E", "Q"])
+    for key, (low, high) in PUBLISHED.items():
+        b = a[(a.mass >= low) & (a.mass < high)]
+        for row in x["radius"][key].values():
+            assert (row["n_cg"], row["pos_cg"]) == (len(b), b.Q.sum())
+    pooled = x["combined"]["low"]["Q"]["estimate"]
+    assert x["radius"]["below_10"]["with"]["estimate"] == pytest.approx(pooled)
+
+
+def test_velocity_halves_partition_the_low_mass_satellites(samples):
+    _, _, x = samples
+    v, low = x["velocity"], x["combined"]["low"]
+    for key in ("n", "events", "controls"):
+        assert v["slow"][key] + v["fast"][key] == low[key]
+    assert (v["speed"]["n_cg"], v["speed"]["n_ctrl"]) == (low["n"], low["controls"])
+    assert v["speed_main"]["n_cg"] + v["speed_extension"]["n_cg"] == low["n"]
+    difference = v["slow"]["estimate"] - v["fast"]["estimate"]
+    assert v["slow_minus_fast"]["estimate"] == pytest.approx(difference)
+    # This share of field galaxies among ordinary satellites gives the CG fraction.
+    field, share = x["field"]["Q"]["low"], v["interlopers"]
+    assert 0 < share < 1
+    assert (1 - share) * field["ordinary"] + share * field["field"] == pytest.approx(field["cg"])
+
+
+def test_distant_interlopers_would_raise_the_velocity_offsets():
+    """Units of the offsets, and a positive control with simulated interlopers."""
+    rng = np.random.default_rng(7)
+    t = pd.DataFrame({"host": np.repeat(np.arange(600), 5)})
+    by_host = pd.DataFrame(
+        {"zbg": rng.uniform(0.02, 0.045, 600), "halo": rng.normal(13.2, 0.3, 600), "r200": rng.uniform(300, 600, 600)}
+    )
+    t = t.join(by_host, on="host").assign(
+        sat=1, cg=(t.host < 100).astype(int), extra=t.host % 2, mass=rng.uniform(9, 9.99, len(t)),
+        log_x=rng.uniform(-1.5, 0, len(t)), Q=(rng.random(len(t)) < 0.3).astype(float),
+    )
+    t["m2"] = (t.mass - 10.5) ** 2
+    t["bend_x"] = (t.log_x + 0.5).clip(lower=0)
+    t["cross_x"] = (t.halo - 13.2) * (t.log_x + 0.5)
+    unit = 10 * COSMO.H(t.zbg.to_numpy()).value / 1000 * t.r200 / C_KMS * (1 + t.zbg)
+    offset = rng.normal(0, 0.6, len(t))
+    same = _velocities(t.assign(z=t.zbg + offset * unit))
+    assert same["cut"] == pytest.approx(np.median(abs(offset[t.cg == 1])))
+    assert same["speed"]["low"] < 0 < same["speed"]["high"]
+    far = (t.cg == 1) & (rng.random(len(t)) < 0.8)
+    offset[far] = rng.uniform(-2, 2, far.sum())
+    mixed = _velocities(t.assign(z=t.zbg + offset * unit))
+    assert mixed["speed"]["low"] > 0.2 and mixed["beyond"]["low"] > 0
+
+
+def test_contrasts_with_isolated_hosts_use_the_same_cg_satellites(samples):
+    main, _, x = samples
+    iso = x["isolation"]
+    for mass in ("low", "high"):
+        assert iso["isolated_hosts"][mass]["n"] == x["combined"][mass]["n"]
+        for y in ("Q", "E"):
+            difference = iso["isolated_hosts"][mass][y]["estimate"] - x["combined"][mass][y]["estimate"]
+            assert iso["isolated_shift"][mass][y]["estimate"] == pytest.approx(difference)
+    quenched = main[(main.sat == 1) & (main.mass >= 10) & (main.Q == 1) & main.E.notna()]
+    spectra = iso["dn4000"]
+    assert spectra["isolated"]["n_cg"] == spectra["all"]["n_cg"] <= len(quenched)
+    assert spectra["isolated"]["n_ctrl"] < spectra["all"]["n_ctrl"]
+
+
+def test_inspection_is_exactly_the_low_mass_star_forming_gz1_e_subset(samples):
+    main, _, x = samples
+    cases = pd.read_csv(OUT / "visual_check.csv")
+    expected = main[(main.sat == 1) & (main.mass < 10) & (main.E == 1) & (main.Q == 0)]
+    assert cases.objid.is_unique and set(cases.objid) == set(expected.objid)
+    assert cases.unit.tolist() == [99, 175, 188, 197, 204, 373, 386]
+    assert (cases.p_E > 0.5).all()
+    assert (cases.ng < 2).sum() == x["morphology"]["small_ng"] == 6

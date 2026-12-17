@@ -1,0 +1,7 @@
+observed, 112 CG-like hosts : median |dv| 141±11 km/s; rms 253; median |dv|/v200 0.370 ; frac >400 km/s 0.109 (n=366)
+observed, the 75 CGs        : median |dv| 135±13 km/s; rms 231; median |dv|/v200 0.361 ; frac >400 km/s 0.101 (n=247)
+model, transient in the halo: median |dv| 190±1 km/s; rms 300; median |dv|/v200 0.507 ; frac >400 km/s 0.168 (n=61380)
+model, bound dense system   : median |dv| 146±1 km/s; rms 238; median |dv|/v200 0.388 ; frac >400 km/s 0.087 (n=61380)
+KS on |dv|/v200: observed vs transient KstestResult(statistic=np.float64(0.13550416913716756), pvalue=np.float64(2.728916949801148e-06), statistic_location=np.float64(0.3265029643135473), statistic_sign=np.int8(1)) 
+   observed vs bound KstestResult(statistic=np.float64(0.04893701691692176), pvalue=np.float64(0.33702092174043785), statistic_location=np.float64(0.8413094420353273), statistic_sign=np.int8(-1))
+group dispersion (gapper-like rms about BGG) observed median 206.0  model 265.0

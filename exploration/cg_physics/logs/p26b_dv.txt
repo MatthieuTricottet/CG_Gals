@@ -1,0 +1,12 @@
+all CG-like (309 hosts)       sigma(CG) 247 vs 243 km/s: +0.008±0.018 dex (median-based), -0.011±0.013 dex (rms) n=1059
+the 75                        sigma(CG) 197 vs 214 km/s: -0.037±0.042 dex (median-based), -0.064±0.025 dex (rms) n=248
+independent (B+C)             sigma(CG) 247 vs 254 km/s: -0.013±0.021 dex (median-based), -0.010±0.016 dex (rms) n=676
+R<100 kpc                     sigma(CG) 260 vs 237 km/s: +0.041±0.033 dex (median-based), +0.023±0.017 dex (rms) n=388
+compact, not isolated         sigma(CG) 335 vs 312 km/s: +0.031±0.015 dex (median-based), -0.006±0.009 dex (rms) n=1359
+by richness (CG-like)
+   N 4-4 sigma(CG) 143 vs 160 km/s: -0.049±0.064 dex (median-based), -0.025±0.036 dex (rms) n=146
+   N 5-6 sigma(CG) 215 vs 207 km/s: +0.017±0.036 dex (median-based), +0.021±0.025 dex (rms) n=326
+   N 7-10 sigma(CG) 253 vs 242 km/s: +0.021±0.034 dex (median-based), +0.027±0.026 dex (rms) n=294
+   N 11-60 sigma(CG) 403 vs 398 km/s: +0.005±0.036 dex (median-based), -0.035±0.019 dex (rms) n=288
+expected for a bound system virialised at the group radius: sigma_1D/v200 median 0.58 against 0.73 for the equilibrium halo population at the same R
+ordinary satellites R<0.3 r200: median |dv|/v200 by N_elig {(4, 5): np.float64(0.401), (6, 8): np.float64(0.435), (9, 15): np.float64(0.423), (16, 60): np.float64(0.433)}

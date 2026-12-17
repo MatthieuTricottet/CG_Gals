@@ -1,0 +1,62 @@
+1. Main effects (points, 95%), averaged over the satellites of each mass range
+   M<10^10  E       compactness  +4.1 [-9,+18]  isolation  -2.6 [-15,+9]  | fixed richness: compactness  -0.5 [-16,+15]  isolation  +1.9 [-12,+16]
+   M<10^10  DS      compactness  +3.6 [-11,+18]  isolation  -8.4 [-22,+5]  | fixed richness: compactness  -1.7 [-20,+17]  isolation  -3.8 [-20,+12]
+   M<10^10  sersic  compactness  -2.2 [-14,+9]  isolation  -7.4 [-18,+4]  | fixed richness: compactness  -0.1 [-15,+14]  isolation  -7.6 [-21,+6]
+   M<10^10  Q       compactness  +5.0 [-8,+18]  isolation -16.8 [-28,-6]  | fixed richness: compactness  +4.1 [-12,+20]  isolation -15.8 [-30,-2]
+   M>=10^10 E       compactness +26.1 [+16,+36]  isolation  -3.2 [-12,+6]  | fixed richness: compactness +14.9 [+1,+29]  isolation  +1.2 [-9,+12]
+   M>=10^10 DS      compactness +29.5 [+18,+41]  isolation  -4.7 [-16,+6]  | fixed richness: compactness +16.8 [+2,+31]  isolation  -0.2 [-13,+12]
+   M>=10^10 sersic  compactness +21.4 [+11,+32]  isolation  +0.3 [-9,+10]  | fixed richness: compactness +14.7 [+2,+28]  isolation  +3.1 [-7,+14]
+   M>=10^10 Q       compactness +19.9 [+10,+30]  isolation  +0.5 [-8,+9]  | fixed richness: compactness +12.8 [+1,+25]  isolation  +4.1 [-6,+14]
+2. Change of each effect between the two mass ranges (bootstrap over hosts)
+   compactness on E  high minus low mass +22.1 [+5,+37]
+   isolation on E    high minus low mass  -0.6 [-14,+14]
+   compactness on Q  high minus low mass +14.9 [-1,+31]
+   isolation on Q    high minus low mass +17.3 [+4,+30]
+3. Same satellites against matched field galaxies (Lim groups of one, same mass, redshift and magnitude limit)
+   Q M<10^10  CGs (D4>1.5)               8/52  =  15%  field  12%  excess   +3 [-5,+13]
+   Q M<10^10  compact, not isolated     21/46  =  46%  field  17%  excess  +29 [+14,+44]
+   Q M<10^10  extended, isolated         6/39  =  15%  field  11%  excess   +4 [-6,+16]
+   Q M<10^10  extended, not isolated    26/109 =  24%  field  12%  excess  +12 [+4,+21]
+   Q M<10^10  all 75 CGs                12/63  =  19%  field  12%  excess   +7 [-1,+17]
+   Q M<10^10  138 cores                 45/120 =  38%  field  12%  excess  +26 [+16,+35]
+   Q M>=10^10 CGs (D4>1.5)             102/129 =  79%  field  48%  excess  +31 [+24,+38]
+   Q M>=10^10 compact, not isolated    122/163 =  75%  field  49%  excess  +26 [+18,+33]
+   Q M>=10^10 extended, isolated        24/47  =  51%  field  48%  excess   +3 [-10,+16]
+   Q M>=10^10 extended, not isolated   124/225 =  55%  field  47%  excess   +8 [+1,+15]
+   Q M>=10^10 all 75 CGs               129/168 =  77%  field  48%  excess  +28 [+22,+35]
+   Q M>=10^10 138 cores                225/297 =  76%  field  48%  excess  +28 [+23,+33]
+   E M<10^10  CGs (D4>1.5)              13/49  =  27%  field  21%  excess   +6 [-5,+17]
+   E M<10^10  compact, not isolated     14/39  =  36%  field  26%  excess  +10 [-5,+27]
+   E M<10^10  extended, isolated         9/36  =  25%  field  21%  excess   +4 [-8,+18]
+   E M<10^10  extended, not isolated    24/99  =  24%  field  22%  excess   +2 [-6,+12]
+   E M<10^10  all 75 CGs                18/60  =  30%  field  21%  excess   +9 [-1,+20]
+   E M<10^10  138 cores                 35/105 =  33%  field  22%  excess  +11 [+3,+21]
+   E M>=10^10 CGs (D4>1.5)              75/125 =  60%  field  36%  excess  +24 [+16,+32]
+   E M>=10^10 compact, not isolated     87/144 =  60%  field  36%  excess  +24 [+15,+33]
+   E M>=10^10 extended, isolated        16/47  =  34%  field  37%  excess   -3 [-17,+9]
+   E M>=10^10 extended, not isolated    85/218 =  39%  field  37%  excess   +2 [-4,+9]
+   E M>=10^10 all 75 CGs               103/166 =  62%  field  36%  excess  +26 [+19,+33]
+   E M>=10^10 138 cores                166/271 =  61%  field  36%  excess  +25 [+19,+31]
+4. Effects on the low-mass quenched fraction for other choices (+-1 sigma)
+   D4 >= 0.0 Mpc             compactness  +6.1±5.4  isolation -11.1±4.8  cg-core -15.4±7.0  cg-extended isolated  +1.7±7.3
+   D4 >= 1.0 Mpc             compactness  +3.7±5.8  isolation -13.0±4.9  cg-core -19.0±7.4  cg-extended isolated  -2.2±7.2
+   D4 >= 1.5 Mpc             compactness  +5.0±6.5  isolation -16.8±5.5  cg-core -24.4±8.7  cg-extended isolated  -2.6±7.4
+   D4 >= 2.0 Mpc             compactness  -2.2±7.1  isolation  -9.6±6.2  cg-core -19.0±9.5  cg-extended isolated -11.6±7.6
+   D4 >= 2.5 Mpc             compactness  -6.4±7.2  isolation  -7.3±6.7  cg-core -14.7±10.4  cg-extended isolated -13.8±7.7
+   extended 300-500 kpc       compactness  -3.3±5.9  isolation -17.0±5.1  cg-core -20.0±7.9  cg-extended isolated  -6.3±6.9
+   extended 300-600 kpc       compactness  -0.2±5.7  isolation -15.2±4.8  cg-core -20.3±7.9  cg-extended isolated  -5.2±6.3
+   extended 350-700 kpc       compactness  +5.7±5.9  isolation -14.4±5.0  cg-core -22.8±8.4  cg-extended isolated  -2.6±6.5
+   extended 500-800 kpc       compactness +23.6±6.0  isolation -16.8±5.8  cg-core -31.6±9.7  cg-extended isolated  +8.8±7.8
+   mass limit 10^9.8         compactness  +1.5±7.4  isolation  -9.2±6.4  cg-core -11.5±11.0  cg-extended isolated  -0.8±8.1
+   mass limit 10^10.0         compactness  +5.0±6.5  isolation -16.8±5.5  cg-core -24.4±8.7  cg-extended isolated  -2.6±7.4
+   mass limit 10^10.2         compactness +13.4±5.8  isolation  -8.2±5.1  cg-core -12.8±7.3  cg-extended isolated  +8.8±7.5
+   mass limit 10^10.4         compactness +20.4±5.0  isolation  -6.7±4.4  cg-core  -8.2±6.3  cg-extended isolated +18.9±6.5
+5. 75 CGs minus 138 cores, three morphology indicators
+   M<10^10  E      18/60 against 35/106  -2.6 [-17.3,+12.1]
+   M<10^10  DS     15/55 against 36/100  -9.9 [-25.8,+5.9]
+   M<10^10  sersic 9/60 against 27/105  -10.2 [-22.8,+2.3]
+   M<10^10  Q      12/63 against 45/123  -18.4 [-31.0,-5.8]
+   M>=10^10 E      103/166 against 166/271  +2.1 [-7.7,+12.0]
+   M>=10^10 DS     94/138 against 153/229  +1.7 [-8.3,+11.6]
+   M>=10^10 sersic 116/154 against 170/246  +6.2 [-2.6,+15.0]
+   M>=10^10 Q      129/168 against 225/297  +3.5 [-4.9,+11.9]

@@ -580,7 +580,7 @@ def plot_classification(
     sdss_df,
     fit_results,
     f_interp,
-    fig_size=(7.05, 2.65),
+    fig_size=(7.05, 2.4),
     label_fontsize=9,
     tick_labelsize=7.5,
     legendmarkerscale=1,
@@ -727,7 +727,7 @@ def plot_classification(
         handlelength=2.4,
         bbox_to_anchor=(0.5, 1.0),
     )
-    fig.subplots_adjust(left=0.075, right=0.995, bottom=0.17, top=0.76, wspace=0.07)
+    fig.subplots_adjust(left=0.075, right=0.995, bottom=0.185, top=0.835, wspace=0.07)
 
     if name:
         fig.savefig(co.FIGURES_PATH + name + ".pdf", format="pdf", bbox_inches="tight")

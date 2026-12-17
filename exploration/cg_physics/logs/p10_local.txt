@@ -1,0 +1,68 @@
+
+ all masses E (ordinary hosts) coefficient per SD of each local measure at fixed mass, z, R, M_BGG, N_elig
+    lds    +0.10±0.04  z=+2.4  (n=3649); inner R<300: +0.07±0.09 (n=1163)
+    ln150  +0.10±0.04  z=+2.6  (n=3649); inner R<300: +0.06±0.07 (n=1163)
+    l3     +0.10±0.05  z=+2.0  (n=3649); inner R<300: -0.03±0.09 (n=1163)
+    ltid   +0.16±0.05  z=+3.3  (n=3649); inner R<300: +0.09±0.09 (n=1163)
+    ltidB  -0.26±0.10  z=-2.5  (n=3649); inner R<300: -0.39±0.28 (n=1163)
+
+ all masses Q (ordinary hosts) coefficient per SD of each local measure at fixed mass, z, R, M_BGG, N_elig
+    lds    +0.01±0.05  z=+0.3  (n=3942); inner R<300: -0.08±0.09 (n=1278)
+    ln150  +0.01±0.05  z=+0.2  (n=3942); inner R<300: -0.00±0.07 (n=1278)
+    l3     +0.02±0.05  z=+0.4  (n=3942); inner R<300: +0.04±0.10 (n=1278)
+    ltid   +0.07±0.05  z=+1.2  (n=3942); inner R<300: -0.05±0.10 (n=1278)
+    ltidB  -0.13±0.15  z=-0.9  (n=3942); inner R<300: +0.23±0.26 (n=1278)
+
+ M<10 E (ordinary hosts) coefficient per SD of each local measure at fixed mass, z, R, M_BGG, N_elig
+    lds    +0.02±0.10  z=+0.2  (n=1030); inner R<300: -0.20±0.20 (n=352)
+    ln150  -0.05±0.09  z=-0.6  (n=1030); inner R<300: -0.09±0.14 (n=352)
+    l3     -0.00±0.11  z=-0.0  (n=1030); inner R<300: -0.07±0.21 (n=352)
+    ltid   +0.14±0.10  z=+1.5  (n=1030); inner R<300: -0.21±0.24 (n=352)
+    ltidB  -0.28±0.39  z=-0.7  (n=1030); inner R<300: +1.02±0.94 (n=352)
+
+ M<10 Q (ordinary hosts) coefficient per SD of each local measure at fixed mass, z, R, M_BGG, N_elig
+    lds    +0.09±0.09  z=+1.0  (n=1158); inner R<300: -0.06±0.17 (n=407)
+    ln150  +0.03±0.09  z=+0.3  (n=1158); inner R<300: +0.01±0.13 (n=407)
+    l3     +0.06±0.12  z=+0.6  (n=1158); inner R<300: +0.13±0.20 (n=407)
+    ltid   +0.23±0.09  z=+2.5  (n=1158); inner R<300: -0.01±0.18 (n=407)
+    ltidB  -0.07±0.37  z=-0.2  (n=1158); inner R<300: +0.29±0.78 (n=407)
+
+ M>=10 E (ordinary hosts) coefficient per SD of each local measure at fixed mass, z, R, M_BGG, N_elig
+    lds    +0.15±0.05  z=+3.1  (n=2619); inner R<300: +0.17±0.10 (n=811)
+    ln150  +0.16±0.04  z=+3.8  (n=2619); inner R<300: +0.12±0.08 (n=811)
+    l3     +0.14±0.05  z=+2.7  (n=2619); inner R<300: -0.01±0.11 (n=811)
+    ltid   +0.19±0.05  z=+3.4  (n=2619); inner R<300: +0.17±0.11 (n=811)
+    ltidB  -0.23±0.10  z=-2.3  (n=2619); inner R<300: -0.64±0.31 (n=811)
+
+ M>=10 Q (ordinary hosts) coefficient per SD of each local measure at fixed mass, z, R, M_BGG, N_elig
+    lds    +0.01±0.05  z=+0.1  (n=2784); inner R<300: -0.08±0.11 (n=871)
+    ln150  +0.02±0.05  z=+0.3  (n=2784); inner R<300: +0.01±0.09 (n=871)
+    l3     +0.03±0.06  z=+0.5  (n=2784); inner R<300: +0.02±0.11 (n=871)
+    ltid   +0.03±0.06  z=+0.6  (n=2784); inner R<300: -0.06±0.12 (n=871)
+    ltidB  -0.12±0.16  z=-0.8  (n=2784); inner R<300: +0.15±0.29 (n=871)
+
+Observed minus predicted with the local term in the law
+  all masses E +[]:  CG  +5.6 [+0.2,+12.2] | cores  -0.0 [-3.7,+3.9]
+  all masses E +['ln150']:  CG  +4.2 [-1.4,+10.8] | cores  -1.0 [-4.5,+2.7]
+  all masses E +['lds']:  CG  +4.1 [-1.7,+11.1] | cores  -0.6 [-4.3,+3.1]
+  all masses E +['ltid']:  CG  +3.3 [-2.6,+10.4] | cores  -0.9 [-4.6,+2.8]
+  all masses Q +[]:  CG  +0.3 [-5.9,+5.9] | cores  -0.9 [-4.2,+3.1]
+  all masses Q +['ln150']:  CG  +0.2 [-6.0,+5.8] | cores  -1.0 [-4.2,+2.7]
+  all masses Q +['lds']:  CG  +0.1 [-6.0,+5.9] | cores  -1.0 [-4.4,+3.0]
+  all masses Q +['ltid']:  CG  -0.5 [-6.7,+5.2] | cores  -1.2 [-4.5,+2.7]
+  M<10       E +[]:  CG  -1.7 [-13.3,+9.6] | cores  -2.7 [-8.9,+3.8]
+  M<10       E +['ln150']:  CG  -1.0 [-13.1,+11.0] | cores  -2.3 [-8.3,+3.8]
+  M<10       E +['lds']:  CG  -2.1 [-14.1,+9.4] | cores  -2.8 [-8.9,+3.5]
+  M<10       E +['ltid']:  CG  -3.7 [-16.0,+7.6] | cores  -3.3 [-9.5,+2.9]
+  M<10       Q +[]:  CG -14.7 [-23.7,-4.2] | cores  -1.3 [-7.6,+5.1]
+  M<10       Q +['ln150']:  CG -15.1 [-23.7,-4.3] | cores  -1.5 [-7.4,+4.4]
+  M<10       Q +['lds']:  CG -16.0 [-24.7,-5.1] | cores  -1.8 [-7.9,+4.1]
+  M<10       Q +['ltid']:  CG -18.1 [-27.2,-7.1] | cores  -2.4 [-8.9,+3.4]
+  M>=10      E +[]:  CG  +9.0 [+1.9,+16.9] | cores  +2.0 [-2.1,+6.3]
+  M>=10      E +['ln150']:  CG  +6.8 [-0.7,+14.8] | cores  +0.3 [-3.9,+4.1]
+  M>=10      E +['lds']:  CG  +6.8 [-0.6,+15.1] | cores  +1.1 [-3.1,+5.2]
+  M>=10      E +['ltid']:  CG  +6.2 [-1.3,+14.3] | cores  +1.0 [-3.2,+5.1]
+  M>=10      Q +[]:  CG  +6.3 [-0.6,+13.3] | cores  -0.4 [-4.1,+3.4]
+  M>=10      Q +['ln150']:  CG  +6.1 [-0.7,+13.2] | cores  -0.6 [-4.3,+3.1]
+  M>=10      Q +['lds']:  CG  +6.2 [-0.7,+13.2] | cores  -0.5 [-4.2,+3.3]
+  M>=10      Q +['ltid']:  CG  +5.9 [-0.9,+13.1] | cores  -0.6 [-4.4,+3.2]

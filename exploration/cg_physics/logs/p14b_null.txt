@@ -1,0 +1,2 @@
+REAL: observed 309  expected incl. 296.3 (ratio 1.043) excl. CG-like hosts 221.5 (ratio 1.395)
+NULL ratios incl 0.994±0.050 ; excl 1.304±0.087 (95% 1.16-1.47); p(excl>=obs) 0.188 ; p(incl>=obs) 0.188

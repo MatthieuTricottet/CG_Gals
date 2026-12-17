@@ -1,0 +1,31 @@
+field columns ['specObjID', 'z', 'r_obs', 'u_obs', 'g_obs', 'i_obs', 'z_obs', 'objid', 'SFR', 'sSFR', 'lgm', 'h_alpha_eqw', 'h_beta_eqw', 'oiii_5007_eqw', 'nii_6584_eqw', 'h_alpha_flux', 'h_beta_flux', 'oiii_5007_flux', 'nii_6584_flux', 'p_E']
+  all    main-sequence offset of star-forming satellites (dex)    n=1716 compact +0.020±0.026  isolated +0.025±0.021
+  all    log EW(Ha) of star-forming satellites (dex)              n=1697 compact +0.041±0.027  isolated -0.006±0.022
+  all    sSFR > 2 x main sequence (log-odds)                      n=1716 compact +0.282±0.211  isolated +0.102±0.178
+  all    green valley (log-odds)                                  n=3277 compact -0.138±0.135  isolated -0.127±0.125
+  M<10   main-sequence offset of star-forming satellites (dex)    n=1039 compact -0.046±0.030  isolated +0.043±0.024
+  M<10   log EW(Ha) of star-forming satellites (dex)              n=1025 compact +0.022±0.033  isolated +0.020±0.026
+  M<10   sSFR > 2 x main sequence (log-odds)                      n=1039 compact -0.134±0.305  isolated +0.229±0.223
+  M<10   green valley (log-odds)                                  n=1381 compact -0.006±0.213  isolated -0.438±0.209
+  M>=10  main-sequence offset of star-forming satellites (dex)    n= 677 compact +0.122±0.041  isolated +0.003±0.036
+  M>=10  log EW(Ha) of star-forming satellites (dex)              n= 672 compact +0.072±0.044  isolated -0.052±0.040
+  M>=10  sSFR > 2 x main sequence (log-odds)                      n= 677 compact +0.842±0.303  isolated -0.056±0.277
+  M>=10  green valley (log-odds)                                  n=1896 compact -0.192±0.164  isolated +0.093±0.153
+mean main-sequence offset by cell: {(np.float64(0.0), np.float64(0.0)): (np.float64(-0.072), np.float64(0.01), 982), (np.float64(0.0), np.float64(1.0)): (np.float64(-0.041), np.float64(0.018), 318), (np.float64(1.0), np.float64(0.0)): (np.float64(-0.078), np.float64(0.025), 236), (np.float64(1.0), np.float64(1.0)): (np.float64(-0.01), np.float64(0.028), 180)}
+
+--- scrutiny of the M>=10 star-forming enhancement ---
+cells {(np.float64(0.0), np.float64(0.0)): (np.float64(-0.082), np.float64(0.016), 398), (np.float64(0.0), np.float64(1.0)): (np.float64(-0.105), np.float64(0.032), 99), (np.float64(1.0), np.float64(0.0)): (np.float64(-0.027), np.float64(0.036), 118), (np.float64(1.0), np.float64(1.0)): (np.float64(0.087), np.float64(0.053), 62)}
+M<10 main-sequence offset versus distance to the nearest eligible galaxy (all satellites, z<=0.0452)
+    0-30 kpc: +0.113±0.050 (n=70) median +0.138
+    30-60 kpc: -0.029±0.026 (n=151) median -0.000
+    60-100 kpc: -0.045±0.021 (n=258) median -0.039
+    100-200 kpc: -0.081±0.014 (n=548) median -0.049
+    200-2000 kpc: -0.031±0.011 (n=725) median -0.003
+    slope per dex closer: +0.095±0.029 n=1753
+M>=10 main-sequence offset versus distance to the nearest eligible galaxy (all satellites, z<=0.0452)
+    0-30 kpc: +0.090±0.063 (n=41) median +0.146
+    30-60 kpc: -0.036±0.040 (n=115) median -0.053
+    60-100 kpc: -0.089±0.025 (n=209) median -0.077
+    100-200 kpc: -0.045±0.018 (n=386) median -0.063
+    200-2000 kpc: -0.078±0.012 (n=752) median -0.079
+    slope per dex closer: +0.061±0.033 n=1503

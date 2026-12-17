@@ -272,9 +272,9 @@ def fig_properties(res):
     cont = [("sim", r"$\log R_{e,r}$ (dex)"), ("petro", r"$\log R_{50,r}$ (dex)"), ("lssfr", r"$\log$ sSFR (dex)"), ("dn4000", r"$D_n4000$")]
     series = [("cores", "sat", STYLE["core"]["colour"], "o", "full", "satellites vs matched cores", 0.22), ("cores", "BGG", STYLE["core"]["colour"], "s", "none", "BGGs vs matched cores", 0.0), ("broad", "sat", STYLE["broad4"]["colour"], "o", "full", "satellites vs broad cores", -0.22)]
     with plt.rc_context({"savefig.bbox": "standard"}):
-        fig = plt.figure(figsize=(SINGLE, 4.3))
-        top = fig.add_axes([0.37, 0.405, 0.6, 0.5])
-        bottom = fig.add_axes([0.37, 0.075, 0.6, 0.22])
+        fig = plt.figure(figsize=(SINGLE, 4.0))
+        top = fig.add_axes([0.37, 0.405, 0.6, 0.49])
+        bottom = fig.add_axes([0.37, 0.08, 0.6, 0.21])
         for ax, items, unit in [(top, binary, "points"), (bottom, cont, "")]:
             y = np.arange(len(items))[::-1]
             for comp, pop, col, mk, fill, lab, off in series:
@@ -301,7 +301,7 @@ def fig_isolation(res, gal):
     raw = I["raw"]["satellites"]
     adj = I["adjusted"]["mass_z"]["fractions"]
     arms = [("cg_whole", "whole\nCGs", "CG", True), ("cg_other", "embedded\nCGs", "CG", False), ("rg_whole", "whole\nordinary", "whole_ordinary", True), ("cores", "disjoint\ncores", "core", False)]
-    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.25), gridspec_kw=dict(wspace=0.28, width_ratios=[1, 1.25]))
+    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.0), gridspec_kw=dict(wspace=0.28, width_ratios=[1, 1.25]))
     ax = axes[0]
     for i, (key, lab, sty, whole) in enumerate(arms):
         st = STYLE[sty]
@@ -343,45 +343,121 @@ def fig_isolation(res, gal):
     plt.close(fig)
 
 
+ENV_ROWS = [
+    ("cg", "Compact groups (CGs)", None),
+    ("core", "Non-isolated compact cores", "cg_core"),
+    ("extended_iso", "Isolated extended groups", "cg_extended_iso"),
+    ("extended_other", "Non-isolated extended groups", "cg_extended_other"),
+]
+MASS_LABELS = [("low", r"$M_\star < 10^{10}\,M_\odot$"), ("high", r"$M_\star \geq 10^{10}\,M_\odot$")]
+# Red and blue stand for CGs and ordinary groups in the neighbouring figures,
+# so the two outcomes share one ink and differ by shape and fill.
+ENDPOINTS = [("E", "GZ1 early type", "white", "o"), ("Q", "Quenched", EDGE, "s")]
+
+
+def _difference(ax, row, pos, fill, marker, horizontal=False, label=None):
+    value = row["estimate"]
+    err = [[value - row["low"]], [row["high"] - value]]
+    kwargs = dict(fmt=marker, color=EDGE, mfc=fill, ms=4.2, mew=.9, lw=.9, capsize=1.8, label=label)
+    if horizontal:
+        ax.errorbar(value, pos, xerr=err, **kwargs)
+    else:
+        ax.errorbar(pos, value, yerr=err, **kwargs)
+
+
 def fig_environment(res):
-    """Observed denominators alongside CG-standardised contrasts on the same hosts."""
+    """Both properties on the same galaxies, separately by stellar mass."""
     env = res["environment"]
-    rows = [
-        ("cg", "Compact groups (CGs)", None),
-        ("core", "Non-isolated compact cores", "cg_core"),
-        ("extended_iso", "Isolated extended groups", "cg_extended_iso"),
-        ("extended_other", "Non-isolated extended groups", "cg_extended_other"),
-    ]
     with plt.rc_context({"savefig.bbox": "standard"}):
-        fig = plt.figure(figsize=(DOUBLE, 1.86))
-        y = [.745, .557, .369, .181]
-        for x, label in [(0.007, "Population"), (.315, "Hosts"), (.394, "E"), (.481, "Q (low mass)")]:
-            fig.text(x, .92, label, fontsize=7.2, va="center", ha="left" if x < .1 else "center")
-        for yi, (key, name, _) in zip(y, rows):
-            fig.text(.007, yi, name, fontsize=7.1, va="center")
-            fig.text(.315, yi, str(env["groups"][key]["hosts"]), ha="center", va="center", fontsize=7.1)
-            for x, outcome in [(.394, "E"), (.481, "low_Q")]:
-                counts = env[outcome]["base"]["observed"][key]
-                fig.text(x, yi, f"{counts['events']}/{counts['n']}", va="center", ha="center", fontsize=7.1)
-        for yi in [.84, .65, .09]:
-            fig.add_artist(plt.Line2D([.007, .531], [yi, yi], color=".6", lw=.45))
-        for x, outcome, title, col, marker in [
-            (.566, "E", r"(a) $\Delta$E, all masses", STYLE["broad4"]["colour"], "o"),
-            (.802, "low_Q", r"(b) $\Delta$Q, low mass", STYLE["CG"]["colour"], "s"),
-        ]:
-            fig.text(x + .093, .92, title, ha="center", va="center", fontsize=7.4)
-            fig.text(x + .093, y[0], "CGs minus each row (points)", ha="center",
-                     fontsize=6.7, va="center", color=".25")
-            ax = fig.add_axes([x, .087, .186, .564])
-            ax.axvline(0, color=".45", lw=.6, ls="--")
-            for i, (_, _, pair) in enumerate(rows[1:]):
-                r = env[outcome]["base"]["contrasts"][pair]
-                value = r["estimate"]
-                ax.errorbar(value, 2 - i, xerr=[[value - r["low"]], [r["high"] - value]],
-                            color=col, fmt=marker, mec=EDGE, mew=.55, ms=4.5, lw=1.1, capsize=1.8)
-            ax.set(ylim=(-.5, 2.5), xlim=(-46, 36), xticks=[-40, -20, 0, 20], yticks=[])
-            ax.tick_params(pad=1.5, top=False)
+        fig = plt.figure(figsize=(DOUBLE, 2.8))
+        for x, label in [(.008, "Population"), (.313, "Hosts"), (.394, "E"), (.475, "Q"),
+                         (.641, r"(a) $\Delta$E (points)"), (.877, r"(b) $\Delta$Q (points)")]:
+            fig.text(x, .954, label, fontsize=7.6, va="center", ha="left" if x < .1 else "center")
+        for i, (mass, label) in enumerate(MASS_LABELS):
+            block = env["paired"][mass]
+            top = .913 - i * .42
+            fig.add_artist(plt.Line2D([.007, .986], [top, top], color=".50", lw=.5))
+            fig.text(.008, top - .041, label, fontsize=8.6, va="center")
+            for j, (key, name, _) in enumerate(ENV_ROWS):
+                y = top - .119 - .083 * j
+                row = block["observed"][key]
+                fig.text(.008, y, name, fontsize=7, va="center")
+                fig.text(.313, y, str(env["groups"][key]["hosts"]), ha="center", va="center", fontsize=7)
+                for x, outcome in [(.394, "E"), (.475, "Q")]:
+                    fig.text(x, y, f"{row[outcome]}/{row['n']}", va="center", ha="center", fontsize=7)
+            for x, (key, _, fill, marker) in zip([.538, .774], ENDPOINTS):
+                fig.text(x + .103, top - .119, "CGs minus each row", ha="center", fontsize=6.9,
+                         va="center", color=".30")
+                ax = fig.add_axes([x, top - .4095, .206, .249])
+                ax.axvline(0, color=".45", lw=.65, ls="--")
+                for j, (_, _, pair) in enumerate(ENV_ROWS[1:]):
+                    _difference(ax, block[key]["contrasts"][pair], 2 - j, fill, marker, horizontal=True)
+                ax.set(ylim=(-.5, 2.5), xlim=(-45, 46), xticks=[-40, -20, 0, 20, 40], yticks=[])
+                ax.tick_params(pad=1.4, top=False, bottom=bool(i), labelbottom=bool(i))
         fig.savefig(FIGURES / "fig_cores_environment.pdf")
+        plt.close(fig)
+
+
+def fig_halo():
+    """Compare one fixed CG target per row to each of the 12 ordinary cells."""
+    cells = pd.read_csv(OUT / "halo_cells.csv")
+    cells = cells[cells.radius == "scaled"]
+    fig, axes = plt.subplots(2, 3, figsize=(DOUBLE, 3.55), sharey=True,
+                             gridspec_kw={"hspace": .46, "wspace": .08})
+    headers = [r"$\log M_{200{\rm c}} < 13$", r"$13 \leq \log M_{200{\rm c}} < 13.4$",
+               r"$\log M_{200{\rm c}} \geq 13.4$"]
+    for i, (mass, label) in enumerate(MASS_LABELS):
+        for j, ax in enumerate(axes[i]):
+            t = cells[(cells.mass_bin == mass) & (cells.halo_bin == j)].sort_values("radius_bin")
+            ax.axhline(0, color=".4", ls="--", lw=.7, zorder=0)
+            for k, row in enumerate(t.itertuples()):
+                for off, (y, name, fill, marker) in zip([-.104, .104], ENDPOINTS):
+                    r = {key: getattr(row, y + "_" + key) for key in ["estimate", "low", "high"]}
+                    _difference(ax, r, k + off, fill, marker, label=name if k == 0 else None)
+            if i == 0:
+                ax.set_title(headers[j], fontsize=8.4)
+            ax.set(xticks=range(4), xlim=(-.48, 3.48), yticks=[-40, -20, 0, 20], ylim=(-56, 38))
+            labels = ["<0.2", "0.2–0.4", "0.4–0.8", r"$\geq$0.8"]
+            ax.set_xticklabels([f"{s}\n({int(n)})" for s, n in zip(labels, t.n)], fontsize=6.3)
+            ax.tick_params(axis="x", length=0, pad=3)
+            if j == 0:
+                ax.set_ylabel(label + "\n" + r"$\Delta$ (points)", fontsize=7.8)
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="lower center",
+               bbox_to_anchor=(.512, .948), ncol=2, frameon=False, handletextpad=.4)
+    fig.text(.512, -.022, r"Projected BGG distance $R/r_{200{\rm c}}$  (ordinary satellite counts in parentheses)",
+             ha="center", fontsize=7.7)
+    fig.savefig(FIGURES / "fig_cores_halo.pdf")
+    plt.close(fig)
+
+
+def fig_mass_field():
+    """Fractions in CGs, at the same positions in ordinary groups, and in the field."""
+    data = pd.read_csv(OUT / "mass_field.csv")
+    data = data[(data["sample"] == "both") & ~data.bin.isin(["low", "high"])]
+    red, blue, grey = STYLE["CG"]["colour"], STYLE["broad4"]["colour"], "0.33"
+    with plt.rc_context({"savefig.bbox": "standard", "axes.labelsize": 9.5,
+                         "xtick.labelsize": 8.5, "ytick.labelsize": 8.5}):
+        fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.9), sharex=True, sharey=True)
+        fig.subplots_adjust(left=.072, right=.994, bottom=.155, top=.918, wspace=.045)
+        for ax, y, title in zip(axes, "QE", ["(a) Quenched", "(b) Early type (GZ1)"]):
+            t = data[data.outcome == y].sort_values("med_mass")
+            x = t.med_mass.to_numpy()
+            ax.axvline(10, color="0.6", lw=.7, ls=":", zorder=0)
+            ax.fill_between(x, t.ordinary_fit_lo, t.ordinary_fit_hi, color=blue, alpha=.2, lw=0, zorder=1)
+            ax.plot(x, t.ordinary, color=blue, lw=1.8, zorder=2)
+            ax.plot(x, t.field, color=grey, lw=1.5, ls=(0, (4, 2)), zorder=2)
+            ax.errorbar(x, t.cg, yerr=[t.cg - t.cg_lo, t.cg_hi - t.cg], fmt="o", ms=6, color=red, mec="white",
+                        mew=.7, elinewidth=1.2, capsize=2.2, zorder=3)
+            for xi, n in zip(x, t.n):
+                ax.text(xi, 105.5, str(n), ha="center", va="center", fontsize=8, color="0.3")
+            ax.set_title(title, fontsize=10, pad=5)
+            ax.set_xlabel(r"$\log_{10}(M_\star/{\rm M}_\odot)$", labelpad=3)
+        axes[0].set(xlim=(9.27, 10.91), ylim=(0, 112), yticks=range(0, 101, 20), xticks=[9.5, 10, 10.5],
+                    ylabel="Fraction of galaxies (%)")
+        axes[0].text(9.33, 84, "Compact groups", color=red, fontsize=9)
+        axes[0].text(9.33, 57, "Ordinary groups,\nsame positions", color=blue, fontsize=9)
+        axes[0].text(10.57, 43, "Field", color=grey, fontsize=9)
+        fig.savefig(FIGURES / "fig_cores_mass_field.pdf")
         plt.close(fig)
 
 
@@ -395,6 +471,8 @@ def main():
     fig_properties(res)
     fig_isolation(res, gal)
     fig_environment(res)
+    fig_halo()
+    fig_mass_field()
     print("figures written to", FIGURES)
 
 

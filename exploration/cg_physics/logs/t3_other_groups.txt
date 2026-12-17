@@ -1,0 +1,104 @@
+75 CGs: 75; other HMCGs: 35 (N = {4: 31, 5: 4}), BGG magnitudes -21.78 to -20.57
+
+1. The halo model of Sect. 3.6 in each set of compact groups
+   M<10^9.8  75 (paper)      Q   4/ 36 = 11% expected 18%:   -6.9 [-16.6,  +2.8] p=0.1615 | E 22% expected 20%:   +2.0 [ -9.1, +13.0] | Q-E   -8.9 [-20.8,  +3.1] | Q with richness   -5.5 [-15.3,  +4.2]
+   M<10^9.8  35 other HMCGs  Q   2/ 40 = 5% expected 22%:  -17.3 [-25.5,  -9.1] p=0.0000 | E 20% expected 25%:   -4.7 [-20.5, +11.2] | Q-E  -12.7 [-26.4,  +1.0] | Q with richness  -16.7 [-24.8,  -8.6]
+   M<10^9.8  all 110         Q   6/ 76 = 8% expected 21%:  -12.8 [-19.5,  -6.0] p=0.0002 | E 21% expected 23%:   -2.0 [-12.1,  +8.0] | Q-E  -10.7 [-19.8,  -1.7] | Q with richness  -11.8 [-18.5,  -5.2]
+   M<10^10   75 (paper)      Q  12/ 60 = 20% expected 34%:  -14.2 [-24.3,  -4.0] p=0.0062 | E 30% expected 32%:   -2.5 [-13.8,  +8.9] | Q-E  -11.7 [-20.4,  -3.0] | Q with richness  -11.9 [-22.0,  -1.9]
+   M<10^10   35 other HMCGs  Q   7/ 56 = 12% expected 28%:  -15.7 [-24.4,  -7.0] p=0.0004 | E 29% expected 29%:   -0.7 [-14.9, +13.5] | Q-E  -15.0 [-26.5,  -3.5] | Q with richness  -13.8 [-22.4,  -5.2]
+   M<10^10   all 110         Q  19/116 = 16% expected 32%:  -15.2 [-21.9,  -8.5] p=0.0000 | E 29% expected 31%:   -1.5 [-10.3,  +7.4] | Q-E  -13.7 [-20.8,  -6.5] | Q with richness  -13.4 [-20.0,  -6.8]
+   M<10^10.2 75 (paper)      Q  42/105 = 40% expected 48%:   -8.1 [-16.3,  +0.1] p=0.0528 | E 43% expected 43%:   -0.6 [ -9.7,  +8.4] | Q-E   -7.5 [-15.1,  +0.1] | Q with richness   -5.9 [-14.1,  +2.4]
+   M<10^10.2 35 other HMCGs  Q  12/ 64 = 19% expected 31%:  -12.5 [-22.5,  -2.6] p=0.0138 | E 30% expected 30%:   -0.5 [-13.4, +12.4] | Q-E  -12.0 [-24.1,  +0.1] | Q with richness  -10.8 [-20.5,  -1.1]
+   M<10^10.2 all 110         Q  54/169 = 32% expected 41%:   -9.2 [-15.4,  -3.0] p=0.0038 | E 38% expected 38%:   +0.0 [ -7.5,  +7.5] | Q-E   -9.2 [-15.7,  -2.6] | Q with richness   -7.3 [-13.4,  -1.1]
+   M>=10^10  75 (paper)      Q 125/163 = 77% expected 71%:   +6.0 [ -1.0, +13.0] p=0.0908 | E 61% expected 55%:   +6.1 [ -1.5, +13.7] | Q-E   -0.0 [ -7.5,  +7.4] | Q with richness   +7.7 [ +0.7, +14.8]
+   M>=10^10  35 other HMCGs  Q  26/ 36 = 72% expected 65%:   +7.4 [ -6.4, +21.3] p=0.2905 | E 61% expected 49%:  +12.3 [ -1.0, +25.5] | Q-E   -4.8 [-15.5,  +5.9] | Q with richness   +9.6 [ -4.0, +23.3]
+   M>=10^10  all 110         Q 151/199 = 76% expected 70%:   +6.2 [ -0.0, +12.5] p=0.0511 | E 61% expected 54%:   +6.9 [ +0.2, +13.5] | Q-E   -0.6 [ -7.1,  +5.8] | Q with richness   +8.0 [ +1.7, +14.3]
+   direct matching, M<10^10, 35 other HMCGs: n=48 Q  -17.0 [-28.0,  -6.4] | E   -2.3 [-15.8, +12.7]
+   direct matching, M<10^10, all 110: n=103 Q  -16.1 [-24.1,  -7.8] | E   -3.8 [-13.3,  +6.0]
+   only satellites massive enough to stay within three magnitudes of the BGG once quenched (limit of Appendix F, log M/L_r = 0.29)
+   M<10^10   75 (paper)      CG 8/22 (of 60) = 36%: Q  -18.0 [-39.8,  +3.9] | E   +5.6 [-19.1, +30.4]
+   M<10^10   35 other HMCGs  CG 7/32 (of 56) = 22%: Q  -18.4 [-33.0,  -3.8] | E   +0.2 [-19.5, +19.9]
+   M<10^10   all 110         CG 15/54 (of 116) = 28%: Q  -18.2 [-30.7,  -5.6] | E   +2.2 [-13.5, +17.9]
+
+2. Quenched fraction by stellar mass: field, ordinary satellites at the positions of the CG satellites, CG satellites (110 HMCGs)
+   field galaxies: 29316; CG satellites without field counterpart: 0
+   Q  9.0- 9.7 n= 55 median 9.49  field 6%  ordinary at same positions 17% [+13, +21]  CG 5% [+0, +12] | excess over field: ordinary +10, CG -1 [-6, +6] | fraction of field-active galaxies quenched: ordinary 11% [+7, +15], CG -1% [-7, +6]
+   Q  9.7-10.0 n= 56 median 9.89  field 19%  ordinary at same positions 48% [+42, +54]  CG 29% [+17, +41] | excess over field: ordinary +29, CG +9 [-2, +22] | fraction of field-active galaxies quenched: ordinary 36% [+29, +43], CG 12% [-3, +27]
+   Q 10.0-10.3 n= 73 median 10.14  field 35%  ordinary at same positions 57% [+53, +62]  CG 67% [+57, +77] | excess over field: ordinary +23, CG +33 [+23, +42] | fraction of field-active galaxies quenched: ordinary 35% [+27, +42], CG 50% [+35, +64]
+   Q 10.3-10.6 n= 65 median 10.46  field 50%  ordinary at same positions 72% [+68, +76]  CG 75% [+64, +85] | excess over field: ordinary +22, CG +25 [+14, +36] | fraction of field-active galaxies quenched: ordinary 44% [+36, +52], CG 51% [+29, +72]
+   Q 10.6-10.9 n= 48 median 10.71  field 61%  ordinary at same positions 81% [+77, +85]  CG 83% [+71, +95] | excess over field: ordinary +20, CG +22 [+9, +33] | fraction of field-active galaxies quenched: ordinary 51% [+42, +61], CG 57% [+24, +87]
+   Q 10.9-12.0 n= 13 median 10.98  field 67%  ordinary at same positions 87% [+83, +91]  CG 100% [+100, +100] | excess over field: ordinary +20, CG +33 [+31, +35] | fraction of field-active galaxies quenched: ordinary 61% [+49, +72], CG 100% [+100, +100]
+   Q  8.0-10.0 n=116 median 9.69  field 13%  ordinary at same positions 31% [+26, +37]  CG 16% [+10, +23] | excess over field: ordinary +19, CG +4 [-2, +10] | fraction of field-active galaxies quenched: ordinary 22% [+17, +27], CG 4% [-2, +12]
+   Q 10.0-13.0 n=199 median 10.44  field 48%  ordinary at same positions 70% [+66, +73]  CG 76% [+70, +81] | excess over field: ordinary +22, CG +28 [+21, +33] | fraction of field-active galaxies quenched: ordinary 42% [+35, +48], CG 53% [+41, +64]
+   E  9.0- 9.7 n= 55 median 9.49  field 17%  ordinary at same positions 20% [+16, +25]  CG 18% [+7, +31] | excess over field: ordinary +4, CG +1 [-10, +14] | fraction of field-active galaxies quenched: ordinary 4% [+0, +9], CG 2% [-11, +17]
+   E  9.7-10.0 n= 56 median 9.89  field 28%  ordinary at same positions 43% [+37, +48]  CG 41% [+28, +54] | excess over field: ordinary +14, CG +13 [-0, +25] | fraction of field-active galaxies quenched: ordinary 20% [+12, +28], CG 18% [-1, +35]
+   E 10.0-10.3 n= 73 median 10.14  field 35%  ordinary at same positions 50% [+45, +54]  CG 53% [+43, +63] | excess over field: ordinary +15, CG +18 [+8, +28] | fraction of field-active galaxies quenched: ordinary 22% [+15, +29], CG 28% [+12, +43]
+   E 10.3-10.6 n= 65 median 10.46  field 39%  ordinary at same positions 55% [+50, +59]  CG 68% [+56, +80] | excess over field: ordinary +16, CG +29 [+17, +42] | fraction of field-active galaxies quenched: ordinary 26% [+19, +33], CG 47% [+28, +68]
+   E 10.6-10.9 n= 48 median 10.71  field 36%  ordinary at same positions 59% [+54, +64]  CG 60% [+45, +74] | excess over field: ordinary +22, CG +24 [+9, +37] | fraction of field-active galaxies quenched: ordinary 35% [+27, +43], CG 38% [+14, +58]
+   E 10.9-12.0 n= 13 median 10.98  field 34%  ordinary at same positions 60% [+54, +67]  CG 77% [+50, +100] | excess over field: ordinary +26, CG +43 [+16, +66] | fraction of field-active galaxies quenched: ordinary 40% [+30, +51], CG 65% [+24, +100]
+   E  8.0-10.0 n=116 median 9.69  field 22%  ordinary at same positions 31% [+27, +36]  CG 29% [+20, +38] | excess over field: ordinary +9, CG +7 [-1, +16] | fraction of field-active galaxies quenched: ordinary 11% [+6, +17], CG 9% [-2, +20]
+   E 10.0-13.0 n=199 median 10.44  field 37%  ordinary at same positions 54% [+50, +58]  CG 61% [+55, +68] | excess over field: ordinary +18, CG +25 [+18, +31] | fraction of field-active galaxies quenched: ordinary 28% [+22, +34], CG 39% [+28, +49]
+   low-mass CG satellites below 10^9.7, the lower limit of the Wetzel et al. (2013) sample: 24/60 in the 75, 36/56 in the 35
+   CG minus ordinary, Q, 110 HMCGs: 9.7-10.0  -19.1 [-31.9,  -6.3], 10.0-10.3   +4.8 [ -6.1, +15.8], step  +23.9 [ +7.3, +40.5]
+
+3. Is isolation the explanation?  CG satellites (0), ordinary hosts with an isolated central quartet (1), without (2)
+   M<10^10  75 (paper)     Q: CG 20%, isolated 28%, not isolated 36% | CG-isolated   -8.0 [-20.0,  +4.0] | isolated-not   -7.7 [-15.7,  +0.2], at fixed richness   -3.6 [-11.7,  +4.6] | change of the CG contrast with isolated hosts only   +6.2 [ -0.3, +12.6]
+   M<10^10  75 (paper)     E: CG 30%, isolated 26%, not isolated 34% | CG-isolated   +3.8 [ -8.5, +16.0] | isolated-not   -7.9 [-14.7,  -1.0], at fixed richness   -5.4 [-12.2,  +1.4] | change of the CG contrast with isolated hosts only   +6.2 [ +0.7, +11.7]
+   M>=10^10 75 (paper)     Q: CG 77%, isolated 66%, not isolated 72% | CG-isolated  +10.4 [ +1.7, +19.2] | isolated-not   -5.4 [-11.9,  +1.1], at fixed richness   -3.4 [ -8.4,  +1.7] | change of the CG contrast with isolated hosts only   +4.4 [ -0.9,  +9.7]
+   M>=10^10 75 (paper)     E: CG 61%, isolated 52%, not isolated 56% | CG-isolated   +9.4 [ -0.3, +19.1] | isolated-not   -4.0 [-11.5,  +3.4], at fixed richness   -2.1 [ -7.9,  +3.7] | change of the CG contrast with isolated hosts only   +3.3 [ -2.8,  +9.4]
+   M<10^10  35 other HMCGs Q: CG 12%, isolated 18%, not isolated 31% | CG-isolated   -5.7 [-16.5,  +5.2] | isolated-not  -13.1 [-22.9,  -3.4], at fixed richness   -7.9 [-18.4,  +2.6] | change of the CG contrast with isolated hosts only  +10.1 [ +2.5, +17.6]
+   M<10^10  35 other HMCGs E: CG 29%, isolated 20%, not isolated 32% | CG-isolated   +8.7 [ -6.5, +23.8] | isolated-not  -12.5 [-21.0,  -4.0], at fixed richness   -8.7 [-18.1,  +0.6] | change of the CG contrast with isolated hosts only   +9.4 [ +2.9, +15.8]
+   M>=10^10 35 other HMCGs Q: CG 72%, isolated 54%, not isolated 67% | CG-isolated  +18.0 [ +0.8, +35.2] | isolated-not  -12.8 [-25.4,  -0.2], at fixed richness   -6.7 [-19.8,  +6.5] | change of the CG contrast with isolated hosts only  +10.5 [ +0.1, +20.9]
+   M>=10^10 35 other HMCGs E: CG 61%, isolated 46%, not isolated 50% | CG-isolated  +15.5 [ -2.3, +33.3] | isolated-not   -4.0 [-18.0, +10.1], at fixed richness   -1.5 [-16.2, +13.1] | change of the CG contrast with isolated hosts only   +3.2 [ -8.3, +14.7]
+   M<10^10  all 110        Q: CG 16%, isolated 23%, not isolated 34% | CG-isolated   -6.4 [-14.6,  +1.8] | isolated-not  -11.2 [-17.5,  -4.9], at fixed richness   -7.8 [-14.4,  -1.3] | change of the CG contrast with isolated hosts only   +8.8 [ +3.8, +13.8]
+   M<10^10  all 110        E: CG 29%, isolated 22%, not isolated 33% | CG-isolated   +6.8 [ -2.7, +16.4] | isolated-not  -10.7 [-16.2,  -5.3], at fixed richness   -8.3 [-13.9,  -2.8] | change of the CG contrast with isolated hosts only   +8.3 [ +4.0, +12.6]
+   M>=10^10 all 110        Q: CG 76%, isolated 64%, not isolated 71% | CG-isolated  +11.4 [ +3.5, +19.3] | isolated-not   -6.3 [-12.3,  -0.3], at fixed richness   -4.1 [ -8.8,  +0.6] | change of the CG contrast with isolated hosts only   +5.2 [ +0.3, +10.1]
+   M>=10^10 all 110        E: CG 61%, isolated 51%, not isolated 55% | CG-isolated  +10.1 [ +1.5, +18.7] | isolated-not   -4.0 [-10.7,  +2.7], at fixed richness   -1.9 [ -7.2,  +3.4] | change of the CG contrast with isolated hosts only   +3.3 [ -2.2,  +8.8]
+   change of the CG contrast from below to above 10^10, for three choices of ordinary hosts (separate fits)
+   75 (paper)     all ordinary hosts  Q: below  -14.2 [-24.3,  -4.0], above   +6.0 [ -1.0, +13.0], change  +20.2 [ +7.7, +32.7] | E: below   -2.5 [-13.8,  +8.9], above   +6.1 [ -1.5, +13.7], change   +8.5 [ -5.9, +22.9]
+   75 (paper)     isolated only       Q: below   -6.1 [-19.8,  +7.5], above  +10.3 [ +1.5, +19.2], change  +16.5 [ +0.4, +32.6] | E: below   +2.6 [-10.9, +16.0], above  +13.6 [ +3.5, +23.8], change  +11.1 [ -6.3, +28.4]
+   75 (paper)     not isolated only   Q: below  -16.2 [-26.5,  -5.9], above   +5.6 [ -1.7, +12.9], change  +21.8 [ +9.2, +34.5] | E: below   -3.5 [-15.0,  +7.9], above   +4.2 [ -3.6, +11.9], change   +7.7 [ -6.8, +22.3]
+   35 other HMCGs all ordinary hosts  Q: below  -15.7 [-24.4,  -7.0], above   +7.4 [ -6.4, +21.3], change  +23.2 [ +7.9, +38.5] | E: below   -0.7 [-14.9, +13.5], above  +12.3 [ -1.0, +25.5], change  +13.0 [ -6.4, +32.4]
+   35 other HMCGs isolated only       Q: below   -1.0 [-11.1,  +9.1], above  +16.3 [ -3.4, +36.1], change  +17.3 [ -3.1, +37.7] | E: below  +11.2 [ -4.3, +26.7], above  +20.3 [ +0.3, +40.4], change   +9.1 [-15.6, +33.9]
+   35 other HMCGs not isolated only   Q: below  -20.0 [-29.5, -10.6], above   +5.1 [ -9.2, +19.3], change  +25.1 [ +8.8, +41.3] | E: below   -3.9 [-18.6, +10.7], above   +9.9 [ -4.0, +23.8], change  +13.8 [ -6.4, +34.1]
+   all 110        all ordinary hosts  Q: below  -15.2 [-21.9,  -8.5], above   +6.2 [ -0.0, +12.5], change  +21.4 [+12.2, +30.6] | E: below   -1.5 [-10.3,  +7.4], above   +6.9 [ +0.2, +13.5], change   +8.4 [ -3.2, +20.0]
+   all 110        isolated only       Q: below   -4.4 [-13.1,  +4.3], above  +11.6 [ +3.7, +19.6], change  +16.0 [ +4.6, +27.4] | E: below   +6.7 [ -3.7, +17.1], above  +14.6 [ +5.7, +23.5], change   +7.9 [ -5.9, +21.7]
+   all 110        not isolated only   Q: below  -18.5 [-25.5, -11.6], above   +5.4 [ -1.0, +11.9], change  +24.0 [+14.4, +33.5] | E: below   -3.9 [-13.0,  +5.2], above   +4.8 [ -2.0, +11.6], change   +8.7 [ -3.1, +20.6]
+
+4. Inside and outside the compact group, same hosts (each satellite against ordinary ones at its own position)
+   M<10^10  75  Q: inside 12/60 expected 20.4: -14.0 [-24, -3] | outside 7/46 expected 6.8: +0.4 [-9, +11] | difference -14.5 [-28, -1]
+   M<10^10  75  E: inside 18/60 expected 19.5: -2.6 [-14, +9] | outside 10/46 expected 8.0: +4.3 [-7, +16] | difference -6.9 [-22, +9]
+   M<10^10  110 Q: inside 19/116 expected 36.5: -15.0 [-22, -8] | outside 9/59 expected 9.9: -1.5 [-10, +7] | difference -13.5 [-24, -3]
+   M<10^10  110 E: inside 34/116 expected 35.8: -1.6 [-11, +7] | outside 15/59 expected 11.8: +5.4 [-5, +17] | difference -7.0 [-20, +6]
+   M>=10^10 75  Q: inside 125/163 expected 115.4: +5.9 [-1, +13] | outside 116/187 expected 119.4: -1.8 [-10, +8] | difference +7.7 [-4, +19]
+   M>=10^10 75  E: inside 100/163 expected 89.3: +6.6 [-1, +14] | outside 81/187 expected 92.4: -6.1 [-14, +3] | difference +12.7 [+1, +23]
+   M>=10^10 110 Q: inside 151/199 expected 139.0: +6.0 [-0, +12] | outside 124/199 expected 125.8: -0.9 [-9, +8] | difference +6.9 [-3, +16]
+   M>=10^10 110 E: inside 122/199 expected 107.6: +7.2 [+1, +14] | outside 87/199 expected 97.8: -5.4 [-13, +4] | difference +12.6 [+2, +23]
+
+5. Quenched spirals (GZ1 S class) and quenched early types below 10^10: observed and expected numbers
+   CG-like configurations outside the HMCG catalogue: 46
+   75 CGs                    S class: quenched  1/ 42, expected   6.9 [4.5, 8.9]; chance of so few 0.0040
+   75 CGs                    E class: quenched 11/ 18, expected  13.3 [11.7, 14.9]; chance of so few 0.1919
+   35 other HMCGs            S class: quenched  0/ 40, expected   4.8 [3.1, 6.8]; chance of so few 0.0088
+   35 other HMCGs            E class: quenched  7/ 16, expected  10.1 [8.6, 11.6]; chance of so few 0.0673
+   all 110                   S class: quenched  1/ 82, expected  11.6 [8.9, 14.4]; chance of so few 0.0007
+   all 110                   E class: quenched 18/ 34, expected  23.7 [21.6, 25.8]; chance of so few 0.0260
+   138 matched cores         S class: quenched 10/ 71, expected   9.9 [6.4, 14.5]; chance of so few 0.5818
+   138 matched cores         E class: quenched 28/ 35, expected  22.7 [18.0, 26.6]; chance of so few 0.9725
+   isolated ordinary vs not  S class: quenched 22/263, expected  28.9 [22.7, 34.4]; chance of so few 0.1319
+   isolated ordinary vs not  E class: quenched 29/ 57, expected  40.8 [37.2, 43.1]; chance of so few 0.0027
+   CG-like, not HMCG         S class: quenched  3/ 29, expected   3.7 [2.6, 4.9]; chance of so few 0.5097
+   CG-like, not HMCG         E class: quenched  5/  9, expected   5.4 [4.4, 5.9]; chance of so few 0.5829
+   75 CGs, S class, Dn4000 > 1.4: 9/40, expected 9.4
+   75 CGs, S class, Dn4000 > 1.5: 3/40, expected 6.1
+
+6. Sect. 3.7 model (central quartets of ordinary hosts) for both outcomes: isolated minus not isolated
+   M<10^10  Q: main sample -3.1 [-11.5, +5.2] (n=608) | fainter BGGs -10.5 [-18.8, -2.2] (n=570) | both together -7.1 [-13.0, -1.1] (n=1178) | the two samples differ by 1.2 sigma
+   M<10^10  E: main sample +0.1 [-8.3, +8.5] (n=548) | fainter BGGs -10.9 [-20.0, -1.8] (n=509) | both together -6.7 [-12.9, -0.6] (n=1057) | the two samples differ by 1.7 sigma
+   M>=10^10 Q: main sample +0.2 [-7.3, +7.8] (n=1147) | fainter BGGs -11.2 [-25.1, +2.8] (n=388) | both together -3.1 [-9.9, +3.7] (n=1535) | the two samples differ by 1.4 sigma
+   M>=10^10 E: main sample -3.6 [-11.9, +4.8] (n=1084) | fainter BGGs -6.3 [-21.8, +9.1] (n=371) | both together -3.7 [-11.1, +3.7] (n=1455) | the two samples differ by 0.3 sigma
+
+7. Massive satellites as a control: move every CG satellite outwards until the low-mass quenched fraction is reproduced (75 CGs)
+   shift 0.72 dex [0.18, 1.36] (11% of the draws without solution)
+   massive satellites, Q: observed 77%, predicted after the shift 58%, gap +19 [+5, +36]
+   massive satellites, E: observed 61%, predicted after the shift 45%, gap +17 [+6, +31]

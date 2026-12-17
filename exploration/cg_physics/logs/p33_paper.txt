@@ -1,0 +1,18 @@
+['host', 'n', 'dm', 'dmed', 'rmax', 'Nelig', 'Ntot', 'halo', 'z1', 'M1']
+cores 138 isolated 26 all four criteria 21
+satellites 459 250
+M<10^10
+    Q CG (12, 63, np.float64(19.0))  isolated cores (8, 32, np.float64(25.0))  non-isolated cores (37, 91, np.float64(40.7))
+    E CG (18, 60, np.float64(30.0))  isolated cores (6, 27, np.float64(22.2))  non-isolated cores (29, 79, np.float64(36.7))
+10-10.5
+    Q CG (61, 88, np.float64(69.3))  isolated cores (17, 24, np.float64(70.8))  non-isolated cores (103, 142, np.float64(72.5))
+    E CG (55, 90, np.float64(61.1))  isolated cores (14, 24, np.float64(58.3))  non-isolated cores (76, 130, np.float64(58.5))
+>10.5
+    Q CG (68, 80, np.float64(85.0))  isolated cores (14, 18, np.float64(77.8))  non-isolated cores (91, 113, np.float64(80.5))
+    E CG (48, 76, np.float64(63.2))  isolated cores (8, 18, np.float64(44.4))  non-isolated cores (68, 99, np.float64(68.7))
+innermost quartets of the 764 hosts, M<10^10, MPA classes: cells (compact,isolated) quenched/total
+{(np.float64(0.0), np.float64(0.0)): (106, 405, np.float64(26.2)), (np.float64(0.0), np.float64(1.0)): (22, 118, np.float64(18.6)), (np.float64(1.0), np.float64(0.0)): (36, 92, np.float64(39.1)), (np.float64(1.0), np.float64(1.0)): (16, 75, np.float64(21.3))}
+M<10^10 Q: log-odds CG vs isolated cores -0.92±0.66; non-isolated vs isolated cores +0.88±0.54 (n=186)
+M<10^10 E: log-odds CG vs isolated cores +0.38±0.56; non-isolated vs isolated cores +0.64±0.50 (n=166)
+all Q: log-odds CG vs isolated cores +0.14±0.32; non-isolated vs isolated cores +0.38±0.32 (n=651)
+all E: log-odds CG vs isolated cores +0.57±0.28; non-isolated vs isolated cores +0.62±0.29 (n=603)

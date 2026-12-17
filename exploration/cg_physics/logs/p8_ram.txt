@@ -1,0 +1,62 @@
+M<10 ordinary n 1375
+   Q ~ m=+3.12±0.94 lR=-1.44±0.19
+   Q ~ m=+2.92±0.92 lx=-1.32±0.19
+   Q ~ m=+3.02±0.95 lR=-1.54±0.19 lN=+0.60±0.31
+   Q ~ m=+3.32±1.02 lR=-1.39±0.19 lN=+1.35±0.37 MB=+1.33±0.35
+   Q ~ m=+3.08±0.95 lR=-1.46±0.19 lsig=+0.30±0.32
+   Q ~ m=+3.33±1.02 lR=-1.36±0.19 lN=+1.14±0.43 MB=+1.44±0.36 lsig=+0.53±0.44
+   Q ~ m=+2.77±0.90 Pram=+0.47±0.08
+10-10.5 ordinary n 1990
+   Q ~ m=+2.04±0.39 lR=-0.92±0.14
+   Q ~ m=+1.90±0.38 lx=-1.26±0.15
+   Q ~ m=+1.77±0.35 lR=-1.35±0.15 lN=+1.45±0.17
+   Q ~ m=+1.81±0.35 lR=-1.32±0.16 lN=+1.59±0.22 MB=+0.20±0.18
+   Q ~ m=+1.85±0.36 lR=-1.16±0.14 lsig=+1.70±0.27
+   Q ~ m=+1.83±0.35 lR=-1.28±0.16 lN=+1.34±0.25 MB=+0.32±0.19 lsig=+0.66±0.36
+   Q ~ m=+1.72±0.35 Pram=+0.60±0.07
+>10.5 ordinary n 1623
+   Q ~ m=+1.73±0.34 lR=-0.40±0.16
+   Q ~ m=+1.72±0.35 lx=-0.72±0.19
+   Q ~ m=+1.71±0.36 lR=-0.74±0.19 lN=+1.12±0.19
+   Q ~ m=+1.71±0.36 lR=-0.69±0.19 lN=+1.25±0.26 MB=+0.16±0.22
+   Q ~ m=+1.73±0.36 lR=-0.57±0.17 lsig=+1.26±0.28
+   Q ~ m=+1.72±0.36 lR=-0.68±0.19 lN=+1.14±0.32 MB=+0.20±0.22 lsig=+0.26±0.41
+   Q ~ m=+1.72±0.35 Pram=+0.38±0.08
+
+Observed minus predicted (training on all satellites of the 622 ordinary hosts)
+ Q m+lR               M<10   CG sats                n=  63 obs  19.0 pred  36.5 diff -17.4 [-27.6,-6.1]
+ Q m+lR               M<10   matched cores          n= 123 obs  36.6 pred  34.5 diff  +2.0 [-8.4,+12.1]
+ Q m+lR               M<10   outside CG, CG hosts   n=  57 obs  14.0 pred  17.5 diff  -3.5 [-12.1,+6.4]
+ Q m+lR               M>=10  CG sats                n= 168 obs  76.8 pred  72.3 diff  +4.5 [-2.8,+12.1]
+ Q m+lR               M>=10  matched cores          n= 297 obs  75.8 pred  70.9 diff  +4.9 [-1.5,+11.1]
+ Q m+lR               M>=10  outside CG, CG hosts   n= 202 obs  61.4 pred  62.0 diff  -0.6 [-8.1,+6.8]
+ Q m+lR+lN+MB         M<10   CG sats                n=  63 obs  19.0 pred  34.1 diff -15.0 [-24.4,-4.1]
+ Q m+lR+lN+MB         M<10   matched cores          n= 123 obs  36.6 pred  37.7 diff  -1.1 [-11.9,+10.7]
+ Q m+lR+lN+MB         M<10   outside CG, CG hosts   n=  57 obs  14.0 pred  16.7 diff  -2.7 [-10.9,+6.7]
+ Q m+lR+lN+MB         M>=10  CG sats                n= 168 obs  76.8 pred  70.6 diff  +6.2 [-1.0,+13.5]
+ Q m+lR+lN+MB         M>=10  matched cores          n= 297 obs  75.8 pred  76.4 diff  -0.6 [-6.5,+5.5]
+ Q m+lR+lN+MB         M>=10  outside CG, CG hosts   n= 202 obs  61.4 pred  64.3 diff  -2.9 [-10.0,+5.7]
+ Q m+lR+lN+MB+lsig    M<10   CG sats                n=  63 obs  19.0 pred  33.9 diff -14.8 [-24.6,-4.4]
+ Q m+lR+lN+MB+lsig    M<10   matched cores          n= 123 obs  36.6 pred  38.0 diff  -1.4 [-12.4,+10.2]
+ Q m+lR+lN+MB+lsig    M<10   outside CG, CG hosts   n=  57 obs  14.0 pred  17.3 diff  -3.2 [-12.2,+6.2]
+ Q m+lR+lN+MB+lsig    M>=10  CG sats                n= 168 obs  76.8 pred  70.5 diff  +6.2 [-1.1,+13.7]
+ Q m+lR+lN+MB+lsig    M>=10  matched cores          n= 297 obs  75.8 pred  76.5 diff  -0.8 [-6.6,+5.3]
+ Q m+lR+lN+MB+lsig    M>=10  outside CG, CG hosts   n= 202 obs  61.4 pred  64.3 diff  -2.9 [-10.0,+5.7]
+ E m+lR               M<10   CG sats                n=  60 obs  30.0 pred  33.9 diff  -3.9 [-15.8,+7.6]
+ E m+lR               M<10   matched cores          n= 106 obs  33.0 pred  34.4 diff  -1.4 [-10.7,+8.5]
+ E m+lR               M<10   outside CG, CG hosts   n=  46 obs  21.7 pred  19.6 diff  +2.1 [-6.7,+12.7]
+ E m+lR               M>=10  CG sats                n= 163 obs  61.3 pred  54.6 diff  +6.7 [-1.7,+14.1]
+ E m+lR               M>=10  matched cores          n= 271 obs  61.3 pred  51.2 diff +10.0 [+0.9,+16.6]
+ E m+lR               M>=10  outside CG, CG hosts   n= 187 obs  43.3 pred  46.9 diff  -3.6 [-10.7,+5.1]
+ E m+lR+lN+MB         M<10   CG sats                n=  60 obs  30.0 pred  31.9 diff  -1.9 [-13.3,+9.1]
+ E m+lR+lN+MB         M<10   matched cores          n= 106 obs  33.0 pred  37.2 diff  -4.1 [-14.6,+6.5]
+ E m+lR+lN+MB         M<10   outside CG, CG hosts   n=  46 obs  21.7 pred  19.2 diff  +2.6 [-6.7,+14.1]
+ E m+lR+lN+MB         M>=10  CG sats                n= 163 obs  61.3 pred  52.7 diff  +8.6 [+0.2,+16.3]
+ E m+lR+lN+MB         M>=10  matched cores          n= 271 obs  61.3 pred  57.5 diff  +3.8 [-4.9,+10.8]
+ E m+lR+lN+MB         M>=10  outside CG, CG hosts   n= 187 obs  43.3 pred  49.5 diff  -6.2 [-12.7,+4.2]
+ E m+lR+lN+MB+lsig    M<10   CG sats                n=  60 obs  30.0 pred  31.8 diff  -1.8 [-13.2,+9.2]
+ E m+lR+lN+MB+lsig    M<10   matched cores          n= 106 obs  33.0 pred  37.3 diff  -4.3 [-14.7,+5.9]
+ E m+lR+lN+MB+lsig    M<10   outside CG, CG hosts   n=  46 obs  21.7 pred  19.3 diff  +2.4 [-6.9,+13.9]
+ E m+lR+lN+MB+lsig    M>=10  CG sats                n= 163 obs  61.3 pred  52.7 diff  +8.6 [+0.3,+16.5]
+ E m+lR+lN+MB+lsig    M>=10  matched cores          n= 271 obs  61.3 pred  57.5 diff  +3.8 [-4.8,+10.8]
+ E m+lR+lN+MB+lsig    M>=10  outside CG, CG hosts   n= 187 obs  43.3 pred  49.5 diff  -6.2 [-12.6,+4.1]

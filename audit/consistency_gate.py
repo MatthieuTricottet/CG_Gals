@@ -107,7 +107,16 @@ def check_sample_counts(tex: str) -> None:
     cg = galaxies[galaxies.population == "CG"]
     cores = galaxies[galaxies.population == "core"]
     broad = galaxies[galaxies.population == "broad4"]
+    extra = pd.read_csv(os.path.join(BASE, "output", "cores", "extension.csv"))
+    sample = cores_results["stellar_mass"]
+    if extra.host.isin(galaxies.host).any() or extra.objid.isin(galaxies.objid).any():
+        fail("fainter CGs overlap the main catalogue")
+    paired = pd.concat([cg, extra]).dropna(subset=["mass", "E", "Q"])
+    paired = paired[paired.sat == 1]
     counts = {
+        "fainter CGs": (extra.host.nunique(), sample["selection"]["hosts"]),
+        "additional satellites": (extra.sat.sum(), sample["selection"]["eligible"]),
+        "paired CG satellites": (len(paired), sample["continuous"]["n_cg"]),
         "compact groups": (int(cg.unit.nunique()), cores_results["funnel"]["total"]["final"]),
         "registry final systems": (int(registry["final"].sum()), cores_results["funnel"]["total"]["final"]),
         "compact-group satellites": (int((cg.sat == 1).sum()), cores_results["funnel"]["galaxies"]["final_satellites"]),
@@ -170,6 +179,35 @@ def check_headline_traceability(tex: str) -> None:
     expect_signed(hk["matched_isolated"]["E_context"], "CG vs isolated matched cores, context")
     expect_signed(res["mass_split"]["low"]["Q"], "quenched fraction below 10^10 Msun")
     environment = res["environment"]
+    for mass in ("low", "high"):
+        for y in ("E", "Q"):
+            expect_signed(res["halo"][mass][y], f"halo comparison, {mass} mass, {y}")
+            contrasts = environment["paired"][mass][y]["contrasts"]
+            for other in ("cg_core", "cg_extended_iso"):
+                expect_signed(contrasts[other], f"paired satellites, {mass} mass, {y}, {other}")
+    expect_signed(res["halo"]["low"]["matched"]["Q"], "directly matched low-mass satellites")
+    stellar = res["stellar_mass"]
+    for catalogue in ("main", "extension", "combined"):
+        for term in ("low", "high", "change"):
+            expect_signed(stellar[catalogue][term]["Q"], f"stellar mass, {catalogue}, {term}")
+    field = stellar["field"]["Q"]
+    for mass in ("low", "high"):
+        row = field[mass]
+        expect_signed(dict(estimate=row["field_d"], low=row["field_lo"], high=row["field_hi"]),
+                      f"CG minus field, {mass} mass")
+    expect_signed(field["change"], "change vs smooth ordinary prediction")
+    expect_signed(field["field_change"], "change vs single-member groups")
+    expect_signed(stellar["isolation"]["both"]["difference"], "paired local-isolation Q minus E")
+    for term, y in [("low", "Q"), ("high", "Q"), ("high", "E"), ("change", "Q")]:
+        expect_signed(stellar["isolation"]["isolated_hosts"][term][y], f"isolated ordinary hosts, {term}, {y}")
+    for mass, row in stellar["radius"].items():
+        expect_signed(row["without"], f"quenching without radial terms, {mass}")
+    for half in ("slow", "fast"):
+        expect_signed(stellar["velocity"][half], f"quenching, {half} half of the low-mass satellites")
+    for name in ("parent", "additional"):
+        model = environment["neighbours"][name]["ordinary_halo"]
+        for term in ("isolated", "far"):
+            expect_signed(model[term], f"ordinary quartets, {name}, {term}")
     for key in ("E", "low_Q"):
         for comparison in ("cg_core", "cg_extended_iso", "cg_extended_other"):
             expect_signed(environment[key]["base"]["contrasts"][comparison], f"{key}, {comparison}")

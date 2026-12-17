@@ -1,0 +1,15 @@
+field columns ['specObjID', 'z', 'r_obs', 'u_obs', 'g_obs', 'i_obs', 'z_obs', 'objid', 'SFR', 'sSFR', 'lgm', 'h_alpha_eqw', 'h_beta_eqw', 'oiii_5007_eqw', 'nii_6584_eqw', 'h_alpha_flux', 'h_beta_flux', 'oiii_5007_flux', 'nii_6584_flux', 'p_E']
+
+Enhancement relative to satellites whose nearest eligible galaxy is beyond 100 kpc (fixed mass, z, M_BGG, N, R)
+   all    main-sequence offset     n=3256: <30 kpc +0.175±0.044 | 30-60 +0.060±0.025 | 60-100 +0.018±0.018
+   all    log EW(Ha), SF galaxies  n=3213: <30 kpc +0.200±0.045 | 30-60 +0.107±0.026 | 60-100 +0.043±0.020
+   all    quenched (log-odds)      n=6726: <30 kpc -0.022±0.171 | 30-60 +0.081±0.113 | 60-100 +0.019±0.086
+   M<10   main-sequence offset     n=1753: <30 kpc +0.195±0.057 | 30-60 +0.081±0.028 | 60-100 +0.047±0.024
+   M<10   log EW(Ha), SF galaxies  n=1725: <30 kpc +0.192±0.062 | 30-60 +0.116±0.033 | 60-100 +0.063±0.027
+   M<10   quenched (log-odds)      n=2291: <30 kpc +0.135±0.312 | 30-60 +0.143±0.214 | 60-100 -0.125±0.168
+   M>=10  main-sequence offset     n=1503: <30 kpc +0.149±0.068 | 30-60 +0.042±0.043 | 60-100 -0.020±0.029
+   M>=10  log EW(Ha), SF galaxies  n=1488: <30 kpc +0.194±0.064 | 30-60 +0.098±0.041 | 60-100 +0.016±0.030
+   M>=10  quenched (log-odds)      n=4435: <30 kpc -0.100±0.192 | 30-60 +0.077±0.131 | 60-100 +0.086±0.099
+
+nearest eligible neighbour of CG satellites: median 76 kpc; fraction <30 kpc 0.20, <60 kpc 0.38, >100 kpc 0.32 (n=250)
+ordinary satellites: median 173 kpc, fraction <30 kpc 0.031

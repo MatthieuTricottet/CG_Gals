@@ -1,0 +1,49 @@
+157385 field galaxies
+M<10^10
+   Qc  loose, not isolated    quenched 29.0%  field 15.6%  excess +13.4±1.3  fraction of active galaxies quenched by the environment +0.16±0.02  n=1204 hosts=759
+   Qc  compact, not isolated  quenched 38.9%  field 15.7%  excess +23.2±2.5  fraction of active galaxies quenched by the environment +0.28±0.03  n=316 hosts=233
+   Qc  loose, isolated        quenched 19.5%  field 13.4%  excess +6.1±1.9  fraction of active galaxies quenched by the environment +0.07±0.02  n=369 hosts=213
+   Qc  compact, isolated      quenched 25.5%  field 16.9%  excess +8.6±2.9  fraction of active galaxies quenched by the environment +0.10±0.03  n=200 hosts=133
+   Qc  not isolated           quenched 31.1%  field 15.7%  excess +15.4±1.1  fraction of active galaxies quenched by the environment +0.18±0.01  n=1520 hosts=992
+   Qc  isolated               quenched 21.6%  field 14.6%  excess +7.0±1.6  fraction of active galaxies quenched by the environment +0.08±0.02  n=569 hosts=346
+   Q   loose, not isolated    quenched 25.0%  field 11.9%  excess +13.1±1.6  fraction of active galaxies quenched by the environment +0.15±0.02  n=789 hosts=476
+   Q   compact, not isolated  quenched 34.3%  field 12.3%  excess +22.0±3.7  fraction of active galaxies quenched by the environment +0.25±0.04  n=175 hosts=123
+   Q   loose, isolated        quenched 15.2%  field 10.6%  excess +4.5±2.3  fraction of active galaxies quenched by the environment +0.05±0.03  n=257 hosts=141
+   Q   compact, isolated      quenched 18.8%  field 12.1%  excess +6.7±3.4  fraction of active galaxies quenched by the environment +0.08±0.04  n=149 hosts=96
+   Q   not isolated           quenched 26.7%  field 11.9%  excess +14.7±1.5  fraction of active galaxies quenched by the environment +0.17±0.02  n=964 hosts=599
+   Q   isolated               quenched 16.5%  field 11.2%  excess +5.3±1.9  fraction of active galaxies quenched by the environment +0.06±0.02  n=406 hosts=237
+M<10^10, passive-complete
+   Qc  loose, not isolated    quenched 38.5%  field 21.1%  excess +17.4±1.7  fraction of active galaxies quenched by the environment +0.22±0.02  n=864 hosts=583
+   Qc  compact, not isolated  quenched 51.1%  field 21.3%  excess +29.9±3.4  fraction of active galaxies quenched by the environment +0.38±0.04  n=223 hosts=170
+   Qc  loose, isolated        quenched 26.7%  field 18.9%  excess +7.8±2.6  fraction of active galaxies quenched by the environment +0.10±0.03  n=255 hosts=161
+   Qc  compact, isolated      quenched 31.8%  field 21.6%  excess +10.2±3.7  fraction of active galaxies quenched by the environment +0.13±0.05  n=154 hosts=107
+   Qc  not isolated           quenched 41.1%  field 21.2%  excess +20.0±1.5  fraction of active galaxies quenched by the environment +0.25±0.02  n=1087 hosts=753
+   Qc  isolated               quenched 28.6%  field 19.9%  excess +8.7±2.1  fraction of active galaxies quenched by the environment +0.11±0.03  n=409 hosts=268
+   Q   loose, not isolated    quenched 28.3%  field 13.5%  excess +14.9±1.8  fraction of active galaxies quenched by the environment +0.17±0.02  n=678 hosts=444
+   Q   compact, not isolated  quenched 38.3%  field 13.7%  excess +24.6±4.2  fraction of active galaxies quenched by the environment +0.28±0.05  n=154 hosts=115
+   Q   loose, isolated        quenched 19.4%  field 13.1%  excess +6.3±2.9  fraction of active galaxies quenched by the environment +0.07±0.03  n=201 hosts=120
+   Q   compact, isolated      quenched 22.0%  field 14.3%  excess +7.6±3.9  fraction of active galaxies quenched by the environment +0.09±0.04  n=123 hosts=83
+   Q   not isolated           quenched 30.2%  field 13.5%  excess +16.7±1.7  fraction of active galaxies quenched by the environment +0.19±0.02  n=832 hosts=559
+   Q   isolated               quenched 20.4%  field 13.5%  excess +6.8±2.4  fraction of active galaxies quenched by the environment +0.08±0.03  n=324 hosts=203
+all masses, passive-complete
+   Qc  loose, not isolated    quenched 64.2%  field 49.4%  excess +14.9±0.8  fraction of active galaxies quenched by the environment +0.29±0.02  n=3071 hosts=1136
+   Qc  compact, not isolated  quenched 81.6%  field 56.5%  excess +25.1±0.9  fraction of active galaxies quenched by the environment +0.58±0.02  n=1673 hosts=595
+   Qc  loose, isolated        quenched 54.7%  field 46.2%  excess +8.4±1.7  fraction of active galaxies quenched by the environment +0.16±0.03  n=752 hosts=289
+   Qc  compact, isolated      quenched 69.1%  field 52.3%  excess +16.7±1.8  fraction of active galaxies quenched by the environment +0.35±0.04  n=643 hosts=232
+   Qc  not isolated           quenched 70.4%  field 51.9%  excess +18.5±0.6  fraction of active galaxies quenched by the environment +0.38±0.01  n=4744 hosts=1731
+   Qc  isolated               quenched 61.3%  field 49.0%  excess +12.2±1.2  fraction of active galaxies quenched by the environment +0.24±0.02  n=1395 hosts=521
+   Q   loose, not isolated    quenched 47.8%  field 33.3%  excess +14.5±1.3  fraction of active galaxies quenched by the environment +0.22±0.02  n=1622 hosts=615
+   Q   compact, not isolated  quenched 65.4%  field 40.6%  excess +24.8±2.0  fraction of active galaxies quenched by the environment +0.42±0.03  n=587 hosts=220
+   Q   loose, isolated        quenched 38.1%  field 30.5%  excess +7.5±2.3  fraction of active galaxies quenched by the environment +0.11±0.03  n=423 hosts=169
+   Q   compact, isolated      quenched 53.7%  field 35.8%  excess +17.9±2.7  fraction of active galaxies quenched by the environment +0.28±0.04  n=328 hosts=132
+   Q   not isolated           quenched 52.5%  field 35.2%  excess +17.2±1.1  fraction of active galaxies quenched by the environment +0.27±0.02  n=2209 hosts=835
+   Q   isolated               quenched 44.9%  field 32.8%  excess +12.1±1.8  fraction of active galaxies quenched by the environment +0.18±0.03  n=751 hosts=301
+Qc: effect -10.5±2.0; 60% of the satellites of isolated cores would have to be extra field galaxies
+Q: effect -10.0±2.5; 65% of the satellites of isolated cores would have to be extra field galaxies
+   isolated      median |dv| 106 km/s; beyond half the window (0.81 v200) 18.0±1.6%
+   not isolated  median |dv| 111 km/s; beyond half the window (0.81 v200) 19.1±1.0%
+   extra projected galaxies in isolated cores, from the velocities: -2±4%
+   isolated      chance galaxies expected: 6.0% of the three satellites
+   not isolated  chance galaxies expected: 13.2% of the three satellites
+   Qc  effect of isolation: slow (|dv|<0.4 v200) -15.1±2.8 (n=1489), fast -13.5±2.6 (n=1915); interaction +0.11±0.18 in log-odds
+   Q   effect of isolation: slow (|dv|<0.4 v200) -11.2±3.5 (n=984), fast -15.4±3.1 (n=1340); interaction -0.24±0.20 in log-odds

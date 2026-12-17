@@ -208,8 +208,28 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 \nolinenumbers
 \title{Are galaxies in compact groups special?}
+\subtitle{Stellar mass and satellite quenching at small projected radii}
 
    \author{Matthieu Tricottet\inst{1}\thanks{ORCID: \url{https://orcid.org/0009-0008-0062-4450}}
            \and Gary A. Mamon\inst{2}\thanks{ORCID: \url{https://orcid.org/0000-0001-8956-5953}}
@@ -225,11 +245,11 @@
 
 
   \abstract
-  {Compact groups (CGs) combine a high concentration of galaxies with a lack of additional bright neighbours nearby. These two criteria may select different satellite populations.}
-  {We ask whether satellite morphology and star formation trace the same aspects of the group environment.}
-  {We compare 75 CGs of four to six galaxies at \(z_{\rm BGG}\lesssim 0.0452\) with central quartets in 622 ordinary groups and with 138 cores matched in multiplicity and mean projected pair separation. We adjust for stellar mass, redshift, configuration luminosity and velocity dispersion. In an exploratory analysis we compare compact and extended systems with and without local isolation. For this comparison we require the nearest other group with four or more members to lie at least 1.5~Mpc away in projection.}
-  {The excess of Galaxy Zoo early types among CG satellites falls from \(+12.4\) percentage points against the quartets to \(+1.5\)~points (95\% CI \([-6.5, +9.4]\)) against matched cores. Below \(10^{10}\,\msun\), the difference in quenched fraction (CGs minus matched cores) is \(-18.4\)~points (95\% CI \([-31.0, -5.8]\)). In the exploratory comparison, CGs and compact cores with bright neighbours have similar early-type fractions (difference \(-2.8\)~points (95\% CI \([-13.1, +7.4]\))), but fewer low-mass satellites are quenched in CGs (\(-24.9\)~points (95\% CI \([-41.9, -7.8]\))). Compared with locally isolated extended groups, CGs have more early types (\(+19.4\)~points (95\% CI \([+7.2, +31.7]\))) and a similar low-mass quenched fraction (\(-2.7\)~points (95\% CI \([-18.0, +12.6]\))). At higher masses, CGs have fewer strong H\(\alpha\) emitters than matched cores, mainly among satellites with composite line ratios.}
-  {Satellite morphology tracks the concentration of galaxies around the brightest group member. The quenched fraction at low stellar mass appears to track local isolation. Host richness and satellite position also differ across these samples, limiting the interpretation of both trends.}
+  {Galaxies near the centres of ordinary groups are often quenched. Compact groups (CGs) select satellites close in projection to the brightest group galaxy (BGG), with few other bright galaxies just outside the group.}
+  {We ask how the quenched fraction and morphology of CG satellites vary with stellar mass relative to ordinary satellites at similar projected radii and to field galaxies.}
+  {We compare 75 CGs of four to six galaxies at \(z_{\rm BGG}\lesssim 0.0452\) with 138 cores matched in multiplicity and size. In an exploratory analysis we use ordinary groups to predict both fractions at the stellar masses, BGG redshifts, halo masses and projected radii of the CG satellites. We repeat this in 35 additional CGs with fainter BGGs. Single-member groups provide a field reference.}
+  {Below \(10^{10}\,\msun\), 12 of 60 CG satellites are quenched, compared with \(34\%\) expected. The difference is \(-14.2\)~points (95\% CI \([-24.3, -4.0]\)) in the main sample and \(-15.7\) [\(-24.4, -7.0\)] in the extension. Combining both samples, the quenched fraction is close to that of the field at low mass (\(16.4\%\) versus \(12.6\%\)) and exceeds it by \(27.7\)~points at higher masses, where it approaches that of ordinary inner satellites. The main-sample early-type contrast (Galaxy Zoo) is \(+1.5\) [\(-6.5, +9.4\)]~points against matched cores and \(-2.5\) [\(-13.8, +8.9\)] at low mass after accounting for projected radius. Against ordinary groups whose central quartets also lack bright neighbours (local isolation), the low-mass quenching deficit shrinks to \(-4.4\) [\(-13.1, +4.3\)]~points, whereas more massive CG satellites are more often quenched, by \(+11.6\) [\(+3.7, +19.6\)]~points, and of early type, by \(+14.6\) [\(+5.7, +23.5\)]~points.}
+  {Low-mass CG satellites are less often quenched than expected at their projected radii, with less evidence for a change in morphology. Locally isolated ordinary groups share much of this deficit, but not the excess of quenched and early-type galaxies among massive satellites.}
 
    \keywords{galaxies: groups: general -- galaxies: evolution -- galaxies: interactions -- galaxies: star formation -- galaxies: elliptical and lenticular, cD -- galaxies: structure}
 
@@ -239,23 +259,23 @@
 
 Given their high apparent densities and low velocity dispersions \citep{Hickson82,Hickson+92}, compact groups appear to be ideal sites for the frequent tidal encounters and mergers that alter galaxy masses, luminosities, sizes, morphologies, and star-formation rates (e.g., \citealt{Mamon92}). \citet{MendesdeOliveira&Hickson94} provided the classic report of an excess of early-type galaxies in compact groups relative to the field (building on the photometric morphologies of \citealt{HKA89} and the merger-remnant expectations of \citealt{ZepfWhitmore93}), in line with the broader morphology--density relation \citep{Dressler80}. Yet compact groups lie off the relation of loose groups and clusters \citep{Postman&Geller84}, appearing about 300 times denser at a given spiral fraction \citep{Mamon86}, and their morphologies track velocity dispersion more closely than space density \citep{HKH88,Moura+20}. Comparisons with loose groups and the field have since found broad differences: \citet{Coenda+12} found higher fractions of red and early-type galaxies in SDSS compact groups than in loose groups and the field (see also \citealt{Kelm&Focardi04}), with smaller, more concentrated galaxies of higher surface brightness; \citet{Taverna+23} found that these fractions depend more on compact-group membership than on the large-scale environment; multi-wavelength studies likewise report altered infrared, UV, star-formation, and stellar-population properties \citep{Johnson+07,Tzanavaris+10,Bitsakis+11}, and H\,{\sc i} deficiency has been organised into an evolutionary sequence \citep{VerdesMontenegro+01}.
 
-The interpretation of such contrasts is nevertheless ambiguous. Projected selection can include chance alignments, and many Hickson-like systems need not be isolated bound entities: apparent compact groups may be transient alignments, dense substructures, or cores embedded in looser groups and richer haloes \citep{Mamon86,McConnachie+08,Mendel+11,DiazGimenez&Mamon10,DiazGimenez+20,Zheng&Shen21,Taverna+23}. The relevant observational question is therefore not only whether compact-group galaxies differ from field galaxies, but whether they differ from the galaxies of ordinary-group cores selected with comparable multiplicity, compactness, luminosity, and redshift. Structural studies with the Southern Photometric Local Universe Survey (S-PLUS) find evidence for transformation in compact groups, especially non-isolated systems \citep{Montaguth2023,Montaguth2025,Montaguth2026MassSize,Montaguth2026NonIsolated}; \citet{Montaguth2026NonIsolated} compared non-isolated compact-group galaxies with the other galaxies of their host structures, but not with ordinary-group configurations of matched multiplicity and size.
+The interpretation of such contrasts is nevertheless ambiguous. Projected selection can include chance alignments, and many Hickson-like systems need not be isolated bound entities: apparent compact groups may be transient alignments, dense substructures, or cores embedded in looser groups and richer haloes \citep{Mamon86,McConnachie+08,Mendel+11,DiazGimenez&Mamon10,DiazGimenez+20,Zheng&Shen21,Taverna+23}. Photometric studies with the Southern Photometric Local Universe Survey (S-PLUS) find evidence for structural transformation in CGs \citep{Montaguth2023,Montaguth2025,Montaguth2026MassSize}. In particular, \citet{Montaguth2026NonIsolated} compared early-type and quenched fractions as functions of stellar mass in non-isolated CGs and their host structures, separating galaxies inside and outside the host \(r_{200}\).
 
 In \citet[hereafter Paper~I]{Tricottet+25}, we compared compact groups of exactly four galaxies (\CGq) with ordinary groups of four members and with quartets drawn from larger groups, and found that, once the direct consequences of compact-group selection are accounted for, their group-scale properties resemble those of ordinary groups and their cores. Fixing multiplicity was natural there because magnitude gaps and crossing times depend on the number of members; for galaxy properties, we can include richer compact groups and reproduce their multiplicity distribution in the comparison sample. The choice of comparison members is crucial, because embedded compact groups usually coincide with the brightest group galaxy (BGG) and its nearest projected companions, whereas the brightest host members reproduce far fewer compact groups (Sect.~\ref{sec:cores}).
 
-A compact group combines a high projected density inside its boundary with a scarcity of bright neighbours just outside it. These conditions can be separated observationally. An ordinary group can have a compact core surrounded by bright satellites, or widely spaced members with no further bright neighbour nearby. Even in the former case the next group may be several Mpc away. If the morphological mix mainly reflects the position of satellites within their host, a compact core may reproduce it irrespective of the surrounding galaxies. The quenched fraction could follow a different pattern.
+Satellite quenching depends on stellar mass, host halo mass and distance from the group centre \citep{Wetzel+12,Woo+13}. Using the surface brightness of entire groups as a measure of compactness, \citet{Zheng+22} found that the excess of quenched satellites in compact systems disappeared when they also matched projected halo-centric distance in units of \(r_{180}\). A Hickson group can occupy only the central part of a larger system. If its satellites have the properties typical of those positions, the difference between CGs and the field should resemble that between the inner regions of ordinary groups and the field. Does this prediction hold across the satellite stellar mass range?
 
-We first compare CG satellites with the satellites of ordinary groups at progressively closer agreement in size and multiplicity. We then examine how star formation varies with satellite mass, and use compact and extended configurations to distinguish the local isolation criterion from the distance to the nearest other group. Finally, we consider the separate question of whether the CG contains all the bright members of its host \citep{DiazGimenez+20,Zheng&Shen21}.
+We first compare CGs with ordinary-group cores of similar size and multiplicity. The comparison of mean morphologies motivates a closer look at how the quenched and early-type fractions vary with stellar mass. We then compare individual satellites at fixed host mass and projected radius, repeat this test in a separate sample with fainter BGGs, and use field galaxies to gauge the size of the offsets. Finally we ask whether the local isolation criterion selects a distinct population even within ordinary groups. Appendix~\ref{app:isolation} considers separately whether the CG contains all the bright members of its host \citep{DiazGimenez+20,Zheng&Shen21}.
 
 \section{Data and samples}\label{sec:data}
 
 \subsection{Group catalogues}\label{sec:catalogues}
 
-As in Paper~I, galaxy properties are taken from the catalogue of \citet{Tempel+17}, based on SDSS DR12 \citep{York+00,Alam+15}, and ordinary groups from the catalogue of \citet{Lim+17}, built on SDSS DR7 \citep{Abazajian+09} with the halo-based group finder of \citet{Yang+07}; the two catalogues are matched through SDSS object identifiers into the Lim--Tempel working catalogue. \citet{Lim+17} infer group halo masses from the luminosity of the central galaxy, corrected for its luminosity gap with the satellites through a relation calibrated on mock catalogues; we use these masses converted to \(M_{200c}\) as in Paper~I. Compact groups are taken from the modified Hickson compact-group (HMCG) catalogue of \citet{DiazGimenez+18}, who applied the criteria of \citet{Hickson82} in redshift space to the compilation of \citet{Tempel+17}. An HMCG has at least four members within three magnitudes of its brightest one, of magnitude \(r_b\le 14.77\), and within \(1000\kms\) of their median velocity; their mean surface brightness within the smallest circle containing their centres (of angular radius \(\theta_G\)) is at most 26.33~mag~arcsec\(^{-2}\); and no other galaxy brighter than \(r_b+3\) and within \(1000\kms\) lies within \(3\theta_G\) of the circle centre (isolation). Our main samples share the volume of Paper~I. Appendix~\ref{app:quartets} describes a separate check with fainter BGGs. The limits, rounded here (Appendix~\ref{app:construction}), are \(0.005 < z_{\rm BGG} < 0.0452\) and BGG absolute magnitude \(M_{r} < M_{\rm lim} = -21.81\). These cuts place galaxies within three magnitudes of the BGG above the nominal SDSS spectroscopic flux limit. A galaxy is \emph{eligible} when its absolute magnitude lies within three magnitudes of that of the BGG of its Lim--Tempel group (\(\Delta M_r \le 3\)), and \(\Nelig\) denotes the number of eligible members of a group. Projected physical separations use angular-diameter distances in the Planck 2015 cosmology \citep{Planck15}, as in Paper~I.
+As in Paper~I, galaxy properties are taken from the catalogue of \citet{Tempel+17}, based on SDSS DR12 \citep{York+00,Alam+15}, and ordinary groups from the catalogue of \citet{Lim+17}, built on SDSS DR7 \citep{Abazajian+09} with the halo-based group finder of \citet{Yang+07}; the two catalogues are matched through SDSS object identifiers into the Lim--Tempel working catalogue. \citet{Lim+17} infer group halo masses from the luminosity of the central galaxy, corrected for its luminosity gap with the satellites through a relation calibrated on mock catalogues; we use these masses converted to \(M_{200c}\) as in Paper~I. Compact groups are taken from the modified Hickson compact-group (HMCG) catalogue of \citet{DiazGimenez+18}, who applied the criteria of \citet{Hickson82} in redshift space to the compilation of \citet{Tempel+17}. An HMCG has at least four members within three magnitudes of its brightest one, of magnitude \(r_b\le 14.77\), and within \(1000\kms\) of their median velocity; their mean surface brightness within the smallest circle containing their centres (of angular radius \(\theta_G\)) is at most 26.33~mag~arcsec\(^{-2}\); and no other galaxy brighter than \(r_b+3\) and within \(1000\kms\) lies within \(3\theta_G\) of the circle centre (isolation). Our main samples share the volume of Paper~I. The limits, rounded here (Appendix~\ref{app:construction}), are \(0.005 < z_{\rm BGG} < 0.0452\) and BGG absolute magnitude \(M_{r} < M_{\rm lim} = -21.81\). These cuts place galaxies within three magnitudes of the BGG above the nominal SDSS spectroscopic flux limit. A galaxy is \emph{eligible} when its absolute magnitude lies within three magnitudes of that of the BGG of its Lim--Tempel group (\(\Delta M_r \le 3\)), and \(\Nelig\) denotes the number of eligible members of a group. Projected physical separations use angular-diameter distances in the Planck 2015 cosmology \citep{Planck15}, as in Paper~I.
 
 \subsection{Compact groups}\label{sec:cg_sample}
 
-Table~\ref{tab:funnel} summarises the selection. Of the 462 HMCGs, we keep the 406 without catalogue flag, which marks systems whose surroundings contain galaxies without redshift that could be members. We reject a system as soon as one of its members is missing from the Lim--Tempel catalogue, which leaves 294. The fraction of fully identified systems falls with multiplicity, from 80\% of quartets to 56\% and 55\% of quintets and sextets, so richer compact groups are under-represented: they have more members that can be missing, and the missing members are often bright galaxies or close companions, which tend to lack SDSS spectra (Appendix~\ref{app:construction}). Of these, 108 (474 galaxies) lie in the volume of Paper~I, where we require, for the compact group, a BGG redshift in the range above and \(\max(M_{r,1}, M_{r,\rm faint}-3) < M_{\rm lim}\), with \(M_{r,1}\) and \(M_{r,\rm faint}\) the absolute magnitudes of its brightest and faintest members. Following \citet{Zheng&Shen21}, we keep the 84 non-split systems whose members all belong to one Lim--Tempel group (82 hosts), the 77 of them whose brightest member is also the BGG of the host, and, requiring every member to be eligible and excluding Lim group 3688, in which one redshift outlier inflates the velocity dispersion to \(\simeq 2000\kms\) (Paper~I), the final 75 compact groups (CGs hereafter): 54 quartets, 17 quintets, and 4 sextets, with 325 galaxies, of which 250 are satellites, in 75 distinct hosts. Both richer systems in the volume are split. The 54 quartets are the subset of the Paper~I non-split \CGq{} sample that meets these alignment and eligibility requirements.
+Table~\ref{tab:funnel} summarises the selection. Of the 462 HMCGs, we keep the 406 without catalogue flag, which marks systems whose surroundings contain galaxies without redshift that could be members. We reject a system as soon as one of its members is missing from the Lim--Tempel catalogue, which leaves 294. The fraction of fully identified systems falls with multiplicity, from 80\% of quartets to 56\% and 55\% of quintets and sextets, so richer compact groups are under-represented: they have more members that can be missing, and the missing members are often bright galaxies or close companions, which tend to lack SDSS spectra (Appendix~\ref{app:construction}). Of these, 108 (474 galaxies) lie in the volume of Paper~I, where we require, for the compact group, a BGG redshift in the range above and \(\max(M_{r,1}, M_{r,\rm faint}-3) < M_{\rm lim}\), with \(M_{r,1}\) and \(M_{r,\rm faint}\) the absolute magnitudes of its brightest and faintest members. Following \citet{Zheng&Shen21}, we keep the 84 non-split systems whose members all belong to one Lim--Tempel group (82 hosts), the 77 of them whose brightest member is also the BGG of the host, and, requiring every member to be eligible and excluding Lim group 3688, in which one redshift outlier inflates the velocity dispersion to \(\simeq 2000\kms\) (Paper~I), the main sample of 75 compact groups (CGs), comprising 54 quartets, 17 quintets, and 4 sextets, with 325 galaxies, of which 250 are satellites, in 75 distinct hosts. Both richer systems in the volume are split. The 54 quartets are the subset of the Paper~I non-split \CGq{} sample that meets these alignment and eligibility requirements.
 
 \begin{table}
 \centering
@@ -332,15 +352,9 @@ Total & 54/17/4 & 100/31/7 \\
 
 \paragraph{HMCG criteria.} To see how many cores a search for compact groups would retain, we apply the four HMCG criteria to every configuration (Appendix~\ref{app:construction}). With our implementation, all 18 whole CGs (defined below) and 56 of the 57 embedded CGs pass the isolation test, and 74 of the 75 CGs pass the compactness test. We call the absence of an additional bright galaxy within \(3\theta_G\) \emph{local isolation}. The galaxy can be a member of the same host. We use the photometric tolerance of Appendix~\ref{app:construction} throughout unless stated otherwise.
 
-\paragraph{Whole groups.} For Sect.~\ref{sec:isolation} we call a CG \emph{whole} if it contains all eligible members of its Lim--Tempel host (18 CGs) and \emph{embedded} otherwise (57). Fainter companions are allowed because their detection depends on distance. Wholeness refers to catalogue membership and does not guarantee physical isolation.
+\paragraph{Whole groups.} We call a CG \emph{whole} if it contains all eligible members of its Lim--Tempel host (18 CGs) and \emph{embedded} otherwise (57). Fainter companions are allowed because their detection depends on distance. Wholeness refers to catalogue membership and does not guarantee physical isolation.
 
-We take all eligible members of each of the 370 ordinary groups with four to six such members as a \emph{whole ordinary group}. Of the 138 matched cores, 33 lie in these 370 groups, 4 of them containing all eligible members of their host. To avoid shared hosts we remove these 33 cores from this comparison, leaving 105 \emph{disjoint cores}.
-
-\paragraph{Distance to another group.} We measure \(D_4\), the projected distance to the nearest \emph{other} Lim group with at least four catalogue members and \(|c\,\Delta z|\le1000\kms\). The subscript denotes the minimum membership of the neighbour. We search the full SDSS(L) group catalogue of \citet{Lim+17}, using the luminosity-weighted centres, group redshifts in the cosmic microwave background frame and the angular-diameter distance of the target host. A galaxy can violate local isolation even if the nearest such centre is far away.
-
-\paragraph{Compact and extended systems.} To examine local isolation at a common lower limit on \(D_4\), we require \(D_4\ge 1.5\)~Mpc. We define extended systems as whole ordinary groups with \(400\le\dbar/{\rm kpc}\le 600\). The distance cut is three times the midpoint of this range. Here \(\dbar\) is a mean pair separation, distinct from the radius used in the HMCG isolation test. We split these extended groups by local isolation. None passes the HMCG surface-brightness cut.
-
-For the compact comparison we repeat the size and multiplicity matching for the 61 CGs above the distance cut. We exclude the hosts of the extended groups and require the cores to pass the HMCG flux, surface-brightness and velocity tests while failing local isolation. This yields 67 cores. To apply the reconstructed criteria consistently, we then retain the 59 CGs passing all four tests, keeping the core selection fixed. No host contributes to more than one of these four populations. The distance and size cuts are exploratory.
+We take all eligible members of each of the 370 ordinary groups with four to six such members as a \emph{whole ordinary group}. Of the 138 matched cores, 33 lie in these 370 groups, 4 of them containing all eligible members of their host. To avoid shared hosts we remove these 33 cores from this comparison, leaving 105 \emph{disjoint cores}. Table~\ref{tab:samples} summarises the main and comparison samples.
 
 \begin{figure*}
     \centering
@@ -369,22 +383,34 @@ Disjoint cores & 105 & 70/28/7 & 357 & 289 & 58.1 & 149 & 11 & 13.35 \\
 
 \hline
 \end{tabular}
-\tablefoot{E/S: satellites with a stellar mass and a GZ1 E or S class; E: raw fraction of E among them. Isolated cores are matched among the configurations that pass the HMCG isolation test (Appendix~\ref{app:sensitivity}). The last three columns give medians over configurations of the mean pair separation, of the number of eligible members of the host group, and of the host halo mass (\(\msun\)). The lower block is used in Sect.~\ref{sec:isolation}.}
+\tablefoot{E/S: satellites with a stellar mass and a GZ1 E or S class; E: raw fraction of E among them. Isolated cores are matched among the configurations that pass the HMCG isolation test (Appendix~\ref{app:sensitivity}). The last three columns give medians over configurations of the mean pair separation, of the number of eligible members of the host group, and of the host halo mass (\(\msun\)). The lower block is used in Appendix~\ref{app:isolation}.}
 \end{table*}
+
+\subsection{Extension to fainter BGGs and field reference}\label{sec:extension}
+
+The three-magnitude window reaches less luminous satellites around fainter BGGs. We therefore repeat the halo comparison outside the absolute-magnitude cut of Paper~I. We retain the same redshift limits, \(r_{\rm BGG}\le 14.77\), and at least four eligible members. Among 436 additional hosts (Appendix~\ref{app:quartets}), we require the same flag, identification, single-host, BGG and eligibility criteria for HMCGs as in Sect.~\ref{sec:cg_sample}. This yields 35 further CGs (31 quartets and 4 quintets) with 109 satellites and \(-21.78\le M_{r,\rm BGG}\le -20.57\). The 358 hosts sharing no galaxy with any HMCG supply their ordinary satellites. The accessible volume now depends on BGG luminosity. We keep the original 75 CGs for the matched-core analysis and report the two halo comparisons separately before combining them.
+
+As a field reference, we select 29316 galaxies in single-member Lim groups with both a morphology and a measured specific star-formation rate at \(0.005\le z\le0.0455\). Each CG satellite is compared with 60 such galaxies matched in stellar mass and redshift and bright enough to enter its host's three-magnitude window (Appendix~\ref{app:field}). A single catalogue member can have undetected companions. This definition of the field is distinct from the local isolation criterion for a CG.
 
 \subsection{Galaxy properties}\label{sec:properties_data}
 
 Stellar masses, total specific star-formation rates (sSFR), and spectral measurements come from the MPA-JHU catalogues \citep{Brinchmann+04,Kauffmann+03b} as stored with the DR12 group catalogues and from SDSS DR16 \citep{Ahumada+20} (Appendix~\ref{app:sdss_query}). Galaxies with a valid sSFR are classified as quenched (Q) or star-forming with the two-component Gaussian-mixture boundary in the \(\log M_\star\)--\(\log\mathrm{sSFR}\) plane described in Appendix~\ref{app:ssfr_method}. We flag strong H\(\alpha\) emission when the equivalent width of the stored spectrum is at most \(-3\)~\AA, and AGN-like galaxies when they lie above the \citet{Kewley+01} line of the [N\,{\sc ii}]/H\(\alpha\) versus [O\,{\sc iii}]/H\(\beta\) diagram (hereafter BPT diagram, with composites between the \citealt{Kauffmann+03a} and \citealt{Kewley+01} lines classified separately). We require positive fluxes in all four lines for this classification and examine the effect of a signal-to-noise cut in Appendix~\ref{app:battery}. We also use the 4000~\AA{} break \(D_n4000\) \citep{Kauffmann+03b}.
 
-Morphologies come from Galaxy Zoo 1 \citep[GZ1;][]{Lintott+08,GalaxyZoo1}. A galaxy is in the E class when its debiased ``elliptical'' vote fraction \citep{Bamford+09} exceeds 0.5 and in the S class when its combined-spiral fraction does; otherwise it is uncertain. When the DR16 join returns no votes, we recover them through the DR7 cross-match when the DR7 identifier is unique and the positions agree. GZ1 does not separate ellipticals from lenticulars, so the E class is a smooth early-type class. We check it with two independent indicators: early types in the deep-learning classification of \citet[][DS18; \(T\mathrm{Type}\le0\)]{DominguezSanchez2018} and concentrated profiles in the pure S\'ersic fits of \citet{Simard2011}, with S\'ersic index \(n_g>2.5\). DS18 also give, for their early types, the probability \(P_{\rm S0}\) of being lenticular rather than elliptical; we call those with \(P_{\rm S0}<0.5\) ellipticals and the others lenticulars. In the parent catalogue, 54\% of the 990 GZ1 E galaxies with a DS18 class are DS18 lenticulars and 38\% ellipticals. Sizes are the circular half-light radii \(R_{e,r}\) of the S\'ersic fits, which are convolved with the point spread function \citep{Simard+02}. For sizes only, we exclude fits pegged at the GIM2D bounds (\(n_g\le0.55\) or \(n_g\ge7.9\)). As a model-independent check we use the SDSS Petrosian radius \(R_{50,r}\) and the concentration \(R_{90,r}/R_{50,r}\) \citep{Blanton2001,Graham2005}. Angular sizes are converted to kpc with the same cosmology as the separations. The DS18 and Simard catalogues are keyed to DR7 objects and exclude galaxies brighter than \(r=14\), which removes most BGGs; their BGG comparisons are therefore small (Appendix~\ref{app:battery}).
+Morphologies come from Galaxy Zoo 1 \citep[GZ1;][]{Lintott+08,GalaxyZoo1}. A galaxy is in the E class when its debiased ``elliptical'' vote fraction \citep{Bamford+09} exceeds 0.5 and in the S class when its combined-spiral fraction does; otherwise it is uncertain. In the main sample, when the DR16 join returns no votes, we recover them through the DR7 cross-match when the DR7 identifier is unique and the positions agree. GZ1 does not separate ellipticals from lenticulars, so the E class is a smooth early-type class. We check it with two independent indicators: early types in the deep-learning classification of \citet[][DS18; \(T\mathrm{Type}\le0\)]{DominguezSanchez2018} and concentrated profiles in the pure S\'ersic fits of \citet{Simard2011}, with S\'ersic index \(n_g>2.5\). DS18 also give, for their early types, the probability \(P_{\rm S0}\) of being lenticular rather than elliptical; we call those with \(P_{\rm S0}<0.5\) ellipticals and the others lenticulars. In the parent catalogue, 54\% of the 990 GZ1 E galaxies with a DS18 class are DS18 lenticulars and 38\% ellipticals. Sizes are the circular half-light radii \(R_{e,r}\) of the S\'ersic fits, which are convolved with the point spread function \citep{Simard+02}. For sizes only, we exclude fits pegged at the GIM2D bounds (\(n_g\le0.55\) or \(n_g\ge7.9\)). As a model-independent check we use the SDSS Petrosian radius \(R_{50,r}\) and the concentration \(R_{90,r}/R_{50,r}\) \citep{Blanton2001,Graham2005}. Angular sizes are converted to kpc with the same cosmology as the separations. The DS18 and Simard catalogues are keyed to DR7 objects and exclude galaxies brighter than \(r=14\), which removes most BGGs; their BGG comparisons are therefore small (Appendix~\ref{app:battery}).
 
-Our primary outcome is the E class of satellites, among satellites with a stellar mass and an E or S class. This leaves 226 of the 250 CG satellites in 75 CGs and 377 of the 459 core satellites in 135 cores. Among satellites with a stellar mass, the class is unavailable (uncertain or without votes) for 8 of 234 CG satellites and 43 of 420 core satellites. Among the unclassified core satellites, 74\% are quenched. DS18 classifies 60\% of the 30 with a measurement as early types, compared with 57\% of the 299 with both classifications. These proxies leave the direction of any GZ1 bias uncertain. Section~\ref{sec:robustness} gives the bounds under extreme assignments.
+The original matched-core test measures the E fraction among satellites with a stellar mass and an E or S class. This leaves 226 of the 250 CG satellites in 75 CGs and 377 of the 459 core satellites in 135 cores. Among satellites with a stellar mass, the class is unavailable (uncertain or without votes) for 8 of 234 CG satellites and 43 of 420 core satellites. Among the unclassified core satellites, 74\% are quenched. DS18 classifies 60\% of the 30 with a measurement as early types, compared with 57\% of the 299 with both classifications. These proxies leave the direction of any GZ1 bias uncertain. Section~\ref{sec:robustness} gives the bounds under extreme assignments.
+
+For the extension and the field we take MPA-JHU stellar masses and sSFRs and GZ1 votes directly from our SDSS reference sample before AGN exclusion, without recovering missing votes from DR7. We also repeat the pooled analysis using this source throughout (Appendix~\ref{app:field}).
 
 \subsection{Statistical approach}\label{sec:stats}
 
 We compare each property between the CG galaxies and the galaxies of a comparison sample with a logistic model for binary outcomes and a linear model for continuous ones. The model contains an indicator of CG membership and common slopes for the standardised covariates: stellar mass, redshift, the logarithm of the total \(r\)-band luminosity of the configuration, and its velocity dispersion, estimated with the gapper \citep{Wainer&Thissen76,Beers+90} on the redshifts of its members. Configuration luminosity and velocity dispersion are computed on the members of each CG or core. In the \emph{context} model we add the logarithm of \(\Nelig\) of the host group and its halo mass. Size models add a quadratic term in stellar mass, H\(\alpha\) models the morphology and the fibre-to-galaxy size ratio, and the quenched fraction at fixed morphology adds the E class.
 
-We report the difference between the two predicted outcomes at the observed covariates of each CG galaxy, averaged over those galaxies (CG minus comparison). For binary outcomes we use percentage points (points). Model intervals use standard errors clustered by Lim--Tempel host and the delta method. For changes between contrasts we use a common host bootstrap with 3999 draws. Uncertainties on raw fractions in the comparison of whole and embedded groups use 9999 draws within populations (Appendix~\ref{app:stat_conventions}). For the compact and extended systems we fit four intercepts with common slopes and standardise all predictions to the locally isolated CG satellites with measurements of the outcome. We report 95\% confidence intervals (CIs), abbreviated as \(x_{\ell}^{u}\) for an estimate \(x\) with bounds \([\ell,u]\), and two-sided \(p\)-values. The satellite E class is the primary outcome. We apply the Benjamini--Hochberg correction \citep{BenjaminiHochberg1995} separately to secondary mean contrasts and to exploratory tests of interactions with stellar mass (Appendix~\ref{app:stat_conventions}).
+We report the difference between the two predicted outcomes at the observed covariates of each CG galaxy, averaged over those galaxies (CG minus comparison). For binary outcomes we use percentage points (points). Model intervals use standard errors clustered by Lim--Tempel host and the delta method. For the changes along the core selection sequence we use a common host bootstrap with 3999 draws. Uncertainties on raw fractions in the comparison of whole and embedded groups use 9999 draws within populations (Appendix~\ref{app:stat_conventions}). For the compact and extended systems in Appendix~\ref{app:quartets} we fit four intercepts with common slopes and standardise all predictions to the locally isolated CG satellites with measurements of both outcomes within each stellar mass range. We report 95\% confidence intervals (CIs), in brackets in the text and abbreviated in tables as \(x_{\ell}^{u}\) for an estimate \(x\) with bounds \([\ell,u]\), and two-sided \(p\)-values. The satellite E class is the primary outcome of the matched-core test. We apply the Benjamini--Hochberg correction \citep{BenjaminiHochberg1995} separately to secondary mean contrasts and to exploratory tests of interactions with stellar mass (Appendix~\ref{app:stat_conventions}).
+
+\paragraph{Projected position in the halo.} For a separate comparison we take all 4154 eligible satellites in the 622 ordinary groups, irrespective of rank in projected distance. We measure the projected distance \(R\) to the BGG at the catalogue redshift of the host and use \(x=R/r_{200{\rm c}}\), where \(r_{200{\rm c}}\) encloses a mean density of 200 times the critical density. At fixed halo mass and redshift the two radii are related by a known scale factor. We have no direct measurements of three-dimensional distances.
+
+The mass dependence of star formation in the matched-core comparison motivated an exploratory division at \(M_\star=10^{10}\,\msun\). In each stellar mass range we fit separate logistic models for the GZ1 E class and for quenching on satellites with both measurements. In place of the configuration covariates we use \(\log M_\star\) and its square, \(z_{\rm BGG}\), \(\log M_{200{\rm c}}\), \(\log x\), a change of slope at \(\log x=-0.5\), and the product of \(\log M_{200{\rm c}}\) and \(\log x\). Each fit includes a CG indicator. We compare the predictions with and without this indicator at the observed coordinates of the CG satellites. In the pooled fit we include a catalogue indicator. We account for hosts contributing to both mass ranges when estimating the change in each contrast. For the comparison with the field we also predict the ordinary fractions with a continuous function of stellar mass fitted to ordinary satellites alone. The intervals for these follow-up tests are nominal. Appendices~\ref{app:halo} and~\ref{app:field} describe the models and checks on overlap. Throughout, logarithms are decimal and masses are in solar units.
 
 \section{Results}\label{sec:results}
 
@@ -394,20 +420,13 @@ Figure~\ref{fig:ladder} shows how the satellite E-class contrast changes with th
 
 We can separate the choice of hosts from the number of galaxies used in each core. Taking just the BGG and its three nearest eligible companions in each of the 138 selected hosts already gives a contrast of \(+1.8\)~points (95\% CI \([-6.6, +10.1]\)). The change from all 622 quartets is \(-10.7\)~points (95\% CI \([-16.3, -5.2]\)). Using the selected four- to six-member cores in those same hosts changes the contrast by only \(-0.3\)~points (95\% CI \([-2.2, +1.9]\)). Likewise, assigning the CG multiplicity proportions to the full pool changes the broad-core contrast by \(+0.09\)~points (median over random allocations). Other selections under the same geometric caps give similar results (Appendix~\ref{app:construction}).
 
-We also reanalyse the 62 non-split \CGq{} and 703 Control\textsubscript{4C} quartets of Paper~I using the median pair separation \(\Rmed\) and the covariates of that paper. The full-sample excess of \(+14.4\)~points (95\% CI \([+7.3, +21.5]\)) falls to \(+4.8_{-4.6}^{+14.1}\)~points when the comparison is restricted to the common separation range (94--219~kpc) and to \(+4.0_{-5.4}^{+13.3}\)~points at \(\Rmed = 150\)~kpc.
+We also reanalyse the 62 non-split \CGq{} and 703 Control\textsubscript{4C} quartets of Paper~I using the median pair separation \(\Rmed\) and the covariates of that paper. The full-sample excess of \(+14.4\)~points (95\% CI \([+7.3, +21.5]\)) falls to \(+4.8\) [\(-4.6, +14.1\)]~points when the comparison is restricted to the common separation range (94--219~kpc) and to \(+4.0\) [\(-5.4, +13.3\)]~points at \(\Rmed = 150\)~kpc.
 
 \begin{figure}
     \centering
     \includegraphics[width=\columnwidth]{fig_cores_ladder.pdf}
     \caption{Adjusted satellite E-class differences (CGs minus comparison) in percentage points. Grey symbols refer to the Paper~I quartets. The blue, olive and amber rows successively restrict the comparison to broad cores, quartets in the selected hosts and matched cores. The final row (purple) uses the smaller sample of 52 pairs matched also in host richness. Filled circles and bars show the base model and 95\% CIs. Open circles add host richness and halo mass.}
     \label{fig:ladder}
-\end{figure}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=\columnwidth]{fig_cores_properties.pdf}
-    \caption{Adjusted contrasts of galaxy properties (CG minus comparison) with 95\% CIs: CG satellites versus matched-core satellites (filled amber circles), CG BGGs versus core BGGs (open amber squares), and CG satellites versus broad-core satellites (blue circles). Upper panel: binary classes in percentage points, with DS18 early types split into ellipticals and lenticulars at \(P_{\rm S0}=0.5\); lower panel: continuous quantities (sizes at fixed stellar mass). Conditional rows adjust for the GZ1 E/S class and, for H\(\alpha\), for the fibre aperture. Appendix~\ref{app:battery} lists all values.}
-    \label{fig:properties}
 \end{figure}
 
 \begin{figure*}
@@ -417,134 +436,195 @@ We also reanalyse the 62 non-split \CGq{} and 703 Control\textsubscript{4C} quar
     \label{fig:mass_trends}
 \end{figure*}
 
-\subsection{Host richness, isolation, and multiplicity}\label{sec:context}
-
-The median number of eligible members in ordinary groups rises from 6 in the full pool to 9 in the 179 groups meeting the geometric caps and 10 in the 138 selected hosts. The CG hosts have a median of 6 (Fig.~\ref{fig:selection}c). The CGs have lower median velocity dispersion (165 versus 211\(\kms\)), and the median summed luminosity of eligible host members is lower by 0.11~dex.
-
-Only 26 of the 138 matched cores pass local isolation, although 114 meet the surface-brightness criterion. In total, 21 pass all four reconstructed criteria. Removing these last cores leaves an E-class contrast of \(-0.1_{-8.3}^{+8.1}\)~points. An additional member of the same host suffices to break isolation in 96 of the 112 failures. Indeed, 73 of the failures have \(D_4\ge 1.5\)~Mpc. Among the 179 ordinary groups meeting the size caps, those with an isolated core have a median \(\Nelig\) of 6, compared with 10 for the others.
-
-The median catalogue halo masses are similar (\(10^{13.20}\) and \(10^{13.17}\,\msun\)). Because \citet{Lim+17} infer them from the central luminosity with a correction for the luminosity gap, log halo mass follows BGG absolute magnitude in the 764 parent groups (Pearson \(r=-0.96\)) much more closely than \(\log\Nelig\) (\(r=0.59\)). With close median BGG magnitudes (\(-22.29\) and \(-22.22\)), similar catalogue halo masses therefore do not imply comparable host environments.
-
-Adding catalogue halo mass to the base model gives \(+1.7\)~points, whereas adding \(\log\Nelig\) gives \(+7.4_{-1.2}^{+16.1}\)~points and adding the summed luminosity of eligible members gives \(+6.3_{-1.9}^{+14.5}\)~points. With both \(\log\Nelig\) and halo mass the contrast is \(+7.5\)~points (95\% CI \([-1.5, +16.5]\)), changing the matched-core estimate by \(+6.0\)~points (95\% CI \([+1.5, +10.7]\)) while leaving the broad-core estimate nearly unchanged (\(+12.3_{+6.2}^{+18.4}\)~points); the change from broad to matched cores is then \(-4.8\)~points (95\% CI \([-11.5, +1.8]\)).
-
-Only 33 of the 138 matched cores have \(\Nelig\le6\), compared with 40 of the 75 CGs. Requiring identical host richness, equal multiplicity and a difference in \(\log\bar d\) of at most 0.08~dex retains 52 pairs and gives an E-class excess of \(+6.1\)~points (95\% CI \([-5.2, +17.3]\)). Appendix~\ref{app:sensitivity} also tests the effect of imposing isolation on the cores.
-
-We also select comparison cores separately for quartets and for quintets and sextets together. Matching the size and multiplicity margins separately gives \(+3.4\)~points (95\% CI \([-5.9, +12.7]\)) for the 54 CG quartets against 138 core quartets and \(-8.4\)~points (95\% CI \([-18.9, +2.1]\)) for the 21 richer CGs against 78 cores, a difference of \(-11.8\)~points (95\% CI \([-23.8, +1.0]\)) (Appendix~\ref{app:sensitivity}).
-
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=\textwidth]{fig_cores_mass_interactions.pdf}
-    \caption{Adjusted differences between CG and matched-core satellites as a function of stellar mass. Panels show the fraction with strong H\(\alpha\) emission at fixed morphology and aperture (a), total \(\log\)~sSFR (b), \(D_n4000\) (c) and the GZ1 E fraction (d). Fractions are in percentage points. Blue curves allow different mass slopes and average both predictions over the same CG covariates at each mass. Shading gives pointwise 95\% CIs. Open circles show the contrasts fitted separately on either side of \(10^{10}\,\msun\) (dotted line), plotted at the median CG mass in each fit with 95\% CIs. The dashed line marks zero difference.}
-    \label{fig:mass_interactions}
-\end{figure*}
-
-\subsection{Other galaxy properties}\label{sec:other_properties}
-
-Figure~\ref{fig:properties} shows the adjusted contrasts averaged over CG galaxies. For satellites, the DS18 early-type difference is \(-1.0_{-9.7}^{+7.7}\)~points against matched cores. Separating ellipticals (\(-0.4_{-7.4}^{+6.6}\)) and lenticulars (\(-0.1_{-9.2}^{+9.0}\)) reveals no offset in either class. The same holds for the S\'ersic classification and both size measures (Table~\ref{tab:battery}).
-
-The mean differences in quenched fraction (\(-2.1_{-9.2}^{+5.1}\)~points), \(\log\)~sSFR (\(+0.03_{-0.10}^{+0.15}\)~dex) and \(D_n4000\) (\(+0.007_{-0.031}^{+0.044}\)) are small. The fraction of strong H\(\alpha\) emitters differs by \(-4.5_{-11.1}^{+2.0}\)~points at fixed morphology and aperture. The AGN-like fraction is nominally higher in CG satellites (\(+7.8_{+0.1}^{+15.5}\)~points), and CG BGGs show fewer strong H\(\alpha\) emitters than core BGGs (\(-12.3_{-22.9}^{-1.7}\)~points). None of the 39 secondary mean contrasts with matched cores survives the Benjamini--Hochberg correction (minimum adjusted \(p=0.59\)).
-
-Against the broad cores, the CG satellites are more often early type in all three classifications (GZ1 \(+12.4_{+6.2}^{+18.6}\), DS18 \(+10.4_{+3.3}^{+17.5}\), and S\'ersic \(+7.5_{+1.7}^{+13.3}\)~points), the DS18 excess being shared between ellipticals (\(+5.5_{-0.3}^{+11.3}\)) and lenticulars (\(+5.1_{-2.3}^{+12.4}\)). They are also more often quenched (\(+7.5_{+1.7}^{+13.2}\)), with lower sSFR (\(-0.15_{-0.26}^{-0.05}\)~dex) and higher \(D_n4000\) (\(+0.045_{+0.015}^{+0.075}\)). At fixed morphology, however, the quenched-fraction excess falls to \(+3.5_{-1.3}^{+8.4}\), so the quenching excess over ordinary groups as a whole largely follows morphology. The mean strong-H\(\alpha\) contrast at fixed morphology and aperture is similar against broad cores (\(-5.6_{-10.6}^{-0.6}\)) and matched cores (\(-4.5\)). Sizes do not differ in either comparison.
-
 \subsection{Dependence on satellite stellar mass}\label{sec:mass_dependence}
 
-Figure~\ref{fig:mass_trends} compares early-type fractions, quenched fractions and sizes as functions of stellar mass. The lowest mass bin motivated a closer look at star formation. Below \(10^{10}\,\msun\), 12/63 CG satellites are quenched, compared with 45/123 in matched cores, despite similar E fractions (18/60 and 35/106). The adjusted quenched-fraction contrast is \(-18.4_{-31.0}^{-5.8}\)~points in this range and \(+3.5_{-4.9}^{+11.9}\)~points at higher masses. Among the satellites below \(10^{10}\,\msun\) that lie on the star-forming side of the boundary, the adjusted difference in \(\log\)~sSFR is only \(+0.023_{-0.090}^{+0.135}\)~dex (51 CG and 78 core satellites).
+Averaging over the full mass range gives a quenched-fraction difference of \(-2.1\) [\(-9.2, +5.1\)]~points between CG and matched-core satellites. None of the 39 secondary mean differences survives correction for multiple testing (Appendix~\ref{app:battery}). The averages conceal a trend with satellite stellar mass.
 
-We therefore let the CG and core slopes in \(\log M_\star\) differ for each satellite property. Figure~\ref{fig:mass_interactions} shows the resulting contrasts. As stellar mass increases, the CG excess in strong H\(\alpha\) emission at fixed morphology and aperture turns into a deficit. The contrast in total \(\log\)~sSFR also decreases, while that in \(D_n4000\) increases. These three interactions have adjusted \(p\)-values of \(0.0023\), \(2.4\times 10^{-4}\) and \(0.0023\), respectively. We detect no corresponding trend for the GZ1 E class (\(p_{\rm adj}=0.64\)). Two further interactions have adjusted \(p<0.05\), for the AGN-like fraction and the quenched fraction at fixed morphology. Table~\ref{tab:interactions} gives all 14 exploratory tests.
+Figure~\ref{fig:mass_trends} compares early-type fractions, quenched fractions and sizes as functions of stellar mass. The lowest mass bin motivated a closer look at star formation. Below \(10^{10}\,\msun\), 12/63 CG satellites are quenched, compared with 45/123 in matched cores, despite similar E fractions (18/60 and 35/106). The adjusted quenched-fraction contrast is \(-18.4\) [\(-31.0, -5.8\)]~points in this range and \(+3.5\) [\(-4.9, +11.9\)]~points at higher masses. Among the satellites below \(10^{10}\,\msun\) that lie on the star-forming side of the boundary, the adjusted difference in \(\log\)~sSFR is only \(+0.023\) [\(-0.090, +0.135\)]~dex (51 CG and 78 core satellites).
 
-To illustrate the amplitude, we fit the two mass ranges separately. The strong H\(\alpha\) contrast is \(+14.3_{+4.7}^{+23.9}\)~points below \(10^{10}\,\msun\) and \(-10.8_{-18.6}^{-3.0}\)~points at higher masses. The low-mass contrast exceeds the high-mass contrast by \(+25.1\)~points (95\% CI \([+12.4, +38.9]\)) in the common host bootstrap. The corresponding \(\log\)~sSFR contrasts are \(+0.31_{+0.11}^{+0.51}\) and \(-0.07_{-0.22}^{+0.08}\)~dex. The division was chosen after inspection and does not establish a physical threshold.
+We therefore let the CG and core slopes in \(\log M_\star\) differ for each satellite property. The clearest trends concern star formation (Fig.~\ref{fig:mass_interactions}). As stellar mass increases, the CG excess in strong H\(\alpha\) emission at fixed morphology and aperture turns into a deficit. The contrast in total \(\log\)~sSFR also decreases, while that in \(D_n4000\) increases. These three interactions have adjusted \(p\)-values of \(0.0023\), \(2.4\times 10^{-4}\) and \(0.0023\), respectively. We detect no corresponding trend for the GZ1 E class (\(p_{\rm adj}=0.64\)). Two further interactions have adjusted \(p<0.05\), for the AGN-like fraction and the quenched fraction at fixed morphology. Table~\ref{tab:interactions} gives all 14 exploratory tests.
 
-Both contrasts change sign in all 150 alternative core selections. These selections share the same CGs. In the 52 pairs matched in host richness, the strong H\(\alpha\) contrasts are \(+15.7\) and \(-13.3\)~points and the \(\log\)~sSFR contrasts are \(+0.47\) and \(-0.25\)~dex, in order of increasing mass.
+To illustrate the amplitude, we fit the two mass ranges separately. The strong H\(\alpha\) contrast is \(+14.3\) [\(+4.7, +23.9\)]~points below \(10^{10}\,\msun\) and \(-10.8\) [\(-18.6, -3.0\)]~points at higher masses. The low-mass contrast exceeds the high-mass contrast by \(+25.1\)~points (95\% CI \([+12.4, +38.9]\)) in the common host bootstrap. The corresponding \(\log\)~sSFR contrasts are \(+0.31\) [\(+0.11, +0.51\)] and \(-0.07\) [\(-0.22, +0.08\)]~dex. The division was chosen after inspection and does not establish a physical threshold. Appendix~\ref{app:battery} examines the stability of these trends and the line ratios of the strong emitters.
 
-At high mass the deficit of strong H\(\alpha\) emission is concentrated in spectra with composite BPT line ratios (\(-10.4_{-16.5}^{-4.3}\)~points). The corresponding contrast for strong emitters in the star-forming region of the diagram is \(+0.6_{-5.2}^{+6.4}\)~points. Table~\ref{tab:strong} uses the same denominator for all three spectral classes.
+\subsection{Satellite properties at fixed halo mass and projected radius}\label{sec:halo}
 
-\subsection{Compactness and local isolation}\label{sec:environment}
+Do CG satellites have the quenched fractions expected at their positions in their host haloes? We now use all eligible ordinary satellites in the main catalogue, including those outside the cores. The comparison uses 223 CG satellites and 3627 ordinary satellites with both measurements (Table~\ref{tab:halo}).
 
-We first repeat the matching among compact cores that fail only local isolation. This yields 107 cores. The E-class contrast with the 75 CGs is \(+1.2_{-7.4}^{+9.9}\)~points, whereas the quenched fraction below \(10^{10}\,\msun\) differs by \(-17.2_{-31.7}^{-2.7}\)~points.
+\begin{table}[!ht]
+\caption{Satellite properties at the positions of the CG satellites.}
+\label{tab:halo}
+\renewcommand{\arraystretch}{1.2}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Class & CG count & CG (\%) & Expected (\%) & \(\Delta\) (points)\\
+\midrule
+
+\multicolumn{5}{l}{\(M_\star < 10^{10}\,\msun\)}\\
+
+E & 18/60 & 30.0 & 32.5 & \(-2.5_{-13.8}^{+8.9}\)\\
+
+Q & 12/60 & 20.0 & 34.2 & \(-14.2_{-24.3}^{-4.0}\)\\
+
+\midrule
+
+\multicolumn{5}{l}{\(M_\star \geq 10^{10}\,\msun\)}\\
+
+E & 100/163 & 61.3 & 55.3 & \(+6.1_{-1.5}^{+13.7}\)\\
+
+Q & 125/163 & 76.7 & 70.6 & \(+6.0_{-1.0}^{+13.0}\)\\
+
+
+\bottomrule
+\end{tabular}
+\tablefoot{E and Q denote GZ1 early types and quenched satellites. The model predicts the ordinary fractions at the stellar mass, BGG redshift, host mass and projected \(R/r_{200{\rm c}}\) of each CG satellite. Differences are CG minus ordinary, with 95\% CI bounds. There are 1023 and 2604 ordinary satellites in the lower and upper mass ranges, respectively.}
+\end{table}
+
+The 60 low-mass CG satellites come from 44 CGs. Adjusting for stellar mass, BGG redshift and halo mass alone gives a quenched-fraction contrast of \(-4.5\) [\(-14.4, +5.4\)]~points. Accounting for the small projected radii of the CG satellites raises the expected quenched fraction from \(24.5\%\) to \(34.2\%\). The resulting deficit is \(-14.2\)~points (95\% CI \([-24.3, -4.0]\)). Direct matching gives \(-14.0\) [\(-26.0, -2.0\)]~points for the 54 CG satellites with at least three suitable comparison hosts. Restricting the halo model to the 54 CG quartets and all ordinary groups gives a larger deficit (\(-20.0\) [\(-30.3, -9.8\)]~points). Of the 17 remaining low-mass satellites in quintets and sextets, 6 are quenched, compared with 6 of 43 in quartets.
+
+At higher mass both contrasts are positive, with intervals including zero. The change in the quenching contrast from low to high mass is \(+20.2\) [\(+7.7, +32.7\)]~points. The corresponding change in E is \(+8.5\) [\(-5.9, +22.9\)]~points. Their difference, \(+11.7\) [\(-0.6, +23.9\)]~points, is uncertain. Moving the mass division by \(0.2\)~dex in either direction weakens the low-mass deficit, and both intervals then include zero (Appendix~\ref{app:halo}). The choice of morphology indicator also matters. At low mass, the fraction with S\'ersic \(n_g>2.5\) is lower in CGs by \(11.5\)~points (Table~\ref{tab:halo_checks}; Appendix~\ref{app:field} compares all three indicators on the common sample).
+
+\subsection{Quenching in the extension to fainter BGGs}\label{sec:replication}
+
+The 35 additional CGs almost double the number of low-mass satellites with both measurements, adding 56 to the original 60. We examined them after finding the trend in the main sample and kept its mass division and halo model unchanged. The fit uses only these CGs and their own ordinary comparison sample. Of the 56 low-mass satellites, 7 are quenched (\(12.5\%\), compared with \(28.2\%\) expected). The change in the CG contrast from low to high mass is \(+23.2\)~points (95\% CI \([+7.9, +38.5]\)), similar to the change in the main sample (Table~\ref{tab:replication}). The two samples have distinct hosts but share the same survey and group finder.
+
+\begin{table}[!ht]
+\caption{Quenching at fixed halo mass and projected radius.}
+\label{tab:replication}
+\centering
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrrr}
+\toprule
+& Main & Extension & Combined\\
+\midrule
+CGs & 75 & 35 & 110\\
+
+\(N_{\rm Q}/N\), low & 12/60 & 7/56 & 19/116\\
+\(\Delta_{\rm Q}\), low & \(-14.2_{-24.3}^{-4.0}\) & \(-15.7_{-24.4}^{-7.0}\) & \(-15.2_{-21.9}^{-8.5}\)\\
+
+\(N_{\rm Q}/N\), high & 125/163 & 26/36 & 151/199\\
+\(\Delta_{\rm Q}\), high & \(+6.0_{-1.0}^{+13.0}\) & \(+7.4_{-6.4}^{+21.3}\) & \(+6.2_{-0.03}^{+12.5}\)\\
+
+\midrule
+High minus low & \(+20.2_{+7.7}^{+32.7}\) & \(+23.2_{+7.9}^{+38.5}\) & \(+21.4_{+12.2}^{+30.6}\)\\
+\bottomrule
+\end{tabular}
+\tablefoot{Counts refer to CG satellites with both measurements below and above the division at \(10^{10}\,\msun\). \(\Delta_{\rm Q}\) is the adjusted CG minus ordinary quenched fraction in percentage points with 95\% CI bounds. We fit each mass range separately. The combined column includes a catalogue indicator.}
+\end{table}
+
+In a joint fit the change is \(+21.4\)~points (95\% CI \([+12.2, +30.6]\)). For the interaction of CG membership with log stellar mass we obtain \mbox{\(p = 0.006\)} in the joint fit and \mbox{\(p = 0.09\)} in the main sample alone. This tests the slope in log odds. We next examine where the fractions diverge without imposing a division in the ordinary population.
+
+\subsection{Comparison with the field}\label{sec:field}
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{fig_cores_environment.pdf}
-    \caption{Satellite morphology and quenching at \(D_4\ge 1.5\)~Mpc. Isolation here refers to the absence of an additional bright galaxy within \(3\theta_G\). The left columns give observed counts of GZ1 E among E/S satellites with measured mass and of quenched satellites among those with measured sSFR and stellar mass below \(10^{10}\,\msun\). The panels give adjusted CG minus comparison differences in percentage points with host-clustered 95\% CIs for \textit{(a)} morphology at all masses and \textit{(b)} quenching at low mass. Each model averages predictions over the same CG satellites for all three contrasts.}
-    \label{fig:environment}
+    \includegraphics[width=\textwidth]{fig_cores_mass_field.pdf}
+    \caption{Fractions of \textit{(a)} quenched galaxies and \textit{(b)} GZ1 early types as functions of satellite stellar mass. Red circles show the same 315 satellites of the 75 main and 35 additional CGs in five bins of stellar mass, with 95\% CIs. The numbers at the top count the CG satellites in each bin. The blue line gives the fractions expected for ordinary satellites at the positions of these CG satellites, from a single continuous model per outcome, and the shading its 95\% CI. The dashed grey line shows field galaxies matched in stellar mass and redshift and subject to the same relative luminosity limit. Values are plotted at the median stellar mass of the CG satellites in each bin. The dotted line marks \(10^{10}\,\msun\).}
+    \label{fig:mass_field}
 \end{figure*}
 
-We next compare compact and extended systems at the same lower limit on \(D_4\) (Fig.~\ref{fig:environment}). Of the 150 extended groups, 118 meet the \(D_4\) cut and only 27 of these also meet the local isolation criterion. Median \(D_4\) ranges from 2.94 to 3.20~Mpc across the four populations. The CGs and non-isolated compact cores have median separations of 155 and 153~kpc, respectively, compared with about 484~kpc in both extended samples.
+Figure~\ref{fig:mass_field} compares the combined samples with two reference populations. For each property we fit a smooth stellar mass dependence to the 4787 ordinary satellites alone, over the full mass range. We evaluate it at each CG satellite's stellar mass, BGG redshift, halo mass and projected radius in the appropriate catalogue. We also compare each satellite with its field matches. The five bins summarise the predictions after fitting. The fitted fractions can therefore differ slightly from those obtained by fitting each mass range separately in Table~\ref{tab:replication}.
 
-The E fraction is similar in CGs and non-isolated compact cores (\(-2.8_{-13.1}^{+7.4}\)~points). It is higher in CGs than in either extended sample, by \(+19.4_{+7.2}^{+31.7}\)~points for locally isolated groups and \(+16.3_{+7.5}^{+25.1}\)~points for the others. Even among non-isolated systems, compact cores have a higher E fraction than extended groups (\(+19.1_{+8.2}^{+30.1}\)~points).
+The low-mass difference from the field is \(+9.0\)~points (95\% CI \([-0.5, +18.5]\)) in the main sample (\(20.0\%\) versus \(11.0\%\)) and \(-1.8\)~points (95\% CI \([-9.5, +5.9]\)) in the extension (\(12.5\%\) versus \(14.3\%\)). Both intervals include zero.
 
-At low mass the closest agreement is instead between CGs and isolated extended groups (\(-2.7_{-18.0}^{+12.6}\)~points in quenched fraction). Against non-isolated extended groups, the corresponding CG contrast is \(-12.2_{-26.7}^{+2.2}\)~points. The isolated minus non-isolated difference is \(-24.9_{-41.9}^{-7.8}\)~points among compact systems and \(-9.5_{-23.5}^{+4.4}\)~points among extended systems. The difference between these two gaps is \(-15.3_{-37.5}^{+6.8}\)~points (\(p = 0.18\)). Thus we cannot establish whether the association with local isolation varies with compactness. The two isolated populations are less alike when we include all masses, with a quenched-fraction contrast of \(+17.7_{+7.1}^{+28.4}\)~points.
+In the combined low-mass sample the quenched fraction of \(16.4\%\) lies closer to the field (\(12.6\%\)) than to the ordinary prediction (\(30.3\%\)). The CG minus field difference is \(+3.8\)~points (95\% CI \([-2.4, +10.0]\)). At higher masses, \(75.9\%\) are quenched, compared with \(70.1\%\) for ordinary satellites and \(48.2\%\) in the field. The difference from the field reaches \(+27.7\)~points (95\% CI \([+21.5, +33.9]\)), an increase of \(+23.9\)~points (95\% CI \([+14.7, +33.1]\)) relative to low mass.
 
-Dividing the extended groups by \(D_4\) alone gives a low-mass quenched-fraction contrast of \(+7.2_{-6.4}^{+20.8}\)~points (distant minus nearby, at fixed mass, redshift, BGG luminosity, richness and size). Appendix~\ref{app:quartets} tests both isolation criteria simultaneously in central quartets.
+The CG minus ordinary quenching contrast increases by \(+19.6\)~points (95\% CI \([+10.2, +29.1]\)) between the two broad mass ranges. Even between the adjacent intervals \(9.7\le\log M_\star<10\) and \(10\le\log M_\star<10.3\) the increase is \(+20.5\)~points (95\% CI \([+3.9, +37.1]\)). The location and sharpness of the transition remain uncertain. For the E fraction the corresponding change across the broad ranges is \(+6.5\)~points (95\% CI \([-5.4, +18.4]\)). At low mass \(29.3\%\) are classified E, compared with \(29.7\%\) expected at their positions and \(22.2\%\) in the field.
 
-\subsection{Whole groups and embedded configurations}\label{sec:isolation}
+\subsection{Where in ordinary groups do satellites resemble those in CGs?}
 
-The 18 whole CGs have 25/58 satellites in class E, compared with 96/168 for the 57 embedded CGs. At fixed stellar mass and redshift the difference is \(-13.6_{-25.8}^{-1.4}\)~points. It comes mainly from the 9 CGs without even a fainter companion. These have a median velocity dispersion of \(70\kms\), compared with \(174\kms\) for the 9 with only fainter companions and \(175\kms\) for embedded CGs. The two whole subsamples have similar median \(D_4\) (3.23 and 3.48~Mpc). Appendix~\ref{app:isolation} compares these gaps with those in ordinary groups.
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_cores_halo.pdf}
+    \caption{Where do ordinary satellites resemble CG satellites? Each row compares all CG satellites with both measurements in one stellar mass range with ordinary satellites in each of twelve bins of halo mass and projected radius. Open circles and filled squares show the differences in the GZ1 early-type and quenched fractions, respectively (CG minus ordinary, in percentage points), after standardising stellar mass and BGG redshift. Bars are individual host-clustered 95\% CIs. The CG reference is shared across a row. The dashed line marks zero difference. Numbers in parentheses count ordinary satellites with both measurements. Halo masses are in solar units.}
+    \label{fig:halo}
+\end{figure*}
 
-\subsection{Robustness}\label{sec:robustness}
+Returning to the main sample, we compare the two fractions in CGs with those in successive cells of halo mass and projected radius (Fig.~\ref{fig:halo}). For massive satellites, the three innermost bins (\(x<0.2\)) give early-type fractions of 57--66\% and quenched fractions of 77--78\%. Thus several halo mass ranges reproduce both fractions to within a few points.
 
-We check how the primary estimate varies with the choice of cores (Appendix~\ref{app:sensitivity}). Across 150 alternative selections satisfying the same quotas, the 5th and 95th percentiles are \(+0.6\) and \(+3.9\)~points (median \(+2.2\)), reflecting variation in the chosen controls. Giving each host equal weight gives \(+3.1\)~points, excluding satellites with a configuration neighbour closer than 55\arcsec{} gives \(+2.6\)~points, including all 84 non-split CGs gives \(+1.1\)~points, using only the disjoint cores gives \(-1.2\), and leaving out one host at a time spans \(+0.6\) to \(+2.4\)~points. Assigning all galaxies without an E/S class to E or to S on either side bounds the adjusted contrast between \(-5.3\) and \(+7.5\)~points. Replacing the configuration covariates with the BGG luminosity, the halo mass, and the individual projected distance to the BGG gives \(+1.9\)~points, and comparing CG satellites within 200~kpc of the BGG with all eligible satellites within that radius in the ordinary-group pool gives \(+4.1\)~points (95\% CI \([-3.2, +11.4]\)).
+For low-mass satellites, the same inner bins give quenched fractions of 39--54\%, compared with 20\% in CGs. Similar fractions occur farther out. For example, the 112 ordinary satellites at \(13\le\log M_{200{\rm c}}<13.4\) and \(0.4\le x<0.8\) yield 23.8\% early types and 20.5\% quenched galaxies. Only 7 of the 60 low-mass CG satellites occupy that cell. This descriptive comparison neither locates individual satellites in three dimensions nor identifies a unique halo mass.
+
+\subsection{Local isolation in ordinary groups}\label{sec:local}
+
+Can a shortage of bright neighbours just outside the core account for the mass dependence? We first compare the central quartets of ordinary groups with and without local isolation. To compare Q and E directly, we require both measurements on the same low-mass satellites. We adjust for stellar mass, BGG redshift, halo mass, projected radius, host richness, quartet size, the surface-brightness cut and the distance category of the nearest other group. We average predictions over all these satellites (Appendix~\ref{app:quartets}).
+
+Among 545 such satellites in the main catalogue, the isolated minus non-isolated contrast is \(-3.6\) [\(-12.3, +5.2\)]~points in Q and \(-0.9\) [\(-9.1, +7.3\)]~points in E. Among 503 in the fainter catalogue the contrasts are \(-10.6\) [\(-19.7, -1.4\)] and \(-11.4\) [\(-20.5, -2.3\)]~points, respectively. Pooling both catalogues with a separate intercept for each gives \(-8.1\) [\(-14.5, -1.6\)]~points in Q and \(-7.5\) [\(-13.6, -1.4\)]~points in E. Their difference is \(-0.6\)~points (95\% CI \([-7.2, +6.1]\)). The two fractions thus show similar associations with local isolation.
+
+We then restrict the ordinary comparison to hosts whose central quartet passes local isolation, using all eligible satellites in those hosts. In the pooled halo model the low-mass CG quenching contrast falls in magnitude to \(-4.4\) [\(-13.1, +4.3\)]~points, a shift of \(+10.8\) [\(+4.8, +16.9\)]~points for the same CG satellites. At higher masses it rises to \(+11.6\) [\(+3.7, +19.6\)]~points, accompanied by an early-type excess of \(+14.6\) [\(+5.7, +23.5\)]~points (compared with \(+6.7\) [\(-3.7, +17.1\)]~points at low mass). The change in quenching contrast with stellar mass persists at \(+16.0\)~points (95\% CI \([+4.6, +27.4]\)). Quenched satellites above \(10^{10}\,\msun\) also have a higher \(D_n4000\) in CGs. In the main sample the same adjustment gives a difference of \(+0.035\) [\(+0.007, +0.064\)] relative to these hosts and \(+0.018\) [\(-0.001, +0.037\)] relative to all ordinary groups. Appendix~\ref{app:quartets} compares compact and extended systems at a common lower limit on distance to another group.
+
+\subsection{Sensitivity to sample selection}\label{sec:robustness}
+
+The low-mass quenching deficit in the main sample weakens when we move the mass division (Appendix~\ref{app:halo}). In the pooled analysis it persists when we move the division, use a single source for the galaxy measurements, or restrict the sample to satellites bright enough to remain visible at a typical mass-to-light ratio of quenched galaxies (Appendix~\ref{app:field}). The latter restriction leaves only 22 low-mass satellites in the main sample.
+
+The mean E contrast also depends on the selection of comparison cores and the treatment of missing votes (Appendix~\ref{app:sensitivity}). Assigning every unclassified galaxy on each side to E or S in turn gives bounds of \(-5.3\) and \(+7.5\)~points.
 
 \section{Discussion}\label{sec:discussion}
+
+\subsection{Quenching at small projected radii}\label{sec:disc_mass}
+
+The field comparison puts the low-mass result in perspective. Taken together, the low-mass satellites lie close to the BGG in projection but have a quenched fraction near that of galaxies with no catalogued companions. The main sample alone still allows a substantial excess over the field. The similarity in the combined sample does not establish equivalence. At higher stellar mass the same comparison reveals a large excess (Fig.~\ref{fig:mass_field}).
+
+Could the low-mass satellites be field galaxies seen in projection? Such interlopers would have to make up about \(80\%\) of them to produce the observed deficit. Interlopers beyond about eight virial radii are spread evenly in line-of-sight velocity \citep{Mamon+10}, and infalling galaxies tend to have high velocities \citep{Mahajan+11}. Both would increase the velocity offsets from the BGG. Yet with the covariates of the pooled halo model, the mean absolute offset of low-mass satellites, in units of the circular velocity at \(r_{200{\rm c}}\), differs by \(-0.07\) [\(-0.17, +0.03\)] between CGs and ordinary groups. Below the median offset of the CG satellites (0.40) the quenching contrast is \(-22.5\) [\(-31.4, -13.7\)]~points, and above it \(-8.3\) [\(-18.5, +1.8\)]~points. Neither population can therefore explain most of the deficit. Nearer interlopers have offsets like those of satellites and escape this test. In simulated clusters, however, interlopers at all distances make up only about a quarter of the particles projected within the virial radius, and a smaller share near the centre \citep{Mamon+10}. The selection of CGs in projection may increase this share.
+
+In the main sample, before we adjust for projected radius, the quenched fraction of low-mass CG satellites is close to the expectation from ordinary groups of comparable halo mass. Yet ordinary satellites near the BGG are more often quenched. Once we account for that gradient, CG satellites show a deficit (Table~\ref{tab:halo}). The comparison with non-isolated compact cores in Fig.~\ref{fig:environment} points in the same direction.
+
+Other studies report more quenching in CGs at low or intermediate stellar mass. \citet{Coenda+15} found lower fractions of star-forming galaxies in CGs than in loose groups and the field below about \(10^{10.5}\,\msun\). \citet{Zandivarez+24} found more quenched galaxies in GAMA CGs than in control loose groups, mainly at low stellar mass and short crossing times. In DESI, \citet{Callen+26} found higher quenched fractions in CGs than in control samples at intermediate stellar masses. These comparisons do not match projected radius. When we omit the radial terms, the quenching contrast of the combined sample is \(+4.8\) [\(-0.8, +10.5\)]~points below \(10^{10.5}\,\msun\) and \(+18.5\) [\(+10.0, +27.0\)]~points between \(10^{10}\) and \(10^{10.5}\,\msun\), but still \(-9.6\) [\(-16.1, -3.1\)]~points below \(10^{10}\,\msun\). Projected radius and the width of the mass range explain part of the disagreement. The surveys also differ in redshift, flux limit and group selection.
+
+The distinction between two mass scales is important here. \citet{Zheng+22} separate groups by halo mass, whereas we split satellites by stellar mass within the observed range of halo masses. Here the CG selection also restricts the distribution of bright neighbours around the core. At high stellar mass both morphology and quenching approach the values in the central regions of ordinary groups. Modest residuals are possible. Adding host richness to the halo model gives \(+8.1\) [\(+0.3, +15.9\)]~points in E and \(+7.7\) [\(+0.7, +14.8\)]~points in quenched fraction. The conclusions therefore depend on which aspects of the host environment are held fixed.
+
+Two changes can raise the mean sSFR of a satellite population. The star-forming satellites can form stars more rapidly at a given mass, or a larger fraction of satellites can remain on the star-forming sequence. The latter accounts for much of the low-mass difference between CGs and matched cores. Restricting the comparison to star-forming satellites reduces the \(\log\)~sSFR contrast from \(+0.31\) to \(+0.02\)~dex. The quenched class itself derives from sSFR, so these measurements are complementary descriptions of the same distribution. In the main halo comparison the 48 low-mass star-forming CG satellites differ from their ordinary counterparts by \(+0.025\) [\(-0.054, +0.104\)]~dex.
+
+The observed numbers of quenched satellites also fall below the predictions within both GZ1 classes. In the pooled low-mass sample, only 1 of 82 GZ1 spirals and 18 of 34 E galaxies are quenched. Separate halo models fitted to ordinary satellites of each class predict 11.6 and 23.7 quenched satellites, respectively. These counts are descriptive, particularly for spirals where a single event limits inference.
 
 \subsection{Compact groups as group cores}\label{sec:disc_cores}
 
 The apparent early-type excess of CG satellites depends strongly on which ordinary groups supply the comparison galaxies. Against BGG-centred quartets of all ordinary groups, CG satellites are more often early type in GZ1, DS18 and S\'ersic classifications and more often quenched, consistent with earlier comparisons with loose groups \citep{Coenda+12,Taverna+23}. Selecting hosts able to supply cores of comparable size and multiplicity reduces the GZ1 contrast by about 11 points in the base model. The small change when we vary the multiplicity within those hosts (Sect.~\ref{sec:ladder}) supports using the full range of CG multiplicities for galaxy properties. The DS18 excess over broad cores involves ellipticals and lenticulars alike, so it does not single out mergers or gas stripping.
 
+The difference in the GZ1 E contrast between CG quartets and richer CGs weakens when we select controls separately. It remains appreciable, but its uncertainty depends on how we balance multiplicity and size and adjust for host properties. With only 21 richer CGs, including 4 sextets, we cannot establish a robust dependence on multiplicity or attribute the entire trend to the selection algorithm.
+
 The median projected distance to the BGG in units of the catalogue halo radius \(r_{200{\rm c}}\) is 0.22 for CG satellites, 0.20 for matched-core satellites and 0.46 for satellites in the full set of quartets. Thus matching in projected size also brings satellites into a similar part of their haloes. Within CGs, the odds of class E decrease with configuration size and distance to the BGG (odds ratios per standard deviation of 0.72 and 0.59, respectively, Appendix~\ref{app:isolation}). These trends are consistent with the morphology--density relation inside groups \citep{Postman&Geller84,Weinmann+06} and with the interpretation of many CGs as dense cores or substructures of larger systems \citep{Mamon86,McConnachie+08,Mendel+11,DiazGimenez+20,Taverna+23}.
 
 Within the 57 hosts of embedded CGs, a conditional logistic model with one stratum per host gives an E-class odds ratio for CG membership of \(2.82\) (95\% CI \([1.67, 4.75]\)) at fixed stellar mass and luminosity rank. Because the isolation criterion places CG members closer to the BGG than the other eligible members (Sect.~\ref{sec:cores}), the two sets overlap in projected radius in only 1 of the 51 hosts that have both, so CG membership cannot be separated from proximity to the BGG, a limitation shared by comparisons of non-isolated CG galaxies with the other members of their host structures \citep{Montaguth2026NonIsolated}.
 
-\subsection{Star formation and satellite mass}\label{sec:disc_mass}
+Among the 18 low-mass E satellites of the main sample with both measurements, 7 lie on the star-forming side of the sSFR boundary. Of these, 6 have \(n_g<2\). Smooth appearance in GZ1 can therefore coexist with a relatively shallow light profile. We keep the original votes. On the subset with all morphology indicators, the difference between the GZ1 and profile-based contrasts is uncertain (Appendix~\ref{app:field}).
 
-Two changes can raise the mean sSFR of a satellite population. The star-forming satellites can form stars more rapidly at a given mass, or a larger fraction of satellites can remain on the star-forming sequence. The latter accounts for much of the low-mass difference here. Restricting the comparison to star-forming satellites reduces the \(\log\)~sSFR contrast from \(+0.31\) to \(+0.02\)~dex. The quenched class itself derives from sSFR, so these measurements are complementary descriptions of the same distribution.
+\subsection{Local isolation and host richness}\label{sec:disc_context}
 
-At higher masses we find fewer strong H\(\alpha\) emitters in CGs at fixed morphology and fibre coverage. The composite spectra account for most of this deficit (Table~\ref{tab:strong}). The total sSFR contrast remains consistent with zero. Neither composite line ratios nor the emission measured in a single fibre determines the gas content of a galaxy or the radial sequence of quenching. The alternative core selections reuse the same CGs, and the high-mass result awaits confirmation in other systems.
+In ordinary groups the association of both properties with local isolation is clearest in the fainter catalogue. Selecting such hosts brings their low-mass quenched fraction closer to the CG value, at the cost of opening an excess in both quenching and early-type fraction at higher mass (Sect.~\ref{sec:local}); thus neither compact non-isolated cores nor hosts with locally isolated (typically looser) quartets reproduce CG satellites across the full stellar-mass range. The two compact samples in Fig.~\ref{fig:environment} have similar sizes, yet their low-mass quenched fractions differ. In the extended systems the isolation aperture typically extends beyond twice the halo radius, whereas in compact systems its median radius is \(0.72\,r_{200{\rm c}}\) for CGs and \(0.63\,r_{200{\rm c}}\) for other cores. The isolation contrasts thus probe different physical scales. A common projected separation from the nearest group cannot remove this difference.
 
-The CG-to-core odds ratio for AGN-like spectra increases with stellar mass (Table~\ref{tab:interactions}). Of the satellites with AGN-like line ratios, 65/67 in CGs and 80/89 in cores have weak H\(\alpha\) emission. Hot evolved stars can produce such spectra \citep{CidFernandes+11,Belfiore+16}. These line ratios alone therefore cannot establish an excess of active nuclei (Appendix~\ref{app:battery}).
+Host richness also differs. Only 6 of the 67 non-isolated compact cores have \(\Nelig\le6\), compared with 31 of the 59 CGs and all extended groups. In the comparison with all ordinary satellites, including host richness reduces the low-mass quenching contrast to \(-11.9\) [\(-22.0, -1.9\)]~points. Neither this model nor the comparison of the four populations isolates the effect of local neighbours from all other differences between hosts.
 
-\subsection{Compactness, isolation, and host richness}\label{sec:disc_context}
+For the GZ1 E fraction, direct matching in richness gives \(+6.1\) [\(-5.2, +17.3\)]~points, close to the context-model estimate of \(+6.7\) [\(-3.5, +16.9\)]~points for the same 52 CGs against the original cores, while retaining only 9 of the 18 whole CGs. Only 46 of the 339 configurations under the caps pass the isolation test. A larger sample of compact configurations in poor groups, such as those expected from DESI \citep{Callen+26}, would improve the precision of this comparison.
 
-The comparison in Fig.~\ref{fig:environment} suggests that morphology and low-mass quenching trace different features of the environment. Even well away from another group, CGs resemble non-isolated compact cores in morphology and locally isolated extended groups in low-mass quenched fraction. The difference in what the two isolation criteria measure is substantial. In 65 of the 67 non-isolated compact cores a member of the same host is close enough to break isolation.
+A possible explanation for the low-mass deficit is that CGs contain a larger fraction of recently accreted satellites. In the delayed quenching model of \citet{Wetzel+13}, satellites can remain on the star-forming sequence for 2--4~Gyr after first infall, and longer at lower stellar mass. A low-mass satellite could then be observed at small projected radius while still forming stars. However, 60 of our 116 low-mass CG satellites lie below \(\log M_\star=9.7\), approximately the lower stellar mass limit of that study. Our data do not measure infall times, but the velocity offsets argue against a population dominated by first passages (Sect.~\ref{sec:disc_mass}). Alternatively, satellites with fewer bright neighbours today may have experienced less processing in earlier groups.
 
-The near agreement in morphology between compact systems may partly reflect the radial distribution of satellites. The median projected satellite distances in units of \(r_{200{\rm c}}\) are 0.22 and 0.18 for the compact systems, but 0.91 and 0.90 for the extended groups. Replacing configuration luminosity and velocity dispersion with BGG magnitude, \(\log\Nelig\) and \(\log D_4\) gives an E-class difference between CGs and isolated extended groups of \(+11.9_{-2.2}^{+26.0}\)~points. Including the log normalised satellite distance reduces it to \(+2.4_{-12.2}^{+16.9}\)~points. This adjustment conditions on part of the geometry we wish to study and requires extrapolation across different radial distributions.
-
-Host richness also differs. Only 6 of the 67 non-isolated compact cores have \(\Nelig\le6\), compared with 31 of the 59 CGs and all extended groups. Including host richness and halo mass gives a low-mass quenched-fraction contrast of \(-24.5_{-46.5}^{-2.4}\)~points between CGs and compact cores. The limited overlap precludes attributing this difference to local isolation alone.
-
-In the separate sample of 436 fainter-BGG systems, the low-mass quenched fraction is lower in locally isolated quartets by \(8.9\)~points after accounting for compactness and \(D_4\) (Appendix~\ref{app:quartets}). The same association is weak among the 622 ordinary groups of the main sample. The samples differ in BGG luminosity and satellite visibility, so we cannot assume a common amplitude across host populations.
-
-Direct matching in richness gives \(+6.1_{-5.2}^{+17.3}\)~points, close to the context-model estimate of \(+6.7_{-3.5}^{+16.9}\)~points for the same 52 CGs against the original cores, while retaining only 9 of the 18 whole CGs. Only 46 of the 339 configurations under the caps pass the isolation test. A larger sample of compact configurations in poor groups, such as those expected from DESI \citep{Callen+26}, would improve the precision of this comparison.
-
-Even cores matched in projected size and richness can differ in three-dimensional density. A mixture of chance alignments and physically dense systems, or different assembly histories, could affect their galaxy populations \citep{DiazGimenez&Mamon10,DiazGimenez+20,DiazGimenez+21}. The residual morphology contrast is consistent with zero. Distinguishing these possibilities would require applying both selections to mock catalogues with known three-dimensional positions and assembly histories.
-
-The difference between quartets and richer systems weakens when we select controls separately. It remains appreciable, but its uncertainty depends on how we balance multiplicity and size and adjust for host properties. With only 21 richer CGs, including 4 sextets, we cannot establish a robust dependence on multiplicity or attribute the entire trend to the selection algorithm.
-
-\subsection{Additional members and satellite morphology}\label{sec:disc_isolation}
-
-The lower E fraction in whole CGs may reflect differences in the time satellites have spent in a group environment \citep{DiazGimenez+21,Wetzel+13}. The low velocity dispersion of the 9 CGs without any other catalogued member is suggestive, but it does not date their assembly. Whether faint companions are detected also depends on distance.
-
-Although the gap in ordinary groups narrows after pairing in size and multiplicity, this comparison retains only 205 of the 370 whole groups and draws new comparison cores with larger separations, so the reduction cannot be assigned to size alone. Because the difference between the CG and ordinary-group gaps changes sign across the full sample, the paired sample, and the fixed-aperture check (Appendix~\ref{app:isolation}), we find no robust evidence that the association with additional members differs between compact and ordinary groups.
+Recent accretion alone does not explain the massive satellites, which are more often quenched and of early type than satellites of ordinary hosts with isolated quartets. The higher \(D_n4000\) of the quenched ones is consistent with older stellar populations, although the index also depends on metallicity. Both trends would follow if many CGs combine a core of massive galaxies that assembled early with low-mass satellites that arrived recently. Mock catalogues with orbital histories could test this picture by applying the same projected selections.
 
 \subsection{Limitations}\label{sec:limitations}
 
+A given projected distance is consistent with a range of three-dimensional radii. Even cores matched in projected size and richness can contain different mixtures of physically dense systems and chance alignments \citep{DiazGimenez&Mamon10,DiazGimenez+20,DiazGimenez+21}. Inferring true radii from projected phase space would require simulations with the same selections to calibrate the line-of-sight depths. These should also distinguish the halo centre from the BGG and compare true and catalogue halo masses.
+
 The GZ1 E class includes lenticulars. The DS18 split shows no difference from matched cores for either ellipticals or lenticulars, but rests on fewer galaxies and on a classifier trained on visual morphologies. The matched-core contrast allows differences from \(-6.5\) to \(+9.4\)~points, so the absence of a detected difference does not establish equivalence, and the BGG comparisons for sizes and DS18 morphologies are limited by the bright limit of those catalogues.
 
-Identification is less complete for richer CGs and may also disfavour tight projected pairs. Of the 121 HMCG members absent from the Lim catalogue, 51\% have a companion within 55\arcsec{}, compared with 32\% of all members (Appendix~\ref{app:construction}). Our matched cores exclude hosts overlapping catalogued HMCGs. Applying the reconstructed isolation test to the remaining hosts may therefore favour systems missed by the original search or failing another criterion. The size and direction of any resulting morphology bias are unknown. We treat that comparison as a sensitivity check.
+Identification is less complete for richer CGs and may also disfavour tight projected pairs (Appendix~\ref{app:construction}). Our matched cores exclude hosts overlapping catalogued HMCGs. Applying the reconstructed isolation test to the remaining hosts may therefore favour systems missed by the original search or failing another criterion. The size and direction of any resulting morphology bias are unknown. We treat this as a sensitivity check.
 
-Finally, at fixed stellar mass a quenched satellite can fall below the luminosity limit more readily than a star-forming one (Appendix~\ref{app:quartets}). The nearest group in projection may be a separate structure, part of a fragmented halo or a chance alignment in the velocity window. The flux limit and survey boundary also affect the detection of neighbouring groups. The \(D_4\) cut describes the observed catalogue and does not identify a physical transition scale.
+The extension gives disproportionate weight to nearby, less luminous systems. Its agreement with the main sample tests sensitivity to BGG luminosity within one survey. At fixed stellar mass a quenched satellite can fall below the luminosity limit more readily than a star-forming one (Appendix~\ref{app:quartets}). The distance \(D_4\) to another group (Appendix~\ref{app:quartets}) is sensitive to the survey boundary, the flux limit, halo fragmentation and chance alignments in the velocity window.
 
 \section{Conclusions}\label{sec:conclusion}
 
-We compared the satellites of 75 nearby CGs with those of ordinary groups. In 54 of the 57 embedded CGs, the CG consists of the BGG and its nearest eligible companions. This motivates using ordinary-group cores as the reference population.
+We compared the satellites of 75 CGs in the volume of Paper~I with those of 138 matched cores and with ordinary satellites at the same projected positions in their haloes. With the same stellar mass division and halo model, we then examined 35 further CGs with fainter BGGs in a disjoint set of hosts.
 
 \begin{enumerate}
-\item The GZ1 early-type excess of CG satellites falls from \(+12.4_{+6.2}^{+18.6}\)~points against central quartets to \(+1.5_{-6.5}^{+9.4}\)~points against cores of comparable size and multiplicity. Matching host richness exactly gives \(+6.1_{-5.2}^{+17.3}\)~points in 52 pairs. A residual difference remains possible.
-\item None of the 39 secondary mean contrasts survives correction for multiple testing. The averages conceal variation with satellite mass. Below \(10^{10}\,\msun\), CG satellites are less often quenched than matched-core satellites (\(-18.4_{-31.0}^{-5.8}\)~points). Among the star-forming satellites alone we detect little difference in sSFR.
-\item In the exploratory comparison away from other groups, the GZ1 E fraction in CGs resembles that in compact cores with additional bright neighbours. The low-mass quenched fraction is closer to that of locally isolated extended groups. We find no clear association between low-mass quenching and distance to the next group alone.
-\item The deficit of strong H\(\alpha\) emission in massive CG satellites is concentrated in spectra with composite line ratios. Its interpretation and generality remain open.
+\item In the main sample, below \(10^{10}\,\msun\), \(20.0\%\) of CG satellites with both measurements are quenched, compared with \(34.2\%\) expected at their projected radii, halo masses, stellar masses and BGG redshifts. The contrasts on the same galaxies are \(-14.2\) [\(-24.3, -4.0\)]~points in quenched fraction and \(-2.5\) [\(-13.8, +8.9\)]~points in GZ1 E fraction. For more massive satellites, the innermost regions of ordinary groups reproduce both fractions to within a few points across a range of halo masses.
+\item The change in the CG minus ordinary quenched fraction from low to high stellar mass is \(+20.2\) [\(+7.7, +32.7\)]~points in the main sample and \(+23.2\) [\(+7.9, +38.5\)]~points in the extension. The division at \(10^{10}\,\msun\) is exploratory. A smooth fit to the ordinary population gives a similar change of \(+19.6\) [\(+10.2, +29.1\)]~points for the combined sample.
+\item Relative to field galaxies with similar stellar masses and redshifts, the combined CG sample has a quenching contrast of \(+3.8\)~points (95\% CI \([-2.4, +10.0]\)) at low mass and \(+27.7\)~points (95\% CI \([+21.5, +33.9]\)) at higher masses. Among low-mass satellites still forming stars we find little difference in sSFR between CGs and ordinary groups.
+\item The mean GZ1 early-type excess of CG satellites falls from \(+12.4\) [\(+6.2, +18.6\)]~points against central quartets to \(+1.5\) [\(-6.5, +9.4\)]~points against cores of similar size and multiplicity.
+\item Among ordinary central quartets, local isolation is associated with lower fractions of both early-type and quenched low-mass satellites. Against ordinary hosts with isolated quartets, the quenching contrast is \(-4.4\) [\(-13.1, +4.3\)]~points at low mass and \(+11.6\) [\(+3.7, +19.6\)]~points at higher masses, an increase of \(+16.0\) [\(+4.6, +27.4\)]~points. At higher masses the early-type excess reaches \(+14.6\) [\(+5.7, +23.5\)]~points.
 \end{enumerate}
 
-Satellite morphology thus appears to follow the central concentration of galaxies, while the low-mass quenched fraction may also trace local isolation. A comparison spanning a wider range of compactness at fixed host richness would help disentangle these associations.
+The clearest departure from the inner regions of ordinary groups is the low quenched fraction of low-mass CG satellites, close to the field value. Their velocities show no sign of distant interlopers. Ordinary groups with locally isolated quartets share much of this deficit, but their massive satellites are less often quenched and of early type than those of CGs. CGs may therefore be evolved cores that still accrete low-mass satellites. Testing this idea requires satellite accretion histories and a sample selected independently of the observed mass trend.
 
 % \section*{Data availability}
 % The galaxy table of the compact groups, matched cores, broad cores, and whole ordinary groups (SDSS objid, configuration and host identifiers, BGG or satellite status, classes and measurements) and the configuration tables (multiplicity, size, host richness and halo mass) are produced by src/cores/run.py (output/cores/).
@@ -575,7 +655,7 @@ We thank Eugenia \diazg{} for her contributions to this work. This publication u
 
 \begin{table}
 \centering
-\renewcommand{\arraystretch}{1.35}
+\renewcommand{\arraystretch}{1.20}
 \caption{Selection rules for the cores.}
 \label{tab:rules}
 \tabcolsep=2pt
@@ -629,9 +709,25 @@ For the whole and embedded group comparison (Fig.~\ref{fig:isolation}), we resam
 
 \paragraph{Interactions with stellar mass.} For satellites we add \(\delta\,c\,[\log_{10}(M_\star/\msun)-10]\) to each linear predictor. We test \(\delta=0\) with a host-clustered Wald test. For Fig.~\ref{fig:mass_interactions} we set every CG reference mass to the plotted value and leave the other covariates unchanged. The two-bin estimates instead use separate fits and the CG covariates in each bin. The common bootstrap assigns the same weight to each host in both bins and gives 3982 valid H\(\alpha\) differences in 3999 draws.
 
-\paragraph{Multiple testing.} The 39 secondary mean contrasts with matched cores and the 14 satellite mass interactions form separate Benjamini--Hochberg families. The latter family was defined after inspection of the mass trends. Its adjusted values do not cover the choice of mass division or the additional sensitivity checks. The compactness and isolation comparisons, the choice of distance and size cuts, and the spectral breakdown are exploratory. We give nominal intervals for these analyses.
+\paragraph{Multiple testing.} The 39 secondary mean contrasts with matched cores and the 14 satellite mass interactions form separate Benjamini--Hochberg families. The latter family was defined after inspection of the mass trends. Its adjusted values do not cover the choice of mass division or the additional sensitivity checks. The halo comparisons, mass, radial and velocity cuts, isolation tests and spectral breakdown are exploratory. They lie outside both correction families. We give nominal intervals for these analyses.
 
 \section{Sensitivity of the main contrast}\label{app:sensitivity}
+
+\subsection{Host richness, isolation, and multiplicity}\label{sec:context}
+
+The median number of eligible members in ordinary groups rises from 6 in the full pool to 9 in the 179 groups meeting the geometric caps and 10 in the 138 selected hosts. The CG hosts have a median of 6 (Fig.~\ref{fig:selection}c). The CGs have lower median velocity dispersion (165 versus 211\(\kms\)), and the median summed luminosity of eligible host members is lower by 0.11~dex.
+
+Only 26 of the 138 matched cores pass local isolation, although 114 meet the surface-brightness criterion. Removing the 21 that pass all four reconstructed criteria leaves an E-class contrast of \(-0.1\) [\(-8.3, +8.1\)]~points. An additional member of the same host suffices to break isolation in 96 of the 112 failures. Indeed, 73 of the failures have \(D_4\ge 1.5\)~Mpc. Among the 179 ordinary groups meeting the size caps, those with an isolated core have a median \(\Nelig\) of 6, compared with 10 for the others.
+
+The median catalogue halo masses are similar (\(10^{13.20}\) and \(10^{13.17}\,\msun\)). Because \citet{Lim+17} infer them from the central luminosity with a correction for the luminosity gap, log halo mass follows BGG absolute magnitude in the 764 parent groups (Pearson \(r=-0.96\)) much more closely than \(\log\Nelig\) (\(r=0.59\)). With close median BGG magnitudes (\(-22.29\) and \(-22.22\)), similar catalogue halo masses therefore do not imply comparable host environments.
+
+Adding catalogue halo mass to the base model gives \(+1.7\)~points, whereas adding \(\log\Nelig\) gives \(+7.4\) [\(-1.2, +16.1\)]~points and adding the summed luminosity of eligible members gives \(+6.3\) [\(-1.9, +14.5\)]~points. With both \(\log\Nelig\) and halo mass the contrast is \(+7.5\)~points (95\% CI \([-1.5, +16.5]\)), changing the matched-core estimate by \(+6.0\)~points (95\% CI \([+1.5, +10.7]\)) while leaving the broad-core estimate nearly unchanged (\(+12.3\) [\(+6.2, +18.4\)]~points). The change from broad to matched cores is then \(-4.8\)~points (95\% CI \([-11.5, +1.8]\)).
+
+Only 33 of the 138 matched cores have \(\Nelig\le6\), compared with 40 of the 75 CGs. Requiring identical host richness, equal multiplicity and a difference in \(\log\bar d\) of at most 0.08~dex retains 52 pairs and gives an E-class excess of \(+6.1\)~points (95\% CI \([-5.2, +17.3]\)).
+
+We also select comparison cores separately for quartets and for quintets and sextets together. Matching the size and multiplicity margins separately gives \(+3.4\)~points (95\% CI \([-5.9, +12.7]\)) for the 54 CG quartets against 138 core quartets and \(-8.4\)~points (95\% CI \([-18.9, +2.1]\)) for the 21 richer CGs against 78 cores, a difference of \(-11.8\)~points (95\% CI \([-23.8, +1.0]\)), or \(-11.5\) [\(-26.2, +3.7\)]~points in the context model. The two selections share 74 hosts.
+
+\subsection{Alternative core selections}
 
 \begin{table}[!t]
 \centering
@@ -672,15 +768,47 @@ Disc, 250 kpc & 204/948 & \(+4.8_{-1.8}^{+11.3}\) & --- \\
 
 Table~\ref{tab:sensitivity} summarises the checks. Limiting only control hosts to \(\Nelig\le 8\) leaves 31 cores against all 75 CGs (15 above that limit), giving \(+2.6\)~points (95\% CI \([-9.4, +14.7]\)).
 
-\paragraph{Direct richness matching.} Under the size caps and matching tolerances of Sect.~\ref{sec:context}, we maximise the number of pairs without replacement, then minimise total distance in units of the tolerances. Matching \(\Nelig\) exactly gives \(+6.1\)~points (95\% CI \([-5.2, +17.3]\)) in 52 pairs (including 9 whole CGs, all paired with whole cores). Allowing a difference of one member gives \(+2.7\)~points (95\% CI \([-7.3, +12.6]\)) in 68 pairs (16 whole CGs). The tolerance is asymmetric. In 26 pairs the core host is richer by one member, compared with 2 in the opposite direction, and 9 whole CGs are paired with embedded cores.
+Across 150 alternative selections satisfying the same quotas, the 5th and 95th percentiles are \(+0.6\) and \(+3.9\)~points (median \(+2.2\)). Leaving out one host at a time spans \(+0.6\) to \(+2.4\)~points. Replacing the configuration covariates with the BGG luminosity, the halo mass, and the individual projected distance to the BGG gives \(+1.9\)~points, and comparing CG satellites within 200~kpc of the BGG with all eligible satellites within that radius in the ordinary-group pool gives \(+4.1\)~points (95\% CI \([-3.2, +11.4]\)).
 
-\paragraph{Multiplicity.} The two separate selections share 74 hosts. In the context model the difference between richer systems and quartets is \(-11.5_{-26.2}^{+3.7}\)~points.
+\paragraph{Direct richness matching.} Under the size caps and matching tolerances given above, we maximise the number of pairs without replacement, then minimise total distance in units of the tolerances. Matching \(\Nelig\) exactly gives \(+6.1\)~points (95\% CI \([-5.2, +17.3]\)) in 52 pairs (including 9 whole CGs, all paired with whole cores). Allowing a difference of one member gives \(+2.7\)~points (95\% CI \([-7.3, +12.6]\)) in 68 pairs (16 whole CGs). The tolerance is asymmetric. In 26 pairs the core host is richer by one member, compared with 2 in the opposite direction, and 9 whole CGs are paired with embedded cores.
 
-\paragraph{Isolated cores.} Of 46 isolated configurations in 43 hosts, matching in multiplicity and size retains 21 cores and gives \(+5.5\)~points (95\% CI \([-4.9, +16.0]\)). Only 16 of these pass all four reconstructed criteria. Requiring all four before matching leaves 8 cores. Reversing the order and filtering the 138 matched cores by isolation leaves 26 cores (\(+10.8_{-1.6}^{+23.1}\)~points), without preserving the original balance in size and multiplicity.
+\paragraph{Isolated cores.} Of 46 isolated configurations in 43 hosts, matching in multiplicity and size retains 21 cores and gives \(+5.5\)~points (95\% CI \([-4.9, +16.0]\)). Only 16 of these pass all four reconstructed criteria. Requiring all four before matching leaves 8 cores. Reversing the order and filtering the 138 matched cores by isolation leaves 26 cores (\(+10.8\) [\(-1.6, +23.1\)]~points), without preserving the original balance in size and multiplicity.
 
 \section{Galaxy properties}\label{app:battery}
 
 Tables~\ref{tab:battery} and~\ref{tab:interactions} list the mean contrasts and the satellite mass interactions, respectively.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\columnwidth]{fig_cores_properties.pdf}
+    \caption{Adjusted contrasts of galaxy properties (CG minus comparison) with 95\% CIs: CG satellites versus matched-core satellites (filled amber circles), CG BGGs versus core BGGs (open amber squares), and CG satellites versus broad-core satellites (blue circles). Upper panel: binary classes in percentage points, with DS18 early types split into ellipticals and lenticulars at \(P_{\rm S0}=0.5\); lower panel: continuous quantities (sizes at fixed stellar mass). Conditional rows adjust for the GZ1 E/S class and, for H\(\alpha\), for the fibre aperture. Appendix~\ref{app:battery} lists all values.}
+    \label{fig:properties}
+\end{figure}
+
+\subsection{Other galaxy properties}\label{sec:other_properties}
+
+Figure~\ref{fig:properties} shows the adjusted contrasts averaged over CG galaxies. For satellites, the DS18 early-type difference is \(-1.0\) [\(-9.7, +7.7\)]~points against matched cores. Separating ellipticals (\(-0.4\) [\(-7.4, +6.6\)]) and lenticulars (\(-0.1\) [\(-9.2, +9.0\)]) reveals no offset in either class. The same holds for the S\'ersic classification and both size measures (Table~\ref{tab:battery}).
+
+The mean sSFR, quenched fraction and \(D_n4000\) differ little between CG and matched-core satellites. The fraction of strong H\(\alpha\) emitters differs by \(-4.5\) [\(-11.1, +2.0\)]~points at fixed morphology and aperture. The AGN-like fraction is nominally higher in CG satellites (\(+7.8\) [\(+0.1, +15.5\)]~points), and CG BGGs show fewer strong H\(\alpha\) emitters than core BGGs (\(-12.3\) [\(-22.9, -1.7\)]~points). None of the 39 secondary mean contrasts with matched cores survives the Benjamini--Hochberg correction (minimum adjusted \(p=0.59\)).
+
+Relative to broad cores, CG satellites have a higher early-type fraction in all three classifications. The DS18 excess involves both ellipticals (\(+5.5\) [\(-0.3, +11.3\)]~points) and lenticulars (\(+5.1\) [\(-2.3, +12.4\)]~points). The quenching excess of \(+7.5\) [\(+1.7, +13.2\)]~points falls to \(+3.5\) [\(-1.3, +8.4\)]~points at fixed morphology.
+
+\subsection{Stellar mass and spectral properties}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_cores_mass_interactions.pdf}
+    \caption{Adjusted differences between CG and matched-core satellites as a function of stellar mass. Panels show the fraction with strong H\(\alpha\) emission at fixed morphology and aperture (a), total \(\log\)~sSFR (b), \(D_n4000\) (c) and the GZ1 E fraction (d). Fractions are in percentage points. Blue curves allow different mass slopes and average both predictions over the same CG covariates at each mass. Shading gives pointwise 95\% CIs. Open circles show the contrasts fitted separately on either side of \(10^{10}\,\msun\) (dotted line), plotted at the median CG mass in each fit with 95\% CIs. The dashed line marks zero difference.}
+    \label{fig:mass_interactions}
+\end{figure*}
+
+The strong H\(\alpha\) and \(\log\)~sSFR contrasts change sign between the two stellar mass ranges in all 150 alternative core selections. These selections share the same CGs. In the 52 pairs matched in host richness, the strong H\(\alpha\) contrasts are \(+15.7\) and \(-13.3\)~points and the \(\log\)~sSFR contrasts are \(+0.47\) and \(-0.25\)~dex, in order of increasing mass.
+
+At high mass the deficit of strong H\(\alpha\) emission is concentrated in spectra with composite BPT line ratios (\(-10.4\) [\(-16.5, -4.3\)]~points). The corresponding contrast for strong emitters in the star-forming region of the diagram is \(+0.6\) [\(-5.2, +6.4\)]~points. Table~\ref{tab:strong} uses the same denominator for all three spectral classes.
+
+The high-mass contrast in total sSFR remains consistent with zero. Composite line ratios and fibre emission alone cannot establish the gas content of a galaxy or the radial sequence of quenching.
+
+The CG-to-core odds ratio for AGN-like spectra increases with stellar mass (Table~\ref{tab:interactions}). Of the satellites with AGN-like line ratios, 65/67 in CGs and 80/89 in cores have weak H\(\alpha\) emission. Hot evolved stars can produce such spectra \citep{CidFernandes+11,Belfiore+16}. These line ratios alone therefore cannot establish an excess of active nuclei.
 
 
 \begin{table*}[!t]
@@ -699,7 +827,7 @@ DS18 \(T\le0\) & \(-1.0_{-9.7}^{+7.7}\) & \(-17.6_{-45.3}^{+10.0}\) & \(+10.4_{+
 DS18 elliptical & \(-0.4_{-7.4}^{+6.6}\) & \(-16.8_{-44.7}^{+11.1}\) & \(+5.5_{-0.3}^{+11.3}\) & \(+6.8_{+1.0}^{+12.6}\) \\
 DS18 lenticular & \(-0.1_{-9.2}^{+9.0}\) & \(-2.3_{-23.1}^{+18.4}\) & \(+5.1_{-2.3}^{+12.4}\) & \(+6.5_{-1.5}^{+14.6}\) \\
 S\'ersic \(n_g>2.5\) & \(+1.2_{-5.9}^{+8.4}\) & \(-1.6_{-19.8}^{+16.7}\) & \(+7.5_{+1.7}^{+13.3}\) & \(+7.6_{+1.6}^{+13.7}\) \\
-Quenched & \(-2.1_{-9.2}^{+5.1}\) & \(-5.7_{-16.1}^{+4.7}\) & \(+7.5_{+1.7}^{+13.2}\) & \(+6.4_{+0.027}^{+12.8}\) \\
+Quenched & \(-2.1_{-9.2}^{+5.1}\) & \(-5.7_{-16.1}^{+4.7}\) & \(+7.5_{+1.7}^{+13.2}\) & \(+6.4_{+0.03}^{+12.8}\) \\
 Quenched \(|\) E/S & \(+0.2_{-5.9}^{+6.3}\) & \(-5.1_{-13.8}^{+3.6}\) & \(+3.5_{-1.3}^{+8.4}\) & \(+1.6_{-4.1}^{+7.3}\) \\
 Strong H\(\alpha\) \(|\) E/S, ap. & \(-4.5_{-11.1}^{+2.0}\) & \(-12.3_{-22.9}^{-1.7}\) & \(-5.6_{-10.6}^{-0.6}\) & \(-4.8_{-10.4}^{+0.8}\) \\
 AGN-like & \(+7.8_{+0.1}^{+15.5}\) & --- & \(+9.1_{+2.9}^{+15.3}\) & \(+6.6_{+0.3}^{+13.0}\) \\
@@ -711,7 +839,7 @@ AGN-like & \(+7.8_{+0.1}^{+15.5}\) & --- & \(+9.1_{+2.9}^{+15.3}\) & \(+6.6_{+0.
 
 \hline
 \end{tabular}
-\tablefoot{Contrasts (CG minus comparison), with the bounds of the 95\% CIs as subscripts and superscripts; binary classes in percentage points. For the GZ1 class the numbers of CG and comparison galaxies are 226/377, 63/118, 226/1632, and 170/1833 in the four columns. DS18 early types are ellipticals for \(P_{\rm S0}<0.5\) and lenticulars otherwise. Conditional rows add the GZ1 E/S class and, for H\(\alpha\), the ratio of the fibre radius to \(R_{50,r}\) as covariates; size models add a quadratic term in stellar mass. AGN-like fractions are not modelled for BGGs. The minimum Benjamini--Hochberg adjusted value across 39 secondary mean contrasts with the cores (including all-galaxy comparisons) is 0.588.}
+\tablefoot{Contrasts (CG minus comparison), with the bounds of the 95\% CIs as subscripts and superscripts; binary classes in percentage points. For the GZ1 class the numbers of CG and comparison galaxies are 226/377, 63/118, 226/1632, and 170/1833 in the four columns. DS18 early types are ellipticals for \(P_{\rm S0}<0.5\) and lenticulars otherwise. Conditional rows add the GZ1 E/S class and, for H\(\alpha\), the ratio of the fibre radius to \(R_{50,r}\) as covariates; size models add a quadratic term in stellar mass. The AGN-like class includes weak H\(\alpha\) emitters, unlike the subset in Table~\ref{tab:strong}. We omit this outcome for BGGs. The minimum Benjamini--Hochberg adjusted value across 39 secondary mean contrasts with the cores (including all-galaxy comparisons) is 0.588.}
 \end{table*}
 
 \begin{table}[!t]
@@ -742,13 +870,14 @@ AGN-like & 188/326 & \(+2.24\pm0.63\) & \(0.0023\) \\
 \tablefoot{Each row gives the two satellite counts and the slope difference (CG minus core) per dex in stellar mass in log odds for binary outcomes or in the units shown for continuous outcomes. Errors are clustered by host. The last column corrects the 14 exploratory interaction tests together (Appendix~\ref{app:stat_conventions}).}
 \end{table}
 
-\paragraph{Mass dependence.} The slopes for H\(\alpha\), \(\log\)~sSFR and \(D_n4000\) retain their signs when we add host richness and halo mass, add BGG or individual \(r\)-band absolute magnitude, allow common curvature in \(\log M_\star\), or exclude satellites with a neighbour within 55\arcsec{}. Refitting over the plotted range \(9.5\le\log_{10}(M_\star/\msun)\le11\) gives nominal \(p\)-values of \(0.0031\), \(5.9\times 10^{-4}\) and \(0.026\), respectively.
+\paragraph{Mass dependence.} The slopes for H\(\alpha\), \(\log\)~sSFR and \(D_n4000\) retain their signs when we add host richness and halo mass, add BGG \(r\)-band absolute magnitude, allow common curvature in \(\log M_\star\), or exclude satellites with a neighbour within 55\arcsec{}. Refitting over the plotted range \(9.5\le\log_{10}(M_\star/\msun)\le11\) gives nominal \(p\)-values of \(0.0031\), \(5.9\times 10^{-4}\) and \(0.026\), respectively.
 
-\paragraph{Line ratios.} Requiring signal-to-noise ratios of at least three in all four lines leaves 119 CG and 197 core satellites and gives an AGN-like contrast of \(+10.8_{+2.6}^{+19.0}\)~points. Among all classifiable satellites, 2/188 and 9/326 meet both the AGN-like and strong H\(\alpha\) criteria (\(-1.4_{-3.4}^{+0.5}\)~points). Excluding AGN-like spectra weakens the strong H\(\alpha\) contrast in the upper mass bin to \(-7.0_{-16.1}^{+2.2}\)~points. The interaction persists (nominal \(p=0.0066\)), although this selection itself uses H\(\alpha\).
+\paragraph{Line ratios.} Requiring signal-to-noise ratios of at least three in all four lines leaves 119 CG and 197 core satellites and gives an AGN-like contrast of \(+10.8\) [\(+2.6, +19.0\)]~points. Among all classifiable satellites, 2/188 and 9/326 meet both the AGN-like and strong H\(\alpha\) criteria (\(-1.4\) [\(-3.4, +0.5\)]~points). Excluding AGN-like spectra weakens the strong H\(\alpha\) contrast in the upper mass bin to \(-7.0\) [\(-16.1, +2.2\)]~points. The interaction persists (nominal \(p=0.0066\)), although this selection itself uses H\(\alpha\).
 
 \begin{table}[!t]
 \caption{Strong H\(\alpha\) emission in satellites with \(M_\star\ge10^{10}\,\msun\), by BPT class.}
 \label{tab:strong}
+\renewcommand{\arraystretch}{1.2}
 \centering
 \begin{tabular}{lrrr}
 \toprule
@@ -772,15 +901,49 @@ AGN-like & 2/157 & 8/254 & \(-1.0_{-3.1}^{+1.0}\)\\
 \tablefoot{Each row counts galaxies with strong emission and the indicated line ratios among all massive satellites in the H\(\alpha\) fit, including weak emitters. All strong emitters in this fit have a BPT class. Separate logistic fits adjust for the base covariates, morphology and fibre coverage, so adjusted contrasts need not sum to the total. Requiring all four lines at signal-to-noise ratio at least three to count a composite event, with the same denominators, gives \(-8.9_{-14.4}^{-3.3}\)~points.}
 \end{table}
 
-\section{Local isolation in central quartets}\label{app:quartets}
+\section{Local isolation and distance to another group}\label{app:quartets}
 
-For each of the 764 parent groups we take the BGG and the three nearest eligible satellites, irrespective of HMCG membership. We also analyse the 622 ordinary groups alone. To extend the range of BGG luminosities we select another 436 Lim--Tempel groups outside the parent catalogue with the same redshift limits, at least four eligible members and \(r_{\rm BGG}\le14.77\), omitting group 3688 as before. For the additional satellites we use the SDSS reference catalogue before AGN exclusion, retaining valid MPA-JHU measurements (\(8\le\log_{10}(M_\star/\msun)\le12.5\), \(-25\le\log_{10}({\rm sSFR}/{\rm yr}^{-1})\le-5\)) and the same quenched boundary. We fit the samples separately because the sSFR estimates and coverage differ between catalogues.
+\subsection{Compactness and local isolation}\label{sec:environment}
+
+\paragraph{Distance to another group.} We measure \(D_4\), the projected distance to the nearest \emph{other} Lim group with at least four catalogue members and \(|c\,\Delta z|\le1000\kms\). The subscript denotes the minimum membership of the neighbour. We search the full SDSS(L) group catalogue of \citet{Lim+17}, using the luminosity-weighted centres, group redshifts in the cosmic microwave background frame and the angular-diameter distance of the target host. A galaxy can violate local isolation even if the nearest such centre is far away.
+
+\paragraph{Compact and extended systems.} To examine local isolation at a common lower limit on \(D_4\), we require \(D_4\ge 1.5\)~Mpc. We define extended systems as whole ordinary groups with \(400\le\dbar/{\rm kpc}\le 600\). The distance cut is three times the midpoint of this range. Here \(\dbar\) is a mean pair separation, distinct from the radius used in the HMCG isolation test. We split these extended groups by local isolation. None passes the HMCG surface-brightness cut.
+
+For the comparison at fixed minimum distance we repeat the size and multiplicity matching for the 61 CGs above the distance cut. We exclude the hosts of the extended groups and require the cores to pass the HMCG flux, surface-brightness and velocity tests while failing local isolation. This yields 67 cores. To apply the reconstructed criteria consistently, we then retain the 59 CGs passing all four tests, keeping the core selection fixed. No host contributes to more than one of these four populations. The distance and size cuts are exploratory.
+
+As a check without the \(D_4\) cut, we also match among compact cores that fail only local isolation. This yields 107 cores. The E-class contrast with the 75 CGs is \(+1.2\) [\(-7.4, +9.9\)]~points, whereas the quenched fraction below \(10^{10}\,\msun\) differs by \(-17.2\) [\(-31.7, -2.7\)]~points.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_cores_environment.pdf}
+    \caption{CG satellites and their neighbours at \(D_4\ge 1.5\)~Mpc. In each stellar mass range we measure the GZ1 early-type (E) and quenched (Q) fractions on the same satellites. The table gives total selected hosts before measurement cuts and observed satellite counts. Panels show CG minus comparison differences in percentage points for \textit{(a)} E and \textit{(b)} Q, adjusted for the base covariates and averaged over the CG satellites in that mass range. Bars give host-clustered 95\% CIs. The isolation aperture scales with configuration size.}
+    \label{fig:environment}
+\end{figure*}
+
+We next compare compact and extended systems at the same lower limit on \(D_4\) (Fig.~\ref{fig:environment}). Of the 150 extended groups, 118 meet the \(D_4\) cut and only 27 of these also meet the local isolation criterion. Median \(D_4\) ranges from 2.94 to 3.20~Mpc across the four populations. The CGs and non-isolated compact cores have median separations of 155 and 153~kpc, respectively, compared with about 484~kpc in both extended samples.
+
+To compare the two properties directly, we now require each satellite to have both a GZ1 E/S class and a measured sSFR. At \(M_\star\geq10^{10}\,\msun\), the CG excess over isolated extended groups is \(+28.2\) [\(+13.7, +42.7\)]~points in E and \(+27.4\) [\(+13.2, +41.7\)]~points in quenched fraction. The corresponding differences from non-isolated compact cores are smaller (\(-0.8\) [\(-12.8, +11.3\)] and \(+7.7\) [\(-3.0, +18.5\)]~points).
+
+Below \(10^{10}\,\msun\), CG satellites and satellites in isolated extended groups have similar observed fractions of both early types and quenched galaxies. The adjusted differences are \(+1.4\) [\(-16.1, +18.8\)] and \(-0.3\) [\(-16.1, +15.5\)]~points, respectively. Relative to non-isolated compact cores, the E contrast is \(-5.1\) [\(-23.5, +13.2\)]~points, whereas the quenched fraction differs by \(-20.5\) [\(-38.9, -2.1\)]~points. Adding morphology to the quenching model gives \(-17.1\) [\(-31.9, -2.4\)]~points. We cannot establish whether the isolation difference in quenching changes with configuration size (difference of gaps \(-10.0\) [\(-33.5, +13.4\)]~points). We give the contrasts for each outcome separately below.
+
+The median physical radius of the isolation aperture, \(3R_G\), is 384~kpc in CGs and 390~kpc in the other compact cores. It reaches 1223 and 1307~kpc in the isolated and non-isolated extended groups. In 65 of the 67 non-isolated cores, a galaxy of the same host breaks isolation. In all 91 non-isolated extended groups, only galaxies outside the host break isolation. Dividing extended groups by \(D_4\) alone gives a low-mass quenched-fraction contrast of \(+7.2\) [\(-6.4, +20.8\)]~points (distant minus nearby, at fixed mass, redshift, BGG luminosity, richness and size).
+
+The near agreement in morphology between compact systems may partly reflect the radial distribution of satellites. The median projected satellite distances in units of \(r_{200{\rm c}}\) are 0.22 and 0.18 for the compact systems, but 0.91 and 0.90 for the extended groups. We pool both mass ranges and use all classified satellites. Replacing configuration luminosity and velocity dispersion with BGG magnitude, \(\log\Nelig\) and \(\log D_4\) gives an E-class difference between CGs and isolated extended groups of \(+11.9\) [\(-2.2, +26.0\)]~points. Including the log normalised satellite distance reduces it to \(+2.4\) [\(-12.2, +16.9\)]~points. This adjustment conditions on part of the geometry we wish to study and requires extrapolation across different radial distributions.
+
+\paragraph{Available measurements.} Figure~\ref{fig:environment} requires both properties on each satellite. For comparison, using all satellites with the relevant measurement and stellar mass, the E contrasts over the full mass range are \(-2.8\) [\(-13.1, +7.4\)], \(+19.4\) [\(+7.2, +31.7\)] and \(+16.3\) [\(+7.5, +25.1\)]~points against non-isolated cores, isolated extended groups and other extended groups, respectively. The low-mass quenched-fraction contrasts in that order are \(-24.9\) [\(-41.9, -7.8\)], \(-2.7\) [\(-18.0, +12.6\)] and \(-12.2\) [\(-26.7, +2.2\)]~points. The difference between the isolation gaps in compact and extended configurations is \(-15.3\) [\(-37.5, +6.8\)]~points.
+
+\subsection{Central quartets}
+
+For each of the 764 parent groups we take the BGG and the three nearest eligible satellites, irrespective of HMCG membership. We also analyse the 622 ordinary groups alone. To extend the range of BGG luminosities we select another 436 Lim--Tempel groups outside the parent catalogue with the same redshift limits, at least four eligible members and \(r_{\rm BGG}\le14.77\), omitting group 3688 as before. For the additional satellites we use the SDSS reference catalogue before AGN exclusion, retaining valid MPA-JHU measurements (\(8\le\log_{10}(M_\star/\msun)\le12.5\), \(-25\le\log_{10}({\rm sSFR}/{\rm yr}^{-1})\le-5\)) and the same quenched boundary. For the tests in Table~\ref{tab:quartets} we fit the samples separately because the sSFR estimates and coverage differ between catalogues.
 
 For satellites below \(10^{10}\,\msun\) we fit a logistic model for quenching with three indicators. These denote passing the HMCG surface-brightness cut, passing local isolation and having \(D_4\ge 1.5\)~Mpc. We include log stellar mass and its square, BGG redshift and absolute magnitude, \(\log\Nelig\), and log projected distance to the BGG with a change of slope at 120~kpc and distances below 15~kpc set to 15~kpc. For each indicator in turn we average the predicted difference between one and zero over all measured satellites, holding the remaining variables fixed (Table~\ref{tab:quartets}). We use the same host-clustered errors as in Appendix~\ref{app:stat_conventions}.
+
+\paragraph{Halo adjustment with all available sSFRs.} For comparison with Sect.~\ref{sec:local}, we include satellites without a GZ1 class and restrict both catalogues to hosts that share no members with an HMCG. At fixed stellar mass, BGG redshift, halo mass, projected radius, host richness, quartet size, compactness and distance category \(D_4\), the isolated minus non-isolated contrast in low-mass quenched fraction is \(-3.1\) [\(-11.5, +5.2\)]~points in the main sample and \(-10.5\) [\(-18.8, -2.2\)]~points in the sample with fainter BGGs. The intervals overlap. We find no clear association with \(D_4\) in either sample (\(+1.0\) [\(-6.4, +8.3\)] and \(-5.2\) [\(-12.3, +2.0\)]~points).
 
 \begin{table}[!ht]
 \caption{Low-mass quenched fraction in central quartets.}
 \label{tab:quartets}
+\renewcommand{\arraystretch}{1.2}
 \centering
 \setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{lrrrr}
@@ -790,7 +953,7 @@ Sample & \(n/N\) & Compact & Isolated & Distant\\
 
 
 
-Parent & 726/494 & \(-4.6_{-11.8}^{+2.6}\) & \(-5.6_{-12.9}^{+1.6}\) & \(+0.047_{-6.7}^{+6.8}\)\\
+Parent & 726/494 & \(-4.6_{-11.8}^{+2.6}\) & \(-5.6_{-12.9}^{+1.6}\) & \(+0.05_{-6.7}^{+6.8}\)\\
 
 
 
@@ -809,9 +972,15 @@ Ordinary only & 570/296 & \(+0.6_{-10.2}^{+11.5}\) & \(-8.8_{-17.0}^{-0.6}\) & \
 \tablefoot{The counts \(n/N\) give satellites and contributing hosts. Adjusted differences in percentage points with nominal 95\% CIs refer to compactness, local isolation and \(D_4\ge 1.5\)~Mpc, respectively. Within each sample the second row excludes hosts sharing a member with an HMCG. The parent and additional samples are disjoint. Using the full three-magnitude range for neighbours in the additional sample gives \(-10.8_{-18.1}^{-3.4}\)~points for local isolation.}
 \end{table}
 
-\paragraph{Visibility of quenched satellites.} We estimate the limiting mass of a satellite at \(M_{r,\rm BGG}+3\) with the median \(\log_{10}(M_\star/L_r)=0.29\) in solar units of quenched eligible satellites at \(9.8\le\log_{10}(M_\star/\msun)\le10.8\) in the parent catalogue, using \(M_{r,\odot}=4.68\). Only 23/63 low-mass CG satellites and 41/123 matched-core satellites with a measured sSFR exceed this limit. Restricting the additional sample to the 331/688 satellites above it gives a local-isolation contrast of \(-14.3_{-27.9}^{-0.8}\)~points. This check illustrates the selection in luminosity. A single mass-to-light ratio cannot guarantee completeness in stellar mass.
+\paragraph{Aperture and neighbour origin.} Adding \(\log\bar d\) to the model for the additional groups gives \(-10.2\) [\(-17.3, -3.1\)]~points for local isolation. To distinguish the origins of neighbours within \(3R_G\), we replace the isolation indicator with four mutually exclusive categories. Of 363 contributing groups, 115 have no disqualifying neighbour, 52 have neighbours only from the same Lim host, 113 only from other hosts and 83 from both. Relative to the first category, the adjusted differences are \(+10.8\) [\(-0.8, +22.3\)], \(+9.7\) [\(+1.2, +18.2\)] and \(+11.4\) [\(+1.2, +21.7\)]~points, respectively. The difference between internal neighbours alone and external neighbours alone is poorly constrained (\(+1.1\) [\(-12.3, +14.4\)]~points).
+
+For Sect.~\ref{sec:local} we restrict the fits to ordinary hosts and retain \(\log\bar d\). We replace the BGG magnitude with \(\log M_{200{\rm c}}\) and use \(\log x\) for the radial term, with a change of slope at \(-0.5\) and a floor of 15~kpc on \(R\) before scaling. We convert the additional Lim masses using Eq.~(A.11) of Paper~I.
+
+\paragraph{Visibility of quenched satellites.} We estimate the limiting mass of a satellite at \(M_{r,\rm BGG}+3\) with the median \(\log_{10}(M_\star/L_r)=0.29\) in solar units of quenched eligible satellites at \(9.8\le\log_{10}(M_\star/\msun)\le10.8\) in the parent catalogue, using \(M_{r,\odot}=4.68\). Only 23/63 low-mass CG satellites and 41/123 matched-core satellites with a measured sSFR exceed this limit. Restricting the additional sample to the 331/688 satellites above it gives a local-isolation contrast of \(-14.3\) [\(-27.9, -0.8\)]~points. This check illustrates the selection in luminosity. A single mass-to-light ratio cannot guarantee completeness in stellar mass.
 
 \section{Whole groups and embedded configurations}\label{app:isolation}
+
+The 18 whole CGs have 25/58 satellites in class E, compared with 96/168 for the 57 embedded CGs. The 9 CGs without even a fainter companion have a median velocity dispersion of \(70\kms\), compared with \(174\kms\) for the 9 with only fainter companions and \(175\kms\) for embedded CGs. The two whole subsamples have similar median \(D_4\) (3.23 and 3.48~Mpc).
 
 \begin{figure*}
     \centering
@@ -820,22 +989,90 @@ Ordinary only & 570/296 & \(+0.6_{-10.2}^{+11.5}\) & \(-8.8_{-17.0}^{-0.6}\) & \
     \label{fig:isolation}
 \end{figure*}
 
-\paragraph{Additional host members.} Figure~\ref{fig:isolation} compares whole and embedded CGs with whole ordinary groups and disjoint cores. The adjusted gaps in the satellite E fraction are \(-13.6_{-25.8}^{-1.4}\) and \(-20.7_{-27.5}^{-13.9}\)~points, respectively, a difference of \(+7.1\)~points (95\% CI \([-6.9, +21.0]\)).
+\paragraph{Additional host members.} Figure~\ref{fig:isolation} compares whole and embedded CGs with whole ordinary groups and disjoint cores. The adjusted gaps in the satellite E fraction are \(-13.6\) [\(-25.8, -1.4\)] and \(-20.7\) [\(-27.5, -13.9\)]~points, respectively, a difference of \(+7.1\)~points (95\% CI \([-6.9, +21.0]\)).
 
-Whole and embedded CGs have median separations of 165 and 146~kpc, whereas whole ordinary groups are much more extended (440~kpc), with only 20 lying within the size range of the whole CGs (81--232~kpc). We match 206 of the 370 whole ordinary groups to configurations of the same multiplicity and similar size in richer hosts; of these, 205 pairs have classified satellites with stellar masses on both sides, while the same procedure yields 18 CG pairs. In a joint model for these pairs, the adjusted gaps are \(-9.8_{-22.8}^{+3.3}\)~points for CGs and \(-2.7_{-8.0}^{+2.7}\)~points for ordinary groups, differing by \(-7.1\)~points (95\% CI \([-21.2, +7.0]\)). The smaller gap for ordinary groups is consistent with a contribution from size, although pairing also changes which groups enter both samples.
+Whole and embedded CGs have median separations of 165 and 146~kpc, whereas whole ordinary groups are much more extended (440~kpc), with only 20 lying within the size range of the whole CGs (81--232~kpc). We match 206 of the 370 whole ordinary groups to configurations of the same multiplicity and similar size in richer hosts; of these, 205 pairs have classified satellites with stellar masses on both sides, while the same procedure yields 18 CG pairs. In a joint model for these pairs, the adjusted gaps are \(-9.8\) [\(-22.8, +3.3\)]~points for CGs and \(-2.7\) [\(-8.0, +2.7\)]~points for ordinary groups, differing by \(-7.1\)~points (95\% CI \([-21.2, +7.0]\)).
 
-\paragraph{Faint companions.} The lower E fraction of whole CGs is concentrated in the 9 that have no other member at all, with 9/28 E satellites and a median catalogue halo mass of \(10^{12.90}\,\msun\), whereas the 9 with fainter members only have 16/30 (\(10^{13.21}\,\msun\)), close to the E fraction of embedded CGs. Wholeness thus depends on how fainter members are treated. Requiring no other member at all in the host leaves 9 whole CGs and 102 whole ordinary groups, with adjusted gaps of \(-23.1\) and \(-20.8\)~points. This stricter definition depends on the detection of faint members, which falls with distance. The whole ordinary groups that it selects lie at a median redshift of 0.0406, against 0.0333 for those with fainter members only.
+\paragraph{Faint companions.} The lower E fraction of whole CGs is concentrated in the 9 that have no other member at all, with 9/28 E satellites and a median catalogue halo mass of \(10^{12.90}\,\msun\), whereas the 9 with fainter members only have 16/30 (\(10^{13.21}\,\msun\)), close to the E fraction of embedded CGs. Wholeness thus depends on how fainter members are treated. Excluding even fainter companions leaves 9 whole CGs, 66 embedded CGs, 102 whole ordinary groups and 126 disjoint cores (E fractions 32.1, 56.6, 29.0 and 55.3\%, respectively). The adjusted gaps are \(-23.1\) and \(-20.8\)~points, a difference of \(-2.3\)~points (95\% CI \([-15.8, +11.3]\)). The 268 ordinary groups with only fainter companions have 35.5\% E satellites. This stricter definition depends on the detection of faint members, which falls with distance. CGs with no additional members, only fainter companions or other eligible members have median redshifts of 0.0370, 0.0300 and 0.0367. Whole ordinary groups lie at 0.0406 and 0.0333 without and with fainter members, respectively.
 
 
-\paragraph{Other indicators.} Raw gaps (CGs and ordinary groups) are \(-19.9\) and \(-25.4\)~points for DS18, \(-13.7\) and \(-21.1\) for the S\'ersic class, and \(-10.4\) and \(-27.1\) for quenching. The group-weighted GZ1 difference of gaps is \(+5.6_{-10.5}^{+22.5}\)~points. Matching the multiplicity mix of whole CGs gives a whole ordinary-group E fraction of 33.3\%.
+\paragraph{Other indicators.} Raw gaps (CGs and ordinary groups) are \(-19.9\) and \(-25.4\)~points for DS18, \(-13.7\) and \(-21.1\) for the S\'ersic class, and \(-10.4\) and \(-27.1\) for quenching. The group-weighted GZ1 difference of gaps is \(+5.6\) [\(-10.5, +22.5\)]~points. Matching the multiplicity mix of whole CGs gives a whole ordinary-group E fraction of 33.3\%.
 
-\paragraph{Stricter definition.} Excluding even fainter companions leaves 9 whole CGs, 66 embedded CGs, 102 whole ordinary groups and 126 disjoint cores (E fractions 32.1, 56.6, 29.0 and 55.3\%, respectively). The adjusted difference of gaps is \(-2.3\)~points (95\% CI \([-15.8, +11.3]\)). The 268 ordinary groups with only fainter companions have 35.5\% E satellites. CGs with no additional members, only fainter companions or other eligible members have median redshifts of 0.0370, 0.0300 and 0.0367.
+\paragraph{Fixed aperture.} Within 200~kpc we use CG satellites and eligible satellites of all ordinary groups, retaining the original host classifications. Adjusting for stellar mass, redshift, log radius, BGG luminosity and halo mass gives a difference of gaps of \(-6.6\) [\(-24.2, +10.9\)]~points (37 classified satellites in whole CGs), or \(-22.3\) [\(-40.6, -3.9\)] under the stricter definition.
 
-\paragraph{Fixed aperture.} Within 200~kpc we use CG satellites and eligible satellites of all ordinary groups, retaining the original host classifications. Adjusting for stellar mass, redshift, log radius, BGG luminosity and halo mass gives a difference of gaps of \(-6.6_{-24.2}^{+10.9}\)~points (37 classified satellites in whole CGs), or \(-22.3_{-40.6}^{-3.9}\) under the stricter definition.
+\paragraph{Pairs at fixed size.} We retain the equal-multiplicity and 0.08~dex criteria of Appendix~\ref{app:sensitivity} without richness matching or absolute size caps, using complete pairs for both raw and adjusted gaps. Ordinary comparison cores come from 252 hosts with more than six eligible members, with median separations of 351 and 328~kpc across the 205 complete pairs. Raw gaps are \(-6.4\) [\(-12.1, -0.8\)]~points for ordinary groups and \(-11.3\) [\(-28.4, +5.3\)] for the 18 CG pairs.
 
-\paragraph{Pairs at fixed size.} We retain the equal-multiplicity and 0.08~dex criteria of Appendix~\ref{app:sensitivity} without richness matching or absolute size caps, using complete pairs for both raw and adjusted gaps. Ordinary comparison cores come from 252 hosts with more than six eligible members, with median separations of 351 and 328~kpc across the 205 complete pairs. Raw gaps are \(-6.4_{-12.1}^{-0.8}\)~points for ordinary groups and \(-11.3_{-28.4}^{+5.3}\) for the 18 CG pairs.
+The lower E fraction in whole CGs may reflect differences in the time satellites have spent in a group environment \citep{DiazGimenez+21,Wetzel+13}. The low velocity dispersion of the 9 CGs without any other catalogued member is suggestive, but it does not date their assembly.
+
+Although the gap in ordinary groups narrows after pairing in size and multiplicity, this comparison retains only 205 of the 370 whole groups and draws new comparison cores with larger separations. Size may contribute to the reduction but cannot be shown to be its only cause. Because the difference between the CG and ordinary-group gaps changes sign across the full sample, the paired sample, and the fixed-aperture check, we find no robust evidence that the association with additional members differs between compact and ordinary groups.
 
 \paragraph{Trends within CGs.} The E-class odds ratios per standard deviation of log size and log distance to the BGG at fixed mass and redshift are \(0.72\) (95\% CI \([0.58, 0.88]\)) and \(0.59\) (95\% CI \([0.45, 0.78]\)). Below \(\dbar=100\)~kpc the E counts are 21/31 in 11 CGs and 30/46 in 19 cores.
+
+\section{Tests at fixed halo mass and projected radius}\label{app:halo}
+
+Table~\ref{tab:halo_checks} compares morphology and quenching at low mass, with the same satellites for both outcomes in each row. Including projected radius brings the estimated early-type excess close to zero and increases the deficit in quenched satellites. Varying the centre or the units of radius has less effect.
+
+\begin{table}[!ht]
+\caption{Sensitivity of the low-mass halo comparison.}
+\label{tab:halo_checks}
+\renewcommand{\arraystretch}{1.2}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Comparison & \(n_{\rm CG}/n_{\rm ord}\) & \(\Delta{\rm E}\) & \(\Delta{\rm Q}\)\\
+\midrule
+
+No radius & 60/1023 & \(+5.6_{-5.4}^{+16.6}\) & \(-4.5_{-14.4}^{+5.4}\)\\
+
+Scaled radius & 60/1023 & \(-2.5_{-13.8}^{+8.9}\) & \(-14.2_{-24.3}^{-4.0}\)\\
+
+Radius in kpc & 60/1023 & \(-1.9_{-13.3}^{+9.5}\) & \(-13.9_{-24.1}^{-3.7}\)\\
+
+Lim centre & 60/1023 & \(-2.4_{-13.6}^{+8.7}\) & \(-11.8_{-21.9}^{-1.6}\)\\
+
+Add richness & 60/1023 & \(-1.0_{-12.2}^{+10.2}\) & \(-11.9_{-22.0}^{-1.9}\)\\
+
+CG quartets & 43/1023 & \(-4.0_{-17.0}^{+9.0}\) & \(-20.0_{-30.3}^{-9.8}\)\\
+
+Shared cells & 60/428 & \(-3.0_{-15.3}^{+9.4}\) & \(-14.8_{-25.8}^{-3.9}\)\\
+
+Direct matches & 54/248 & \(-3.7_{-16.3}^{+9.3}\) & \(-14.0_{-26.0}^{-2.0}\)\\
+\midrule
+
+
+DS18 & 55/537 & \(-7.2_{-19.6}^{+5.1}\) & \(-15.5_{-26.3}^{-4.6}\)\\
+
+
+S\'ersic & 60/645 & \(-11.5_{-20.7}^{-2.3}\) & \(-16.3_{-26.5}^{-6.2}\)\\
+\bottomrule
+\end{tabular}
+\tablefoot{Each row gives counts of distinct satellites and the CG minus ordinary differences in percentage points with nominal 95\% CIs. The reference model uses scaled radius (Table~\ref{tab:halo}). The last two rows replace GZ1 E with the DS18 early-type class and S\'ersic \(n_g>2.5\), respectively. We refit the quenching model on each corresponding sample.}
+\end{table}
+
+\paragraph{Choice of radius and centre.} The physical-radius model uses \(\log(R/{\rm kpc})\) in place of \(\log x\), including its product with log halo mass, with a change of slope at 2.2. The alternative centre is the luminosity-weighted Lim centre, with radius in units of \(r_{200{\rm c}}\). Keeping all 63 low-mass CG satellites with a measured sSFR gives \(-15.9\) [\(-25.9, -6.0\)]~points. Adding the GZ1 class to the model on the common sample gives \(-13.6\) [\(-21.6, -5.7\)]~points.
+
+\paragraph{Direct matching.} Within each stellar mass range we require absolute differences of at most 0.18~dex in stellar mass, 0.008 in BGG redshift, 0.25~dex in halo mass and 0.2~dex in projected \(x\). We order candidates by Euclidean distance in units of these tolerances and take the nearest one per ordinary host, up to ten hosts. Each CG satellite with at least three comparison hosts receives equal weight, shared equally among its controls. We allow reuse across targets. We draw independent unit exponential weights for all hosts 3999 times, sharing a host's weight across its satellites and re-normalising within each fixed comparison set. We report percentile intervals.
+
+The low-mass matches draw on 42 CGs and 194 ordinary hosts. The mean residual in \(\log x\) is \(-0.030\)~dex. For the 153 high-mass targets, the differences are \(+6.7\) [\(-2.1, +15.8\)]~points in E and \(+6.8\) [\(-1.3, +14.6\)]~points in quenched fraction.
+
+\paragraph{Halo cells.} In each stellar mass range, Fig.~\ref{fig:halo} uses a logistic fit per outcome with a separate intercept for the CGs and for each ordinary cell, and common coefficients for log stellar mass, its square and BGG redshift. Each ordinary cell is standardised to all measured CG satellites in the mass range. Some cells have few galaxies or cover only part of the CG mass and redshift range. The intervals are marginal and the cells share the CG reference. As a check on Table~\ref{tab:halo}, we instead retain only cells occupied by both samples and fit a common CG coefficient with one intercept per cell. Table~\ref{tab:halo_checks} gives the low-mass results. The corresponding high-mass quenching contrast is \(+7.8\) [\(+0.7, +14.9\)]~points.
+
+\paragraph{Mass dependence.} Moving the upper limit of the low-mass sample to \(\log M_\star=9.8\) or 10.2 gives \(-6.9\) [\(-16.6, +2.8\)] and \(-8.1\) [\(-16.3, +0.1\)]~points in quenched fraction, respectively. Using all masses, the interaction between CG membership and log stellar mass in the quenching model gives \(p = 0.09\). Allowing the gradients in log halo mass and log radius to vary linearly with log stellar mass gives \(p = 0.02\). These log-odds tests and the two-bin differences in fractions measure different aspects of the trend.
+
+\paragraph{Paired outcomes.} We propagate the covariance of the fitted contrasts across outcomes and mass ranges by summing their score contributions within each host before forming the joint sandwich covariance. We hold the CG covariates fixed. At low mass, the quenching contrast minus the E contrast is \(-11.7\) [\(-20.4, -3.0\)]~points in the halo model and \(-10.4\) [\(-22.0, +0.8\)]~points with direct matching.
+
+\section{Stellar mass dependence and the field reference}\label{app:field}
+
+\paragraph{Predictions for ordinary satellites.} For Fig.~\ref{fig:mass_field} we use a logistic model for each outcome, fitted to ordinary satellites only. We replace the quadratic in log stellar mass by a restricted cubic spline with knots at quantiles 0.05, 0.275, 0.5, 0.725 and 0.95 of the ordinary sample. We retain the BGG redshift, halo mass, radial terms and halo mass by radius interaction of Sect.~\ref{sec:stats}. We include a catalogue indicator and allow the slopes in log radius and log halo mass, and the difference between catalogues, to vary linearly with log stellar mass. Neither the knots nor the fit use the CG outcomes. We average the individual observed minus predicted differences in each mass bin.
+
+\paragraph{Field matching.} For each CG satellite we rank single-member groups by Euclidean distance in \((\log M_\star/0.1,z/0.004)\), using the BGG redshift for the CG. Of the nearest 600, we retain the first 60 with \(\log L_r\ge\log L_{r,\rm BGG}-1.2\) in the Lim catalogue. Every target has this many matches. The 11031 distinct matches may each contribute to several satellites. We weight the matches equally within each set. The 95th percentiles of the absolute differences in log stellar mass and redshift are 0.045~dex and 0.0018, respectively.
+
+\paragraph{Uncertainties.} The error bars in Fig.~\ref{fig:mass_field} are Wilson intervals for the effective number of CG satellites, given their host-clustered variance. The shading shows the uncertainty of the ordinary fit alone. For the differences from this fit we add the host-clustered variance of the mean residual in CGs to the variance propagated from the ordinary fit. Differences across bins retain the covariance from common CG hosts and fitted coefficients. For the field we hold the matches fixed, cluster the observed minus matched differences by CG host, and add the variance from the field sample. For this term we centre each matched outcome on its set mean and sum its weighted contributions over all uses of the same field galaxy before squaring. Intervals are pointwise.
+
+\paragraph{Selection checks.} In the pooled two-range model of Table~\ref{tab:replication}, moving the upper limit of the low-mass range to \(\log M_\star=9.8\) or 10.2 gives \(-12.8\) [\(-19.5, -6.0\)] and \(-9.2\) [\(-15.4, -3.0\)]~points in Q. Using the SDSS reference measurements throughout leaves 112 and 189 CG satellites in the lower and upper ranges. The contrasts are \(-16.2\) [\(-23.0, -9.3\)] and \(+7.9\) [\(+1.8, +14.0\)]~points, and the low-mass difference from the field is \(+4.1\)~points (95\% CI \([-2.3, +10.5]\)). Applying the visibility limit of Appendix~\ref{app:quartets} with \(\log(M_\star/L_r)=0.29\) gives \(-18.0\) [\(-39.8, +3.9\)]~points for 22 low-mass CG satellites in the main sample and \(-18.2\) [\(-30.7, -5.6\)]~points for 54 in the combined sample.
+
+\paragraph{Morphology on a common sample.} For the 52 low-mass CG satellites and 493 ordinary satellites in the main catalogue with all indicators, the halo contrasts are \(-1.3\) [\(-13.7, +11.2\)]~points for GZ1 E, \(-8.3\) [\(-20.9, +4.4\)] for DS18 early types, \(-9.7\) [\(-19.7, +0.3\)] for S\'ersic \(n_g>2.5\) and \(-11.9\) [\(-22.9, -1.0\)] for Q. The S\'ersic minus GZ1 contrast is \(-8.4\)~points (95\% CI \([-20.0, +3.2]\)). Adding the S\'ersic class to the quenching model gives \(-9.1\) [\(-18.6, +0.4\)]~points.
 
 \end{appendix}
 

@@ -13,6 +13,8 @@ import pandas as pd
 from . import analysis as A
 from . import models as M
 from .environment import environment
+from .halo import halo_comparison
+from .stellar_mass import mass_comparison
 from . import registry as R
 from .common import OUT, ROOT, SEED, Z_MAX, M_LIM, parent_catalogue
 
@@ -77,8 +79,14 @@ def main(argv=None):
     res["internal"] = A.internal_trends(P)
     print("isolation", round(time.time() - t0, 1), flush=True)
     res["hickson"], hick = A.hickson_criteria(P)
-    res["environment"], groups = environment(P, hick, args.rebuild_supplement)
+    res["environment"], groups, extra, quartets = environment(P, hick, args.rebuild_supplement)
     groups.to_csv(OUT / "environment.csv", index=False, float_format="%.8g")
+    res["halo"], cells = halo_comparison(P)
+    cells.to_csv(OUT / "halo_cells.csv", index=False, float_format="%.8g")
+    res["stellar_mass"], field, extension, inspection = mass_comparison(P, reg, extra, quartets)
+    field.to_csv(OUT / "mass_field.csv", index=False, float_format="%.9g")
+    extension.to_csv(OUT / "extension.csv", index=False, float_format="%.10g")
+    inspection.to_csv(OUT / "visual_check.csv", index=False, float_format="%.12g")
     res["mass_split"] = A.mass_split(P, boot)
     res["bpt"] = A.bpt_checks(P)
     res["identification"] = A.identification_losses(reg)

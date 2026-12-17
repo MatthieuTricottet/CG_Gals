@@ -21,6 +21,7 @@ from .common import (
     _ssfr_boundary, configuration_frame, hmcg_members, projected_kpc,
 )
 from .registry import LT_DEFAULT
+from ..sample_construction import lmass_200, r_200_kpc
 
 DISTANCE_MPC = 1.5
 EXTENDED_KPC = (400., 600.)
@@ -99,21 +100,38 @@ def _quartets(pc, neighbours):
     members = pc[pc.eligible].sort_values(["host", "r", "objid"]).groupby("host").head(4)
     q = configuration_frame(members.assign(unit=members.host))
     flags = H.measure(q, pc).set_index("host")
+    # Retain the full Lim sky search but remove other members of the same host.
+    external = H.measure(q, q).set_index("host")
+    internal = ~flags.isolated_host
+    outside = ~external.isolated
+    assert (flags.isolated == ~(internal | outside)).all()
+    flags["internal_only"] = internal & ~outside
+    flags["external_only"] = outside & ~internal
+    flags["both"] = internal & outside
     b = q[q.sat == 0].set_index("host")
-    s = q[q.sat == 1].join(flags[["compact", "isolated", "isolated_strict"]], on="host")
+    s = q[q.sat == 1].join(flags[["compact", "isolated", "isolated_strict", *NEIGHBOURS]], on="host")
     s["far"] = s.host.map(neighbours.D4) >= DISTANCE_MPC
     s["zb"] = s.host.map(b.z)
     s["logN"] = np.log10(s.Nelig)
     s["m2"] = (s.mass - 9.8)**2
     s["radius"] = np.log10(s.r.clip(lower=15) / 120)
     s["hinge"] = s.radius.clip(lower=0)
+    s["u"] = np.log10(s.r.clip(lower=15) / s.r200)
+    s["bend"] = (s.u + .5).clip(lower=0)
     return s
 
 
-def _quartet_effects(s, local="isolated"):
-    """Joint logit with three binary indicators, each contrasted over all fitted rows."""
+NEIGHBOURS = ["internal_only", "external_only", "both"]
+
+
+def _quartet_effects(s, local="isolated", *, size=False, split=False, halo=False):
+    """Average predicted differences, keeping the three neighbour classes exclusive."""
     cols = ["mass", "m2", "zb", "M_BGG", "logN", "radius", "hinge"]
-    flags = ["compact", local, "far"]
+    if size:
+        cols.append("ld")
+    if halo:
+        cols = ["mass", "m2", "zb", "halo", "logN", "u", "bend", "ld"]
+    flags = ["compact", "far", *NEIGHBOURS] if split else ["compact", local, "far"]
     v = s[s.mass < 10].dropna(subset=["Q", *cols, *flags])
     x = v[cols].to_numpy(float)
     z = np.column_stack([np.ones(len(v)), (x - x.mean(0)) / x.std(0), v[flags].to_numpy(float)])
@@ -122,14 +140,28 @@ def _quartet_effects(s, local="isolated"):
     cov = M.robust_cov(z, y, w, beta, v.host.to_numpy(), True)
     res = dict(hosts=s.host.nunique(), measured_hosts=v.host.nunique(), n=len(v),
                q=int(v.Q.sum()), covariates=cols, flags=flags)
+    gradients = {}
+    if split:
+        res["isolated_hosts"] = v[v.isolated].host.nunique()
     for col, flag in enumerate(flags, 1 + len(cols)):
         a, b = z.copy(), z.copy()
+        if flag in NEIGHBOURS:
+            a[:, -len(NEIGHBOURS):] = 0
+            b[:, -len(NEIGHBOURS):] = 0
         a[:, col], b[:, col] = 1, 0
         pa, pb = expit(a @ beta), expit(b @ beta)
         d = 100 * (pa - pb).mean()
         grad = 100 * ((pa * (1 - pa)) @ a - (pb * (1 - pb)) @ b) / len(v)
         margin = M.Z95 * np.sqrt(grad @ cov @ grad)
         res[flag] = dict(estimate=d, low=d - margin, high=d + margin)
+        if flag in NEIGHBOURS:
+            res[flag]["hosts"] = v[v[flag]].host.nunique()
+            gradients[flag] = grad
+    if split:
+        delta = res["internal_only"]["estimate"] - res["external_only"]["estimate"]
+        grad = gradients["internal_only"] - gradients["external_only"]
+        margin = M.Z95 * np.sqrt(grad @ cov @ grad)
+        res["inside_minus_outside"] = dict(estimate=delta, low=delta - margin, high=delta + margin)
     return res
 
 
@@ -170,6 +202,21 @@ def _crossed(arms, neighbours):
                 }
             models[name] = result
         results[measure] = models
+    # Use the same objects for morphology and quenching within each mass bin.
+    joint = u[u.sat == 1].dropna(subset=["E", "Q", *BASE])
+    results["paired"] = {}
+    for label, subset in [("low", joint[joint.mass < 10]), ("high", joint[joint.mass >= 10])]:
+        estimates = {}
+        for outcome in ("E", "Q", "fixed_E"):
+            y, cols = ("Q", BASE + ["E"]) if outcome == "fixed_E" else (outcome, BASE)
+            estimates[outcome] = M.four_arm_adjusted(
+                subset, cols, y, arms=ARMS, labels=list(DIFFERENCES),
+                contrasts=np.array(list(DIFFERENCES.values())), reference=(0,))
+        estimates["observed"] = {
+            ARMS[i]: dict(n=len(t), hosts=t.host.nunique(), E=int(t.E.sum()), Q=int(t.Q.sum()))
+            for i, t in subset.groupby("arm")
+        }
+        results["paired"][label] = estimates
     return results, groups
 
 
@@ -178,7 +225,14 @@ def environment(P, hick, rebuild=False):
     extra = supplementary_hosts(P.pc, rebuild)
     # Ten numbered header lines plus one continuation in the SDSS(L) group file.
     groups = pd.read_csv(DATA / "SDSS(L) group.dat", sep=r"\s+", skiprows=11, header=None,
-                         usecols=[0, 2, 3, 4, 6], names=["host", "ra", "dec", "z", "nt"])
+                         usecols=[0, 2, 3, 4, 5, 6], names=["host", "ra", "dec", "z", "mh", "nt"])
+    # Convert the Lim log mass in solar masses / h as in Paper I, Eq. A11.
+    lm180 = groups.set_index("host").mh - np.log10(COSMO.h)
+    assert np.allclose(P.pc.logM_180, P.pc.host.map(lm180))
+    means = extra.groupby("host").z.mean()
+    mass = {h: lmass_200(lm180[h], z) for h, z in means.items()}
+    extra["halo"] = extra.host.map(mass)
+    extra["r200"] = extra.host.map({h: r_200_kpc(mass[h], z) for h, z in means.items()})
     d = neighbour_distances(groups.set_index("host", verify_integrity=True), set(P.pc.host) | set(extra.host))
     distant = d.index[d.D4 >= DISTANCE_MPC]
     cg_flags = pd.concat([hick["cg_whole"], hick["cg_embedded"]])
@@ -198,6 +252,21 @@ def environment(P, hick, rebuild=False):
     selected = S.QuotaSelector(subset, S.geometry_targets(cg_far), "NTX").select()
     core = S.members_of(P.pool, selected)
     out, table = _crossed([cg, core, extended[isolated], extended[~isolated]], d)
+    apertures = pd.concat([a[["host", "rg_arcsec", "isolated", "isolated_host"]]
+                           for a in (cg_flags, selected, wide_flags)]).set_index(
+        "host", verify_integrity=True)
+    assert table.host.isin(apertures.index).all()
+    table["isolated"] = table.host.map(apertures.isolated)
+    table["internal_veto"] = ~table.host.map(apertures.isolated_host)
+    assert table.isolated.eq(table.arm.isin(["cg", "extended_iso"])).all()
+    z = P.pc.groupby("host").Yang_z_CMB_group.first().reindex(table.host).to_numpy()
+    r200 = P.pc.groupby("host").r200.first().reindex(table.host).to_numpy()
+    angle = np.deg2rad(3 * table.host.map(apertures.rg_arcsec).to_numpy() / 3600.)
+    table["isolation_kpc"] = angle * COSMO.angular_diameter_distance(z).to_value("kpc")
+    table["isolation_scaled"] = table.isolation_kpc / r200
+    for key, t in table.groupby("arm"):
+        out["groups"][key].update(isolation_kpc=t.isolation_kpc.median(), isolation_scaled=t.isolation_scaled.median(),
+                                  external_only=int((~t.isolated & ~t.internal_veto).sum()))
     out["selection"] = dict(
         d_min=DISTANCE_MPC, size_kpc=EXTENDED_KPC, catalog_size=len(groups),
         distant_cg=cg_far.host.nunique(), wide=wide.host.nunique(), distant_wide=extended.host.nunique(),
@@ -232,6 +301,11 @@ def environment(P, hick, rebuild=False):
         "additional_ordinary": _quartet_effects(supplement[~supplement.touch_hmcg]),
         "additional_strict": _quartet_effects(supplement, "isolated_strict"),
     }
+    out["neighbours"] = {}
+    for key, s in [("parent", parent), ("additional", supplement)]:
+        out["neighbours"][key] = dict(size=_quartet_effects(s, size=True),
+                                      classes=_quartet_effects(s, size=True, split=True),
+                                      ordinary_halo=_quartet_effects(s[~s.touch_hmcg], halo=True))
     # Visibility at a typical passive M/L, an illustration of luminosity selection
     # rather than a hard stellar-mass completeness limit.
     passive = P.pc[P.pc.eligible & (P.pc.rank_M > 1) & P.pc.Q.eq(1) & P.pc.mass.between(9.8, 10.8)]
@@ -244,4 +318,6 @@ def environment(P, hick, rebuild=False):
         out["visibility"][label] = dict(n=len(low), visible=int(visible.sum()))
         if label == "additional":
             out["quartets"]["visible"] = _quartet_effects(low[visible])
-    return out, table
+    # Keep the selected quartet members and flags intact for the extension.
+    # No measurement cut has been made on these frames.
+    return out, table, extra, (parent, supplement)
