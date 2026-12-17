@@ -113,7 +113,16 @@ def _cells(t, radius, edges):
     indicators.index = u.index
     u = u.join(indicators)
     same = {y: M.fit(u, y, MASS_Z + list(indicators.columns)) for y in ("E", "Q")}
-    return rows, same
+    return rows, same, predictions["Q"]
+
+
+def _cell_quenching_rise(low, high):
+    """Compare the two mass ranges, pairing contributions from shared hosts."""
+    # In both fits the CG reference comes first, then cells in halo/radius order.
+    cg, *ordinary = [_difference(h, l) for h, l in zip(high, low, strict=True)]
+    intervals = [_interval(_difference(cg, cell)) for cell in ordinary]
+    return dict(cg=cg[0], ordinary=[cell[0] for cell in ordinary],
+                n_including_zero=sum(ci["low"] <= 0 <= ci["high"] for ci in intervals))
 
 
 def _match_indices(a, b):
@@ -170,7 +179,7 @@ def halo_comparison(P):
     both = satellites_all.dropna(subset=["E", "Q", *SCALED]).copy()
     out = dict(n_ordinary=int((satellites_all.cg == 0).sum()), halo_edges=LOG_HALO_EDGES,
                radius_edges=RADIUS_EDGES, calipers=CALIPERS, draws=DRAWS)
-    pairs, grid = {}, []
+    pairs, grid, cell_q = {}, [], {}
     for label, t in [("low", both[both.mass < 10]), ("high", both[both.mass >= 10])]:
         a, b = t[t.cg == 1], t[t.cg == 0]
         results = dict(n=len(a), hosts=a.host.nunique(), controls=len(b), control_hosts=b.host.nunique(),
@@ -188,10 +197,14 @@ def halo_comparison(P):
             u = t[(t.cg == 0) | (t.n == 4)] if name == "quartets" else t
             results[name] = {y: M.fit(u, y, covariates) for y in ("E", "Q")}
         for radius, edges in RADIUS_EDGES.items():
-            cells, same = _cells(t, radius, edges)
+            cells, same, cell_q[label, radius] = _cells(t, radius, edges)
             grid.extend(dict(mass_bin=label, **row) for row in cells)
             results["same_cell"][radius] = same
         out[label] = results
+    out["cell_rise"] = {
+        radius: _cell_quenching_rise(cell_q["low", radius], cell_q["high", radius])
+        for radius in RADIUS_EDGES
+    }
     out["high_minus_low"] = {
         y: _interval(_difference(pairs["high", y], pairs["low", y])) for y in ("E", "Q", "Q_minus_E")
     }

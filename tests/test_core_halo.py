@@ -74,3 +74,23 @@ def test_cells_partition_both_samples_but_share_reference(comparison):
             np.testing.assert_allclose(cells[y+"_cg"] - cells[y+"_ordinary"], cells[y+"_estimate"], atol=1.e-5)
             assert (cells[y+"_low"] < cells[y+"_estimate"]).all()
             assert (cells[y+"_high"] > cells[y+"_estimate"]).all()
+
+
+@pytest.mark.parametrize("radius,n_including_zero", [("scaled", 7), ("kpc", 6)])
+def test_quenching_rise_by_cell(comparison, radius, n_including_zero):
+    galaxies, stored = comparison
+    grid = pd.read_csv(OUT / "halo_cells.csv")
+    rates = grid[grid.radius == radius].pivot(
+        index=["halo_bin", "radius_bin"], columns="mass_bin", values="Q_ordinary")
+    cg = galaxies[galaxies.cg == 1]
+    rise = stored["cell_rise"][radius]
+    assert rise["cg"] == pytest.approx(100 * (cg.Q[cg.mass >= 10].mean() - cg.Q[cg.mass < 10].mean()))
+    np.testing.assert_allclose(rise["ordinary"], rates.high - rates.low, atol=1.e-5)
+    assert rise["n_including_zero"] == n_including_zero
+
+
+def test_cell_rise_pairs_shared_hosts():
+    # A shift common to the two CG mass bins cancels before computing the interval.
+    low = [(20., pd.Series({1: 10.})), (30., pd.Series({2: 1.}))]
+    high = [(70., pd.Series({1: 10.})), (75., pd.Series({3: 1.}))]
+    assert halo._cell_quenching_rise(low, high)["n_including_zero"] == 0
