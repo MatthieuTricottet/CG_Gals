@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 from scipy.special import expit
-from . import halo as H, models as M
+from . import halo as H, models as M, within_cg
 from .common import COSMO, DATA, DELTA_MAG, M_LIM, hmcg_members, _ssfr_boundary
 from .hickson import C_KMS, lim_catalogue
 
@@ -19,7 +19,6 @@ KNOTS = [0.05, 0.275, 0.5, 0.725, 0.95]
 N_FIELD, CANDIDATES = 60, 600
 # Mass ranges of published comparisons, made without matching projected radius.
 PUBLISHED = {"below_10": (-np.inf, 10.0), "10_to_10.5": (10.0, 10.5), "below_10.5": (-np.inf, 10.5)}
-LOG_ML = 0.29  # Rounded illustrative value of Appendix F.
 
 
 def _sdss(frame, sdss):
@@ -28,6 +27,7 @@ def _sdss(frame, sdss):
     x["mass"] = x.objid.map(sdss.lgm.where(sdss.lgm.between(8, 12.5)))
     x["m2"] = (x.mass - 10.5) ** 2
     ss = x.objid.map(sdss.sSFR)
+    x["lssfr"] = ss
     x["Q"] = np.where(
         x.mass.notna() & ss.between(-25, -5),
         (ss <= _ssfr_boundary()(x.mass.fillna(10))).astype(float),
@@ -65,7 +65,7 @@ def _catalogues(P, reg, extra, sdss):
         [P.pc[P.pc.rank_M == 1], extra.sort_values(["host", "M_r", "objid"]).drop_duplicates("host")],
         ignore_index=True,
     ).set_index("host", verify_integrity=True)
-    spec = ["objid", "host", "M_BGG", "r", "r200", "halo", "mass", "Q", "E", "Nelig", "cg", "sat", "z", "zbg"]
+    spec = ["objid", "host", "M_BGG", "r", "r200", "halo", "mass", "Q", "E", "Nelig", "cg", "sat", "z", "zbg", "lssfr"]
     b = extra[
         extra.eligible
         & (extra.objid != extra.host.map(first.objid))
@@ -95,9 +95,10 @@ def _catalogues(P, reg, extra, sdss):
         faint=selected.M1.max(),
         ctrl_hosts=extra.loc[~extra.touch_hmcg, "host"].nunique(),
         eligible=int(gal.sat.sum()),
+        ordinary_satellites=int((b.cg == 0).sum()),
     )
     gal = _sdss(gal, sdss)
-    return meta, gal, common, uniform, first, a
+    return meta, gal, common, uniform, first, a, all_sat.dropna(subset=["Q", *COMBINED])
 
 
 def _diff(t, y, cols):
@@ -167,6 +168,29 @@ def _velocities(t):
     return out
 
 
+def _direct_support(t, iso):
+    """Use exactly the same CG targets for two direct ordinary comparisons."""
+    result, shared = {}, set()
+    for key, flag in [("main", 0), ("extension", 1)]:
+        result[key] = {}
+        for side, high in [("low", False), ("high", True)]:
+            v = t[(t.extra == flag) & (t.mass.ge(10) == high)]
+            ordinary = v[v.cg == 0]
+            restricted = ordinary[ordinary.host.map(iso)]
+            cg = v[v.cg == 1]
+            targets, _ = H._match_indices(cg, restricted)
+            common = pd.concat([cg.iloc[targets], ordinary], ignore_index=True)
+            row = dict(
+                all=H._matching(v),
+                same_targets=H._matching(common),
+                isolated=H._matching(common[(common.cg == 1) | common.host.map(iso)]),
+            )
+            assert row["same_targets"]["n"] == row["isolated"]["n"] == len(targets)
+            shared.update(cg.iloc[targets].objid)
+            result[key][side] = row
+    return result, shared
+
+
 def _ordinary_isolation(t, quartets, dn4000):
     flags = pd.concat(
         [x[["objid", "host", "ld", "isolated", "compact", "far", "bend", "u"]] for x in quartets]
@@ -194,6 +218,9 @@ def _ordinary_isolation(t, quartets, dn4000):
     assert t.host.isin(iso.index).all()
     isolated = t[(t.cg == 1) | t.host.map(iso)]
     results["isolated_hosts"] = _contrasts(isolated, COMBINED)
+    results["direct"], shared = _direct_support(t, iso)
+    strict = pd.concat(quartets).groupby("host").isolated_strict.first()
+    results["strict_rich"] = _contrasts(t[(t.cg == 1) | t.host.map(strict)], COMBINED + ["logN"])
     # The same CG satellites against isolated hosts minus against all ordinary hosts.
     results["isolated_shift"] = {
         key: {
@@ -210,7 +237,7 @@ def _ordinary_isolation(t, quartets, dn4000):
         key: M.fit(v[(v.mass >= 10) & (v.Q == 1)].assign(dn4000=v.objid.map(dn4000)), "dn4000", H.SCALED)
         for key, v in [("all", t), ("isolated", isolated)]
     }
-    return results
+    return results, shared
 
 
 def _morphology(a):
@@ -346,13 +373,14 @@ def field_bins(sample, tag, first, sing, lim):
         mass_p95=np.quantile(abs(a.mass.to_numpy()[I] - sing.mass.to_numpy()[idx]), 0.95),
         redshift_p95=np.quantile(abs(a.zbg.to_numpy()[I] - sing.z.to_numpy()[idx]), 0.95),
     )
+    influences = {}
     for y in ["Q", "E"]:
-        beta = M.glm(X, b[y].to_numpy(), np.ones(len(b)))
+        model, influences[y] = within_cg.ordinary_prediction(X, Z, b, y)
+        a["p" + y] = model
         contrasts = {}
         field_scores = {}
         separate = {"main": {}, "extension": {}}
-        model = expit(Z @ beta)
-        cov = M.robust_cov(X, b[y].to_numpy(), np.ones(len(b)), beta, b.host.to_numpy(), True)
+        cov = influences[y].T @ influences[y]
         field = sing[y].to_numpy()
         matched = np.bincount(I, weights=field[idx]) / matches
         broad = [("low", -np.inf, 10.0), ("high", 10.0, np.inf)]
@@ -441,15 +469,15 @@ def field_bins(sample, tag, first, sing, lim):
             summary[y]["change" if upper == "high" else "adjacent"] = dict(
                 estimate=dh - dl, low=dh - dl - margin, high=dh - dl + margin
             )
-    return summary, pd.DataFrame(out)
+    return summary, pd.DataFrame(out), (a, Z, influences)
 
 
-def mass_comparison(P, reg, extra, quartets):
+def mass_comparison(P, reg, extra, quartets, log_ml):
     sdss = pd.read_pickle(DATA / "processed_sample.pkl")["SDSS_withAGN"].set_index(
         "objid", verify_integrity=True
     )
-    meta, gal, t, uniform, first, parent = _catalogues(P, reg, extra, sdss)
-    out = {"selection": meta, "log_ml": LOG_ML}
+    meta, gal, t, uniform, first, parent, available = _catalogues(P, reg, extra, sdss)
+    out = {"selection": meta, "log_ml": log_ml}
     for key, v, cols in [
         ("main", t[t.extra == 0], H.SCALED),
         ("extension", t[t.extra == 1], H.SCALED),
@@ -457,22 +485,45 @@ def mass_comparison(P, reg, extra, quartets):
         ("uniform", uniform, COMBINED),
     ]:
         out[key] = _contrasts(v, cols)
-        visible = v[(v.mass < 10) & (v.mass >= (4.68 - v.M_BGG - DELTA_MAG) / 2.5 + LOG_ML)]
+        visible = v[(v.mass < 10) & (v.mass >= (4.68 - v.M_BGG - DELTA_MAG) / 2.5 + log_ml)]
         out[key]["visible"] = M.fit(visible, "Q", cols, min_arm=8)
     out["continuous"] = M.mass_interaction(t, "Q", COMBINED)
     out["cuts"] = {str(cut): M.fit(t[t.mass < cut], "Q", COMBINED) for cut in (9.8, 10.2)}
     out["radius"] = _radius(t)
     out["velocity"] = _velocities(t)
-    out["isolation"] = _ordinary_isolation(t, quartets, parent.set_index("objid").dn4000)
+    out["isolation"], shared = _ordinary_isolation(t, quartets, parent.set_index("objid").dn4000)
     out["morphology"], cases = _morphology(parent)
     out["classes"] = _spirals(t[t.mass < 10])
     lim = lim_catalogue()
     sing = _singletons(sdss, lim)
-    out["field"], cells = field_bins(t, "both", first, sing, lim)
-    out["field_uniform"], check = field_bins(uniform, "same_SDSS", first, sing, lim)
+    out["field"], cells, fit = field_bins(t, "both", first, sing, lim)
+    out["within_cg"], targets = within_cg.comparisons(*fit)
+    targets["matched_isolated"] = targets.objid.isin(shared)
+    out["field_uniform"], check, _ = field_bins(uniform, "same_SDSS", first, sing, lim)
+    # Restrict the ordinary fit to hosts represented on both sides of the split.
+    ordinary = t[t.cg == 0]
+    mixed = ordinary.mass.ge(10).groupby(ordinary.host).transform("nunique").eq(2)
+    both = ordinary[mixed]
+    a = fit[0].copy()
+    mat = _design(pd.concat([a, both]), both)
+    z, x = mat[: len(a)], mat[len(a) :]
+    influences = {}
+    for y in ("Q", "E"):
+        a["p" + y], influences[y] = within_cg.ordinary_prediction(x, z, both, y)
+    out["within_cg"]["mixed_reference"] = within_cg.comparisons(a, z, influences)[0]["paired"]
+    # Reclassify on the original sSFR measurements. Dropping the GZ1 requirement
+    # instead changes the eligible population and only supports the Q comparison.
+    assert np.array_equal(t.Q, t.lssfr <= _ssfr_boundary()(t.mass))
+    out["fixed_ssfr"] = _contrasts(t.assign(Q=t.lssfr.le(-11).astype(float)), COMBINED)
+    out["available_ssfr"] = {}
+    qs = []
+    for side, frame in [("low", available[available.mass < 10]), ("high", available[available.mass >= 10])]:
+        qs.append(_diff(frame, "Q", COMBINED))
+        out["available_ssfr"][side] = dict(n=int(frame.cg.sum()), **H._interval(qs[-1]))
+    out["available_ssfr"]["change"] = H._interval(H._difference(qs[1], qs[0]))
     # Share of the low-mass CG satellites that would have to be projected field
     # galaxies, beyond those in ordinary groups, to produce the whole deficit.
     low = out["field"]["Q"]["low"]
     out["velocity"]["interlopers"] = (low["ordinary"] - low["cg"]) / (low["ordinary"] - low["field"])
     keep = ["unit", "host", "objid", "sat", "M_BGG", "M_r", "z", "mass", "Q", "E", "halo", "r", "r200"]
-    return out, pd.concat([cells, check], ignore_index=True), gal[keep], cases
+    return out, pd.concat([cells, check], ignore_index=True), gal[keep], cases, targets

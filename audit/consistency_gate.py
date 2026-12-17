@@ -21,6 +21,7 @@ Exit code 0 = gate passed. Used by tests/test_consistency_gate.py.
 
 from __future__ import annotations
 
+from decimal import Decimal, ROUND_HALF_UP
 import json
 import os
 import re
@@ -113,7 +114,16 @@ def check_sample_counts(tex: str) -> None:
         fail("fainter CGs overlap the main catalogue")
     paired = pd.concat([cg, extra]).dropna(subset=["mass", "E", "Q"])
     paired = paired[paired.sat == 1]
+    audit = pd.read_csv(os.path.join(BASE, "output", "cores", "within_cg.csv"))
+    if not audit.objid.is_unique or set(audit.objid) != set(paired.objid):
+        fail("within-CG satellite IDs differ from those in the main and additional catalogues")
+    mixed = paired[paired.mass.ge(10).groupby(paired.host).transform("nunique").eq(2)]
+    low_active = set(mixed.loc[(mixed.mass < 10) & (mixed.Q == 0), "host"])
+    high_quenched = set(mixed.loc[(mixed.mass >= 10) & (mixed.Q == 1), "host"])
+    hosts = sample["within_cg"]["paired"]
     counts = {
+        "CGs with both mass ranges": (mixed.host.nunique(), hosts["hosts"]),
+        "CGs with both populations": (len(low_active & high_quenched), hosts["coexist"]),
         "fainter CGs": (extra.host.nunique(), sample["selection"]["hosts"]),
         "additional satellites": (extra.sat.sum(), sample["selection"]["eligible"]),
         "paired CG satellites": (len(paired), sample["continuous"]["n_cg"]),
@@ -137,83 +147,65 @@ def check_sample_counts(tex: str) -> None:
 def check_headline_traceability(tex: str) -> None:
     res = json.load(open(CORES))
 
-    def expect_signed(model, label):
-        if model is None:
-            return
-        for key in ["estimate", "low", "high"]:
-            formatted = f"{model[key]:+.1f}"
-            if formatted not in tex:
-                fail(f"{label} {key} = {formatted} (cores results) not found in paper.tex")
-                return
-        ok(f"{label} = {model['estimate']:+.1f} traces to output/cores/results.json")
+    def expect_signed(model, label, digits=1):
+        # Check the ordered triple in one passage/row, rather than allowing
+        # unrelated occurrences of each endpoint anywhere in the manuscript.
+        quantum = Decimal(1).scaleb(-digits)
+        values = [
+            format(Decimal(str(model[key])).quantize(quantum, rounding=ROUND_HALF_UP), "+f")
+            for key in ("estimate", "low", "high")
+        ]
+        triple = f"{values[0]} [{values[1]}, {values[2]}]"
+        if triple not in clean:
+            fail(f"{label} = {triple} missing from paper.tex")
+        else:
+            ok(f"{label} = {triple}")
 
+    clean = re.sub(r"\s+", " ", re.sub(r"\\[(), ]", " ", tex))
     ladder = res["ladder"]["models"]
-    expect_signed(ladder["cg75_broad"], "CG vs broad cores, satellite E")
-    expect_signed(ladder["cg75_cores"], "CG vs matched cores, satellite E")
-    expect_signed(ladder["cg75_cores_context"], "CG vs matched cores with host context")
-    expect_signed(res["ladder"]["bootstrap"]["broad_to_cores"], "broad-to-cores change")
-    expect_signed(ladder["cg75_same_hosts_4"], "quartets of the selected hosts")
-    expect_signed(ladder["cg75_same_hosts_4_context"], "quartets of the selected hosts, context")
-    for key in ["broad_to_same_hosts_4", "same_hosts_4_to_cores"]:
-        expect_signed(res["ladder"]["bootstrap"][key], key)
-    iso = res["isolation"]["adjusted"]["mass_z"]["contrasts"]
-    expect_signed(iso["cg_whole_minus_other"], "whole minus embedded CGs (mass, z)")
-    expect_signed(iso["interaction"], "isolation difference of gaps (mass, z)")
-    matched = res["isolation"]["paired_adjusted"]["contrasts"]
-    expect_signed(matched["interaction"], "isolation difference of gaps on complete pairs")
-    for key in ["rg_pairs", "cg_pairs"]:
+    for key in ("cg75_broad", "cg75_cores", "cg75_same_hosts_4"):
+        expect_signed(ladder[key], "early types, " + key)
+    for key in ("rg_pairs", "cg_pairs"):
         pair = res["isolation"][key]
         model = pair["adjusted_mass_z"]
         if (pair["n_whole"], pair["n_partial"]) != (model["n_cg"], model["n_ctrl"]):
             fail(f"{key} uses different satellites for raw and adjusted estimates")
-        expect_signed(pair, key + " raw gap")
-    mult = res["multiplicity"]
-    expect_signed(mult["quartets"]["E"], "CG quartets vs separately matched core quartets")
-    expect_signed(mult["richer"]["E"], "richer CGs vs separately matched richer cores")
-    for key in ["richer_minus_quartets", "richer_minus_quartets_context"]:
-        expect_signed(mult[key], key)
-    if mult["n_boot"] != res["ladder"]["n_boot"]:
+    if res["multiplicity"]["n_boot"] != res["ladder"]["n_boot"]:
         fail("multiplicity does not use the common host bootstrap")
-    hk = res["hickson"]
-    expect_signed(hk["matched_isolated"]["E"], "CG vs isolated matched cores")
-    expect_signed(hk["matched_isolated"]["E_context"], "CG vs isolated matched cores, context")
-    expect_signed(res["mass_split"]["low"]["Q"], "quenched fraction below 10^10 Msun")
-    environment = res["environment"]
-    for mass in ("low", "high"):
-        for y in ("E", "Q"):
-            expect_signed(res["halo"][mass][y], f"halo comparison, {mass} mass, {y}")
-            contrasts = environment["paired"][mass][y]["contrasts"]
-            for other in ("cg_core", "cg_extended_iso"):
-                expect_signed(contrasts[other], f"paired satellites, {mass} mass, {y}, {other}")
-    expect_signed(res["halo"]["low"]["matched"]["Q"], "directly matched low-mass satellites")
+
     stellar = res["stellar_mass"]
-    for catalogue in ("main", "extension", "combined"):
+    for catalogue in ("main", "extension"):
         for term in ("low", "high", "change"):
             expect_signed(stellar[catalogue][term]["Q"], f"stellar mass, {catalogue}, {term}")
-    field = stellar["field"]["Q"]
-    for mass in ("low", "high"):
-        row = field[mass]
+        for mass, row in stellar["isolation"]["direct"][catalogue].items():
+            for sample in ("same_targets", "isolated"):
+                expect_signed(row[sample]["Q"], f"common targets, {catalogue}, {mass}, {sample}")
+    for arm in ("low", "high"):
+        row = stellar["field"]["Q"][arm]
         expect_signed(dict(estimate=row["field_d"], low=row["field_lo"], high=row["field_hi"]),
-                      f"CG minus field, {mass} mass")
-    expect_signed(field["change"], "change vs smooth ordinary prediction")
-    expect_signed(field["field_change"], "change vs single-member groups")
-    expect_signed(stellar["isolation"]["both"]["difference"], "paired local-isolation Q minus E")
-    for term, y in [("low", "Q"), ("high", "Q"), ("high", "E"), ("change", "Q")]:
-        expect_signed(stellar["isolation"]["isolated_hosts"][term][y], f"isolated ordinary hosts, {term}, {y}")
-    for mass, row in stellar["radius"].items():
-        expect_signed(row["without"], f"quenching without radial terms, {mass}")
-    for half in ("slow", "fast"):
-        expect_signed(stellar["velocity"][half], f"quenching, {half} half of the low-mass satellites")
-    for name in ("parent", "additional"):
-        model = environment["neighbours"][name]["ordinary_halo"]
-        for term in ("isolated", "far"):
-            expect_signed(model[term], f"ordinary quartets, {name}, {term}")
-    for key in ("E", "low_Q"):
-        for comparison in ("cg_core", "cg_extended_iso", "cg_extended_other"):
-            expect_signed(environment[key]["base"]["contrasts"][comparison], f"{key}, {comparison}")
-    expect_signed(environment["low_Q"]["base"]["contrasts"]["interaction"], "local isolation difference of gaps")
-    expect_signed(environment["quartets"]["additional"]["isolated"], "local isolation in additional quartets")
-    expect_signed(res["bpt"]["strong_high"]["composite"], "massive composite strong emitters")
+                      f"CG minus field, {arm} mass")
+        expect_signed(res["mass_split"][arm]["Q"], f"matched cores, {arm} mass")
+    for y in ("Q", "E"):
+        expect_signed(stellar["field"][y]["change"], f"change vs smooth prediction, {y}")
+    for key in ("slow", "fast"):
+        expect_signed(stellar["velocity"][key], f"velocity, {key}")
+    for key in ("main", "combined"):
+        expect_signed(stellar[key]["visible"], f"visibility, {key}")
+    for key, row in stellar["radius"].items():
+        expect_signed(row["without"], f"quenching without radial terms, {key}")
+    for arm, y in (("low", "Q"), ("high", "Q"), ("high", "E")):
+        expect_signed(stellar["isolation"]["isolated_hosts"][arm][y], f"isolated hosts, {arm}, {y}")
+    expect_signed(stellar["isolation"]["both"]["difference"], "local isolation Q minus E")
+    expect_signed(stellar["isolation"]["isolated_shift"]["low"]["Q"], "change of reference")
+    expect_signed(stellar["morphology"]["active"], "sSFR among star-forming galaxies", 3)
+    expect_signed(stellar["fixed_ssfr"]["low"]["Q"], "fixed threshold")
+    expect_signed(stellar["available_ssfr"]["low"], "all measured sSFRs")
+    paired = stellar["within_cg"]
+    for term in ("low", "high", "change"):
+        expect_signed(paired["paired"]["Q"][term], "within CGs, " + term)
+    for key in ("paired", "satellites"):
+        expect_signed(paired[key]["Q_minus_E"]["change"], "Q minus E, " + key)
+    hk = res["hickson"]
     for name in ("cg_whole", "cg_embedded", "cores"):
         if hk[name]["n"] < hk[name]["isolated"] or hk[name]["isolated"] < hk[name]["isolated_strict"]:
             fail(f"HMCG isolation counts are inconsistent for {name}")
@@ -222,13 +214,6 @@ def check_headline_traceability(tex: str) -> None:
         fail("isolated-core count not quoted in paper.tex")
     else:
         ok(f"{cores['isolated']} of {cores['n']} matched cores pass the HMCG isolation test")
-    props = {(r["comparison"], r["key"], r["pop"]): r for r in res["properties"]["rows"]}
-    for key in ("ell", "s0"):
-        for comp in ("cores", "broad"):
-            expect_signed(props[(comp, key, "sat")], f"DS18 {key} vs {comp}")
-    for key in ("0", "1"):
-        expect_signed(res["sensitivity"]["richness_pairs"][key]["E"], "direct richness matching, tolerance " + key)
-    expect_signed(res["sensitivity"]["richness_capped"]["8"]["E"], "cores in hosts with Nelig <= 8")
     if not res["selection"]["reference"]["fingerprint_matches"]:
         fail("core selection differs from the December 2026 reference")
     else:

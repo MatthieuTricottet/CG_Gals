@@ -350,15 +350,14 @@ def _build_render_context(build_data, results_data):
 def generate_report():
     """
     Generate a LaTeX report with bibliography:
-    pdflatex → bibtex → pdflatex ×2.
+    pdflatex → bibtex → pdflatex ×3 (including line-number stabilisation).
     """
     # 1) Load both JSONs
     build_data = _load_json(co.RESULTS_BUILD)  # produced only when you rebuild
     results_data = _load_json(co.RESULTS)  # produced every run
 
     if not results_data and not build_data:
-        print("[Error] Neither results nor build JSON could be loaded.")
-        return
+        raise FileNotFoundError("Neither results nor build JSON could be loaded.")
 
     # 2) Deep-merge for the template and persist the coherent build context.
     try:
@@ -366,8 +365,7 @@ def generate_report():
         _write_json(co.RESULTS_BUILD, render_data)
         print(f"[Info] merged render context written to: {co.RESULTS_BUILD}")
     except KeyError as e:
-        print(f"[Error] {e}")
-        return
+        raise RuntimeError("Cannot build the paper context") from e
 
     # 3) Render LaTeX via Jinja2
     env = Environment(
@@ -391,13 +389,9 @@ def generate_report():
             supplement_template = env.get_template(co.SUPPLEMENT_TEMPLATE_FILE)
             rendered_supplement_tex = supplement_template.render(ctx)
     except (TemplateNotFound, TemplateSyntaxError) as e:
-        print(f"[Error] template problem: {e}")
-        return
-    except Exception as e:
-        print(f"[Error] rendering template: {e}")
-        return
+        raise RuntimeError("Cannot load the paper template") from e
 
-    # 4) Write out the .tex file (unchanged)
+    # 4) Write out the .tex file
     report_dir = co.REPORT_PATH
     tex_file = co.REPORT_FILE
     tex_path = os.path.join(report_dir, tex_file)
@@ -413,8 +407,7 @@ def generate_report():
                 f.write(rendered_supplement_tex)
             print(f"[Info] supplement source written to: {supplement_path}")
     except Exception as e:
-        print(f"[Error] writing {tex_file}: {e}")
-        return
+        raise RuntimeError(f"Cannot write {tex_file}") from e
 
     basename, _ = os.path.splitext(tex_file)
     os.makedirs(co.FIGURES_PATH, exist_ok=True)
@@ -459,8 +452,7 @@ def generate_report():
             cwd=report_dir,
             description="pdflatex (1, quiet)",
         )
-        if proc.returncode != 0:
-            return
+        proc.check_returncode()
 
         # 6.2 BibTeX
         def _has(cmd):
@@ -512,14 +504,9 @@ def generate_report():
                 print(open(blg, "r", encoding="utf-8", errors="replace").read())
             except FileNotFoundError:
                 print("[Error] .blg not found.")
-            return
-        # 6.3 Two more pdflatex runs
-        for i in (1, 2):
-            # proc = run_proc(
-            #     ["pdflatex", "-interaction=nonstopmode",
-            #      "-output-directory", report_dir, tex_file],
-            #     description=f"pdflatex pass #{i+1}"
-            # )
+            proc.check_returncode()
+        # The last pass stabilises the marginal line numbers after floats move.
+        for i in (1, 2, 3):
             proc = run_proc(
                 [
                     "pdflatex",
@@ -534,9 +521,7 @@ def generate_report():
                 cwd=report_dir,
                 description=f"pdflatex pass #{i + 1}",
             )
-            if proc.returncode != 0:
-                print(proc.stderr)
-                return
+            proc.check_returncode()
 
         print(f"[Success] PDF generated at {os.path.join(report_dir, basename)}.pdf")
 
@@ -559,16 +544,14 @@ def generate_report():
                 cwd=report_dir,
                 description=f"supplement pdflatex pass #{i}",
             )
-            if proc.returncode != 0:
-                print(proc.stderr)
-                return
+            proc.check_returncode()
         print(
             "[Success] supplement PDF generated at "
             f"{os.path.join(report_dir, supplement_basename)}.pdf"
         )
 
     except Exception as e:
-        print(f"[Error] build pipeline aborted: {e}")
+        raise RuntimeError(f"Paper build failed in {report_dir}") from e
 
 
 def _jsonable(obj):

@@ -116,9 +116,8 @@ def _cells(t, radius, edges):
     return rows, same
 
 
-def _matching(t):
-    """Equal weight per target. Neighbours may be reused across targets."""
-    a, b = t[t.cg == 1], t[t.cg == 0]
+def _match_indices(a, b):
+    """Target and control positions meeting all calipers in at least three hosts."""
     x, z = [frame[list(CALIPERS)].to_numpy(float) / list(CALIPERS.values()) for frame in (a, b)]
     candidates = cKDTree(z).query_ball_point(x, 1, p=np.inf)
     targets, sets = [], []
@@ -132,6 +131,13 @@ def _matching(t):
         if len(chosen) >= 3:
             sets.append(list(chosen.values()))
             targets.append(i)
+    return targets, sets
+
+
+def _matching(t):
+    """Equal weight per target. Neighbours may be reused across targets."""
+    a, b = t[t.cg == 1], t[t.cg == 0]
+    targets, sets = _match_indices(a, b)
     a, b = a.iloc[targets], b.iloc[np.concatenate(sets)]
     sizes = np.array(list(map(len, sets)))
     idx = np.repeat(np.arange(len(a)), sizes)

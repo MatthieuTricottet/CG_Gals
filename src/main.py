@@ -399,7 +399,11 @@ def main():
         report.append_json("diagnostics_gary_r2", diagnostics)
 
     report.finalize_json()
-    report.generate_report()
+
+    # The manuscript now depends on the Paper II satellite analysis. Refresh
+    # it after a full legacy rebuild, while keeping render-only runs cheap.
+    from src.cores.run import main as generate_paper_ii
+    generate_paper_ii(["--paper"])
 
 
 if __name__ == "__main__":

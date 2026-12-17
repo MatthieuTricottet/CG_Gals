@@ -75,7 +75,7 @@ def test_field_and_ordinary_comparisons(samples):
             np.testing.assert_allclose(cells.cg - cells[k], cells[k + "_d"], atol=1e-6)
             assert (cells[k + "_lo"] < cells[k + "_d"]).all()
             assert (cells[k + "_hi"] > cells[k + "_d"]).all()
-            # The shading of Fig. 4 leaves out the scatter of the CG satellites.
+            # The shading of Fig. 1 leaves out the scatter of the CG satellites.
             band = cells[k + "_fit_hi"] - cells[k + "_fit_lo"]
             assert (band > 0).all() and (band < cells[k + "_hi"] - cells[k + "_lo"]).all()
         assert ((0 <= cells.cg_lo) & (cells.cg_lo < cells.cg)).all()

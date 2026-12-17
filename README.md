@@ -5,7 +5,24 @@ special?"* (Tricottet & Mamon, in prep.), the companion paper to
 [Tricottet, Mamon & Díaz-Giménez 2025, A&A 699, A329](https://doi.org/10.1051/0004-6361/202451727)
 (Paper I).
 
-## Cores revision (branch `paper-ii-cores`, December 2026)
+## Short Paper II (branch `codex/paper-ii-short`, December 2026)
+
+The long version is archived at commit `15fceaf` on `paper-ii-cores`.
+The short manuscript focuses on quenching as a function of stellar mass
+and projected halo radius. It uses three figures and two appendices.
+The complete set of diagnostic tables and figures remains reproducible.
+
+To rebuild the satellite analysis, figures and PDF from the cached catalogues
+and the existing survey calibration, run these commands from the repository root.
+
+```bash
+./.venv_clean/bin/python -m src.cores.run --paper
+PYTHONPATH=.:src ./.venv_clean/bin/python audit/consistency_gate.py
+```
+
+The manuscript is in `output/paper/paper.pdf`. Edit the Jinja template
+`src/paper_template/paper_template.tex` or the computations in `src/cores/`.
+The rendered TeX and the three published-format figures are generated files.
 
 The main sample compares the satellites of 75 compact
 groups of four to six galaxies (HMCG catalogue of Díaz-Giménez et al. 2018;
@@ -28,7 +45,10 @@ cores and ILP, `models.py` standardised contrasts and bootstraps,
 `analysis.py` galaxy properties and sensitivity checks, `environment.py`
 local isolation and distances to other groups, `halo.py` projected radii and
 halo masses, `stellar_mass.py` the fainter extension and field comparison,
-`figures.py` the nine figures).
+`within_cg.py` the comparison within hosts, and `figures.py` the
+three manuscript figures and seven diagnostic plots).
+
+The individual stages can also be run separately.
 
 ```bash
 ./.venv_clean/bin/python -m src.cores.run        # output/cores/results.json + CSV tables (~1 min)
@@ -53,14 +73,14 @@ Conventions of the cores revision: a configuration is *whole* when no other
 member of its Lim–Tempel host lies within three magnitudes of the BGG (fainter
 members allowed, since the volume is complete only for eligible members); the
 stricter definition without any other member is a sensitivity test.
-The main comparison uses the same 75 CGs first against all 622 quartets,
+The preliminary morphology comparison uses the same 75 CGs first against all 622 quartets,
 then against quartets in the 138 selected hosts and finally against the
 selected cores of those hosts. A common bootstrap uses 3,999 draws.
 
 The exploratory matched-core stellar-mass analysis is stored under `mass_split` in
 `output/cores/results.json`. Its 14 satellite interactions have their own
 Benjamini–Hochberg correction, separate from the 39 secondary mean contrasts.
-The continuous fits use all measured satellites. Figure E.2 shows predicted
+The continuous fits use all measured satellites. The diagnostic plot `fig_cores_mass_interactions.pdf` shows predicted
 CG minus core differences from log stellar mass 9.5 to 11, holding the other
 CG covariates fixed, with pointwise host-clustered 95% intervals. The two
 points in each panel are separate fits below and above log stellar mass 10
@@ -101,14 +121,14 @@ with fainter BGGs comes from 436 additional hosts. The extension has its
 own pool of 358 ordinary hosts. See `output/cores/extension.csv` for all
 144 members, including BGGs and satellites without joint measurements.
 
-Table 6 compares quenching below and above log₁₀(M★/M☉) = 10. The halo
+Table 2 compares quenching below and above log₁₀(M★/M☉) = 10. The halo
 fits use the same satellites for quenching and GZ1 morphology. The main and
 additional samples contribute 60 + 56 low-mass and 163 + 36 higher-mass
 satellites. `stellar_mass.main`, `.extension` and `.combined` in
 `output/cores/results.json` report the separate fits and a pooled fit with
 a catalogue indicator. The mass division was chosen after inspection.
 
-Figure 4 uses `output/cores/mass_field.csv`. The rows labelled `both`
+Figure 1 uses `output/cores/mass_field.csv`. The rows labelled `both`
 compare the 315 CG satellites with predictions from a continuous fit to
 4,787 ordinary satellites, and with 60 stellar mass and redshift matches
 per satellite in single-member Lim groups. The latter must pass the
@@ -119,9 +139,33 @@ the same fit per outcome. The figure draws `cg` with its 95% interval
 (`ordinary_fit_lo`, `ordinary_fit_hi`) and `field`. The CG minus reference
 differences and their intervals are in the same table (`ordinary_d`,
 `ordinary_lo`, `ordinary_hi` and the `field_` columns) but are not drawn. The rows labelled `same_SDSS` repeat the
-comparison with a common source for all measurements. Appendix I describes
+comparison with a common source for all measurements. Appendix B describes
 uncertainty estimates, including reuse of field matches. The per-catalogue
 field offsets are under `stellar_mass.field.Q.by_catalogue` and its E analogue.
+
+Figure 2 maps the ordinary comparisons in projected halo radius and mass.
+Figure 3 (`fig_cores_references.pdf`) keeps the same CG satellites across
+the field, all ordinary hosts, and hosts with a locally isolated central
+quartet. Its two ordinary rows use separate fits in each stellar mass range.
+The curves in Figure 1 use a single smooth fit across stellar mass.
+
+The `stellar_mass.within_cg` block reuses the fitted probabilities and host
+influences of Figure 1. `output/cores/within_cg.csv` lists the 315 CG
+satellites with both measurements. Read `objid` as a 64-bit integer.
+`extra` marks the extension, `upper` the high-mass range and `mixed` the
+63 CGs with both ranges. `pQ` and `pE` are individual probabilities on [0,1].
+The paired analysis gives each of these CGs equal weight on both sides.
+The Q minus E contrast retains the cross-outcome and cross-mass covariance.
+The coexistence expectation conditions on observed Q counts by catalogue
+and mass range, and on each host's two counts. Its finite-population
+variance includes the covariance of distinct hosts under reassignment.
+
+Table B.2 uses `stellar_mass.isolation.direct`. Require matches in three
+distinct hosts with isolated quartets, then find matches for those same
+targets among all hosts. `matched_isolated` records this common support
+in the satellite table. `fixed_ssfr` uses a fixed threshold of 10⁻¹¹ yr⁻¹,
+`available_ssfr` retains measured satellites without GZ1, and
+`isolation.strict_rich` adds richness and restores the three-magnitude veto.
 
 Three further blocks of `stellar_mass` support the discussion. `radius`
 repeats the pooled quenching fit with and without the radial terms in the
@@ -149,7 +193,7 @@ is a 64-bit integer. The inspection list leaves classifications unchanged.
 
 ### Compactness, local isolation and proximity to other groups
 
-Figure F.1 compares four disjoint populations. All have a projected distance
+The diagnostic figure `fig_cores_environment.pdf` compares four disjoint populations. All have a projected distance
 D₄ ≥ 1.5 Mpc to the nearest other Lim group with at least four catalogue
 members and |c Δz| ≤ 1,000 km/s. Local isolation is measured separately by
 the absence of another bright galaxy within three times the enclosing radius
@@ -161,29 +205,29 @@ isolated and 91 non-isolated whole ordinary groups of mean pair separation
 in `output/cores/results.json` under `environment`. The table
 `output/cores/environment.csv` lists the 244 hosts, their nearest group,
 local isolation, the presence of a disqualifying neighbour within the
-same host and the isolation aperture in kpc and in units of r₂₀₀c. Figure F.1 uses
+same host and the isolation aperture in kpc and in units of r₂₀₀c. The diagnostic figure uses
 `environment.paired`. In each stellar mass bin, both the counts and the
 adjusted contrasts require satellite status, a GZ1 E/S class and an sSFR.
 The low-mass cut is log₁₀(M★/M☉) < 10. The results with separate measurement
-requirements are retained in Appendix F.
+requirements remain available in the JSON.
 
-Table 5 and Figure 5 use all 75 CGs and the full pool of 622 ordinary
+The main rows of Table 2 and Figure 2 use all 75 CGs and the full pool of 622 ordinary
 groups, without a D₄ cut. The common sample has 223 CG satellites and
 3,627 ordinary satellites. All radii are projected. The two comparisons
 answer different questions.
 
-* Table 5 uses `halo.low` and `halo.high` to predict ordinary fractions at
+* The main comparison uses `halo.low` and `halo.high` to predict ordinary fractions at
   the stellar mass, BGG redshift, halo mass and projected R/r₂₀₀c of each
   CG satellite. Host-level scores account for shared hosts across outcomes
-  and mass bins. Appendix H also checks physical radii, an alternative centre,
+  and mass bins. Appendix B also checks physical radii, an alternative centre,
   direct matching and changes in the stellar mass cut.
-* Figure 5 uses the scaled rows of `output/cores/halo_cells.csv`. Each
+* Figure 2 uses the scaled rows of `output/cores/halo_cells.csv`. Each
   ordinary cell is compared to the full CG sample in its stellar mass bin
   after standardising stellar mass and BGG redshift. The column `cg_inside`
   counts actual CG satellites in the cell. The CSV also contains the grid in
   kpc. Similar fractions do not establish equivalence or a unique location.
 
-Appendix F fits the central-quartet models separately in the main catalogue
+The analysis fits the central-quartet models separately in the main catalogue
 and in 436 additional hosts with fainter BGGs. The latter use sSFRs from
 `SDSS_withAGN` in the processed sample. Coverage and sSFR estimates differ
 between the catalogues. The member data in `data/supplementary_hosts.csv.gz`
@@ -244,9 +288,9 @@ re-running analyses). The paper is compiled to `output/paper/paper.pdf`
 (pdflatex + bibtex required; the online supplement only when
 `BUILD_SUPPLEMENT` is set). Every
 stochastic step uses a fixed, documented
-seed; `output/results.json` and `output/results_build.json` are regenerated
-by the pipeline and feed the Jinja2 template — never edit
-`output/paper/paper.tex` by hand.
+seed; `output/results.json` and `output/results_build.json` retain the legacy
+calibration and diagnostics. The full pipeline then runs the satellite
+analysis and builds the manuscript from `output/cores/results.json`.
 
 Paths resolve from the checkout containing `src/config.py`. For an unusual
 layout, set `CG_GALS_ROOT` to an absolute checkout path containing `src/` and

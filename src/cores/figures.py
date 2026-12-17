@@ -461,6 +461,80 @@ def fig_mass_field():
         plt.close(fig)
 
 
+def fig_references(res):
+    """Hold the CG targets fixed and vary the reference for Q and E."""
+    from matplotlib.lines import Line2D
+
+    data = res["stellar_mass"]
+    samples = ["Field", "All ordinary hosts", "Hosts with an\nisolated quartet"]
+    styles = [
+        ("Q", 0.125, "s", "#075f8c", "#075f8c", "Quenched"),
+        ("E", -0.125, "o", "#973023", "white", "Early type (GZ1)"),
+    ]
+    with plt.rc_context(
+        {
+            "savefig.bbox": "standard",
+            "font.size": 8.6,
+            "axes.titlesize": 9.5,
+            "legend.fontsize": 8.6,
+            "xtick.labelsize": 8.5,
+            "ytick.labelsize": 8.5,
+            "xtick.top": False,
+            "ytick.right": False,
+        }
+    ):
+        fig, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(DOUBLE, 2.38))
+        fig.subplots_adjust(left=0.196, right=0.983, top=0.72, bottom=0.218, wspace=0.115)
+        for ax, side, sign in zip(axes, ("low", "high"), ("<", r"\geq")):
+            n = data["combined"][side]["n"]
+            ax.set_title(rf"$M_\star {sign} 10^{{10}}\,\mathrm{{M}}_\odot$   ({n})", pad=4)
+            ax.axvline(0, color=".32", lw=0.8, zorder=1)
+            ax.grid(axis="x", lw=0.42, color=".84")
+            ax.tick_params(direction="out", length=2.2)
+            ax.tick_params(axis="y", length=0, pad=6)
+            ax.spines[["left", "right", "top"]].set_visible(False)
+            ax.set_yticks([2, 1, 0], samples)
+            ax.set_ylim(-0.53, 2.52)
+            for y, dy, marker, colour, fill, _ in styles:
+                field = data["field"][y][side]
+                assert field["n"] == n == data["isolation"]["isolated_hosts"][side]["n"]
+                rows = (
+                    dict(estimate=field["field_d"], low=field["field_lo"], high=field["field_hi"]),
+                    data["combined"][side][y],
+                    data["isolation"]["isolated_hosts"][side][y],
+                )
+                for i, row in enumerate(rows):
+                    m = row["estimate"]
+                    ax.errorbar(
+                        m,
+                        2 - i + dy,
+                        xerr=[[m - row["low"]], [row["high"] - m]],
+                        color=colour,
+                        marker=marker,
+                        mfc=fill,
+                        ms=4.2,
+                        mew=0.86,
+                        capsize=1.9,
+                        lw=1.12,
+                        zorder=3,
+                    )
+        handles = [
+            Line2D([], [], marker=marker, color=c, mfc=fill, label=label, lw=1, ms=4.2)
+            for _, _, marker, c, fill, label in styles
+        ]
+        fig.legend(
+            handles=handles,
+            frameon=False,
+            loc="upper center",
+            ncol=2,
+            bbox_to_anchor=(0.58, 1.01),
+            handlelength=1.8,
+        )
+        fig.text(0.59, 0.032, "CG minus reference fraction (percentage points)", ha="center", fontsize=8.8)
+        fig.savefig(FIGURES / "fig_cores_references.pdf")
+        plt.close(fig)
+
+
 def main():
     FIGURES.mkdir(parents=True, exist_ok=True)
     res, gal, cg, cores = _load()
@@ -473,6 +547,7 @@ def main():
     fig_environment(res)
     fig_halo()
     fig_mass_field()
+    fig_references(res)
     print("figures written to", FIGURES)
 
 

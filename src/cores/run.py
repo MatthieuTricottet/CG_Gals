@@ -1,4 +1,4 @@
-"""Run the Paper II cores analysis: ``python -m src.cores.run [--rebuild-registry] [--quick]``."""
+"""Run the Paper II cores analysis: ``python -m src.cores.run [--rebuild-registry] [--quick] [--paper]``."""
 
 from __future__ import annotations
 
@@ -40,6 +40,7 @@ def main(argv=None):
     parser.add_argument("--rebuild-registry", action="store_true")
     parser.add_argument("--rebuild-supplement", action="store_true", help="refresh disjoint low-z host sample")
     parser.add_argument("--quick", action="store_true", help="fewer bootstrap draws (development only)")
+    parser.add_argument("--paper", action="store_true", help="also regenerate figures, TeX and the paper PDF")
     args = parser.parse_args(argv)
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -83,7 +84,10 @@ def main(argv=None):
     groups.to_csv(OUT / "environment.csv", index=False, float_format="%.8g")
     res["halo"], cells = halo_comparison(P)
     cells.to_csv(OUT / "halo_cells.csv", index=False, float_format="%.8g")
-    res["stellar_mass"], field, extension, inspection = mass_comparison(P, reg, extra, quartets)
+    res["stellar_mass"], field, extension, inspection, targets = mass_comparison(
+        P, reg, extra, quartets, log_ml=round(res["environment"]["visibility"]["log_ml"], 2)
+    )
+    targets.to_csv(OUT / "within_cg.csv", index=False, float_format="%.12g")
     field.to_csv(OUT / "mass_field.csv", index=False, float_format="%.9g")
     extension.to_csv(OUT / "extension.csv", index=False, float_format="%.10g")
     inspection.to_csv(OUT / "visual_check.csv", index=False, float_format="%.12g")
@@ -108,6 +112,12 @@ def main(argv=None):
     P.prefixes.to_csv(OUT / "candidate_configurations.csv", index=False, float_format="%.6g")
     (OUT / "results.json").write_text(json.dumps(_clean(res), indent=1) + "\n")
     print("written", OUT / "results.json", round(time.time() - t0, 1))
+    if args.paper:
+        from . import figures
+        from .. import generate_report
+
+        figures.main()
+        generate_report.generate_report()
     return res
 
 
