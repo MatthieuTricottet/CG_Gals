@@ -180,3 +180,9 @@ def test_continuous_interaction_and_low_mass_subbins(samples):
     assert sub["below"]["n"] + sub["mid"]["n"] == x["combined"]["low"]["n"]
     assert sub["below"]["events"] + sub["mid"]["events"] == x["combined"]["low"]["events"]
     assert sub["mid"]["contrast"]["high"] < 0
+    for key in ("no_halo_kpc", "host_mass_kpc"):
+        assert x[key]["low"]["high"] < 0
+        assert x[key]["continuous"]["p"] < 0.02
+    assert x["log_ml_p84"] > x["log_ml"]
+    assert x["combined"]["visible_p84"]["n_cg"] < x["combined"]["visible"]["n_cg"]
+    assert x["combined"]["visible_p84"]["high"] < 0

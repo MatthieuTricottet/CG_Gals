@@ -84,6 +84,12 @@ def _catalogues(P, reg, extra, sdss):
     all_sat["log_x"] = np.log10(all_sat.r / all_sat.r200)
     all_sat["bend_x"] = (all_sat.log_x + 0.5).clip(lower=0)
     all_sat["cross_x"] = (all_sat.halo - 13.2) * (all_sat.log_x + 0.5)
+    all_sat["log_r"] = np.log10(all_sat.r)
+    all_sat["bend_r"] = (all_sat.log_r - 2.2).clip(lower=0)
+    extra_m = extra.assign(mass=extra.objid.map(sdss.lgm.where(sdss.lgm.between(8, 12.5))))
+    elig_m = pd.concat([P.pc[P.pc.eligible][["host", "mass"]], extra_m[extra_m.eligible][["host", "mass"]]])
+    mstar_host = elig_m.dropna(subset=["mass"]).groupby("host").mass.apply(lambda s: np.log10(np.sum(10.0 ** s)))
+    all_sat["logMstar_host"] = all_sat.host.map(mstar_host)
     common = all_sat.dropna(subset=["Q", "E", *COMBINED])
     uniform = _sdss(all_sat, sdss).dropna(subset=["Q", "E", *COMBINED])
     meta = dict(
@@ -505,12 +511,12 @@ def _low_subbins(t, fit):
     return out
 
 
-def mass_comparison(P, reg, extra, quartets, log_ml):
+def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36):
     sdss = pd.read_pickle(DATA / "processed_sample.pkl")["SDSS_withAGN"].set_index(
         "objid", verify_integrity=True
     )
     meta, gal, t, uniform, first, parent, available = _catalogues(P, reg, extra, sdss)
-    out = {"selection": meta, "log_ml": log_ml}
+    out = {"selection": meta, "log_ml": log_ml, "log_ml_p84": log_ml_p84}
     for key, v, cols in [
         ("main", t[t.extra == 0], H.SCALED),
         ("extension", t[t.extra == 1], H.SCALED),
@@ -520,9 +526,19 @@ def mass_comparison(P, reg, extra, quartets, log_ml):
         out[key] = _contrasts(v, cols)
         visible = v[(v.mass < 10) & (v.mass >= (4.68 - v.M_BGG - DELTA_MAG) / 2.5 + log_ml)]
         out[key]["visible"] = M.fit(visible, "Q", cols, min_arm=8)
+        visible_84 = v[(v.mass < 10) & (v.mass >= (4.68 - v.M_BGG - DELTA_MAG) / 2.5 + log_ml_p84)]
+        out[key]["visible_p84"] = M.fit(visible_84, "Q", cols, min_arm=8)
     flat = [c for c in COMBINED if c not in ("log_x", "bend_x", "cross_x")]
     out["continuous"] = M.mass_interaction(t, "Q", COMBINED, split=10.0)
     out["continuous_no_radius"] = M.mass_interaction(t, "Q", flat, split=10.0)
+    out["no_halo_kpc"] = {
+        "low": M.fit(t[t.mass < 10], "Q", H.NO_HALO_KPC + ["extra"]),
+        "continuous": M.mass_interaction(t, "Q", H.NO_HALO_KPC + ["extra"], split=10.0),
+    }
+    out["host_mass_kpc"] = {
+        "low": M.fit(t[t.mass < 10], "Q", H.HOST_MASS_KPC + ["extra"]),
+        "continuous": M.mass_interaction(t, "Q", H.HOST_MASS_KPC + ["extra"], split=10.0),
+    }
     out["cuts"] = {str(cut): M.fit(t[t.mass < cut], "Q", COMBINED) for cut in (9.8, 10.2)}
     out["radius"] = _radius(t)
     out["velocity"] = _velocities(t)

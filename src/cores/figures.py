@@ -517,6 +517,33 @@ def fig_references(res):
                         lw=1.12,
                         zorder=3,
                     )
+            if side == "low":
+                # Annotate the paired shift in Q between all ordinary hosts and isolated quartets.
+                x_all = data["combined"]["low"]["Q"]["estimate"]
+                x_iso = data["isolation"]["isolated_hosts"]["low"]["Q"]["estimate"]
+                sh = data["isolation"]["isolated_shift"]["low"]["Q"]
+                half = 0.5 * (sh["high"] - sh["low"])
+                ymid = 0.50
+                ax.plot([x_all, x_all], [1.03, ymid], color=".42", ls=":", lw=0.75, zorder=2)
+                ax.plot([x_iso, x_iso], [0.22, ymid], color=".42", ls=":", lw=0.75, zorder=2)
+                ax.annotate(
+                    "",
+                    xy=(x_iso, ymid),
+                    xytext=(x_all, ymid),
+                    arrowprops=dict(arrowstyle="-|>", color=".25", lw=0.9, mutation_scale=7.5, shrinkA=0, shrinkB=0),
+                    zorder=4,
+                )
+                ax.text(
+                    1.8,
+                    ymid,
+                    rf"shift ${sh['estimate']:+.1f}\pm{half:.1f}$",
+                    ha="left",
+                    va="center",
+                    fontsize=7.3,
+                    color=".22",
+                    bbox=dict(boxstyle="square,pad=0.14", fc="white", ec="none", alpha=0.88),
+                    zorder=4,
+                )
         handles = [
             Line2D([], [], marker=marker, color=c, mfc=fill, label=label, lw=1, ms=4.2)
             for _, _, marker, c, fill, label in styles
@@ -534,21 +561,34 @@ def fig_references(res):
         plt.close(fig)
 
 
-def main():
+PAPER_FIGURES = (
+    "fig_cores_mass_field.pdf",
+    "fig_cores_halo.pdf",
+    "fig_cores_references.pdf",
+)
+
+
+def main(all_figures: bool = False):
     FIGURES.mkdir(parents=True, exist_ok=True)
-    res, gal, cg, cores = _load()
-    fig_selection(res, gal, cg, cores)
-    fig_ladder(res)
-    fig_mass_trends(gal)
-    fig_mass_interactions(res)
-    fig_properties(res)
-    fig_isolation(res, gal)
-    fig_environment(res)
+    res = json.loads((OUT / "results.json").read_text())
     fig_halo()
     fig_mass_field()
     fig_references(res)
+    if all_figures:
+        res, gal, cg, cores = _load()
+        fig_selection(res, gal, cg, cores)
+        fig_ladder(res)
+        fig_mass_trends(gal)
+        fig_mass_interactions(res)
+        fig_properties(res)
+        fig_isolation(res, gal)
+        fig_environment(res)
     print("figures written to", FIGURES)
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Generate Paper II figures.")
+    parser.add_argument("--all", action="store_true", help="also generate diagnostic figures not in the paper")
+    main(all_figures=parser.parse_args().all)

@@ -22,6 +22,8 @@ MASS_Z = ["mass", "m2", "zbg"]
 HALO = MASS_Z + ["halo"]
 SCALED = HALO + ["log_x", "bend_x", "cross_x"]
 PHYSICAL = HALO + ["log_r", "bend_r", "cross_r"]
+NO_HALO_KPC = MASS_Z + ["log_r", "bend_r"]
+HOST_MASS_KPC = MASS_Z + ["logMstar_host", "log_r", "bend_r"]
 CALIPERS = {"mass": .18, "zbg": .008, "halo": .25, "log_x": .20}
 DRAWS = 3999
 
@@ -32,6 +34,11 @@ def satellites(P):
     assert t.objid.is_unique and t.groupby("host").cg.nunique().max() == 1
     assert (t.r > 0).all() and (t.r200 > 0).all()
     t["zbg"] = t.host.map(P.pc[P.pc.rank_M == 1].set_index("host").z)
+    mstar_host = (
+        P.pc[P.pc.eligible].dropna(subset=["mass"]).groupby("host").mass
+        .apply(lambda s: np.log10(np.sum(10.0 ** s)))
+    )
+    t["logMstar_host"] = t.host.map(mstar_host)
     t["scaled"] = t.r / t.r200
     centres = pd.read_csv(DATA / "SDSS(L) group.dat", sep=r"\s+", skiprows=11, header=None,
                           usecols=[0, 2, 3], names=["host", "ra", "dec"]).set_index("host")
@@ -191,7 +198,8 @@ def halo_comparison(P):
         pairs[label, "Q_minus_E"] = _difference(pairs[label, "Q"], pairs[label, "E"])
         results["Q_minus_E"] = _interval(pairs[label, "Q_minus_E"])
         for name, covariates in [
-            ("no_radius", HALO), ("physical", PHYSICAL), ("rich", SCALED + ["logN"]),
+            ("no_radius", HALO), ("physical", PHYSICAL), ("no_halo_kpc", NO_HALO_KPC),
+            ("host_mass_kpc", HOST_MASS_KPC), ("rich", SCALED + ["logN"]),
             ("lim_centre", HALO + ["log_c", "bend_c", "cross_c"]), ("quartets", SCALED),
         ]:
             u = t[(t.cg == 0) | (t.n == 4)] if name == "quartets" else t
@@ -223,7 +231,10 @@ def halo_comparison(P):
     # Keep the entire cell table available independently of the plotting code.
     inner = [row for row in grid if row["radius"] == "scaled" and row["radius_bin"] == 0]
     out["inner"] = {
-        label: {y: [row[y]["ordinary"] for row in inner if row["mass_bin"] == label] for y in ("E", "Q")}
+        label: {
+            "n": [int(row["n"]) for row in inner if row["mass_bin"] == label],
+            **{y: [row[y]["ordinary"] for row in inner if row["mass_bin"] == label] for y in ("E", "Q")},
+        }
         for label in ("low", "high")
     }
     out["example"] = next(row for row in grid if row["radius"] == "scaled" and row["mass_bin"] == "low"

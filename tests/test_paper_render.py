@@ -70,6 +70,9 @@ def test_template_renders_the_short_revision():
         assert (Path(co.FIGURES_PATH) / name).read_bytes() == (
             Path(co.OUTPUT_PATH) / "cores" / "figures" / name
         ).read_bytes()
+    for directory in (Path(co.FIGURES_PATH), Path(co.OUTPUT_PATH) / "cores" / "figures"):
+        present = sorted(p.name for p in directory.iterdir() if p.is_file() and not p.name.startswith("."))
+        assert present == sorted(figures)
     assert r"\label{tab:q}" in main
     assert main.index("fig_cores_mass_field.pdf") < main.index(r"\section{Discussion}")
     assert "Control4B" not in tex and "Control4C" not in tex
@@ -81,11 +84,14 @@ def test_template_renders_the_short_revision():
         assert phrase in abstract
     for key in ("main", "extension"):
         assert result(K["stellar_mass"][key]["low"]["Q"]) in abstract
+    assert result(K["stellar_mass"]["continuous"]["change"]) in abstract
+    assert result(K["stellar_mass"]["continuous_no_radius"]["change"]) in abstract
     assert not re.search(r"\[\s*[+-]?\d+\.\d+\s*,\s*[+-]?\d+\.\d+\s*\]", tex)
     assert not re.search(r"\^\{\+(\d+(?:\.\d+)?)\}_\{-\1\}", tex)
     assert result(K["stellar_mass"]["continuous"]["change"]) in main
     assert result(K["stellar_mass"]["continuous_no_radius"]["change"]) in main
     assert result(K["stellar_mass"]["low_subbins"]["mid"]["contrast"]) in main
+    assert r"\section*{Data availability}" in main
     dn = K["mass_split"]["interactions"]["dn4000"]
     assert interval(dn["beta"], dn["beta_low"], dn["beta_high"], 3) in appendix
     assert "standard error" not in tex
@@ -106,7 +112,7 @@ def test_samples_and_sensitivity_rows():
         assert f"{row['events']}/{row['n']}" in main
         assert interval(row["field_d"], row["field_lo"], row["field_hi"]) in main
     checks = tex.split(r"\label{tab:checks}")[1].split(r"\end{table}")[0]
-    for model in ("no_radius", "physical", "lim_centre", "rich", "quartets", "matched"):
+    for model in ("no_radius", "physical", "no_halo_kpc", "host_mass_kpc", "lim_centre", "rich", "quartets", "matched"):
         assert result(K["halo"]["low"][model]["Q"]) in checks
         assert f"{K['halo']['low'][model]['E']['estimate']:+.1f}" in checks
     assert result(K["halo"]["low"]["E"]) in checks
@@ -126,7 +132,10 @@ def test_physical_discussion_and_projected_velocity_limits():
     tex, K = render()
     x = K["stellar_mass"]
     discussion = tex.split(r"\section{Discussion}")[1].split(r"\section{Conclusions}")[0]
-    for study in ("Coenda+15", "Zandivarez+24", "Callen+26", "Wetzel+13", "Mamon+10", "Mahajan+11"):
+    for study in (
+        "Coenda+15", "Zandivarez+14", "Zandivarez+24", "Callen+26",
+        "Zandivarez+26", "DiazGimenez+21", "Wetzel+13", "Mamon+10", "Mahajan+11",
+    ):
         assert "{" + study + "}" in discussion
     for arm in ("low", "high"):
         assert f"{K['mass_split'][arm]['ha_E_ap']['estimate']:+.1f}" in discussion
@@ -134,6 +143,9 @@ def test_physical_discussion_and_projected_velocity_limits():
         assert f"{row['without']['estimate']:+.1f}" in discussion
     assert f"{x['morphology']['active']['estimate']:+.3f}" in discussion
     assert f"{x['main']['visible']['n_cg']} low-mass CG satellites" in discussion
+    assert result(x["combined"]["visible_p84"]) in discussion
+    assert result(x["no_halo_kpc"]["low"]) in discussion
+    assert result(x["host_mass_kpc"]["low"]) in discussion
     v = x["velocity"]
     assert result(v["speed"], 2) in discussion
     for half in ("slow", "fast"):

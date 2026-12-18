@@ -52,6 +52,9 @@ def test_paired_contrasts_and_direct_matching(comparison):
     assert low["matched"]["Q"]["high"] < 0
     assert low["quartets"]["Q"]["n_cg"] < low["n"]
     assert low["physical"]["Q"]["high"] < 0
+    assert low["no_halo_kpc"]["Q"]["high"] < 0
+    assert low["host_mass_kpc"]["Q"]["high"] < 0
+    assert len(out["inner"]["low"]["n"]) == 3 and min(out["inner"]["low"]["n"]) > 0
 
 
 def test_cells_partition_both_samples_but_share_reference(comparison):

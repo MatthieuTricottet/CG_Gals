@@ -85,7 +85,9 @@ def main(argv=None):
     res["halo"], cells = halo_comparison(P)
     cells.to_csv(OUT / "halo_cells.csv", index=False, float_format="%.8g")
     res["stellar_mass"], field, extension, inspection, targets = mass_comparison(
-        P, reg, extra, quartets, log_ml=round(res["environment"]["visibility"]["log_ml"], 2)
+        P, reg, extra, quartets,
+        log_ml=round(res["environment"]["visibility"]["log_ml"], 2),
+        log_ml_p84=round(res["environment"]["visibility"]["log_ml_p84"], 2),
     )
     targets.to_csv(OUT / "within_cg.csv", index=False, float_format="%.12g")
     field.to_csv(OUT / "mass_field.csv", index=False, float_format="%.9g")

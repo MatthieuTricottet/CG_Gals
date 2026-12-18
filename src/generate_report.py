@@ -411,7 +411,8 @@ def generate_report():
 
     basename, _ = os.path.splitext(tex_file)
     os.makedirs(co.FIGURES_PATH, exist_ok=True)
-    freeze_values.copy_figures(co.FIGURES_PATH)
+    if getattr(co, "BUILD_SUPPLEMENT", True):
+        freeze_values.copy_figures(co.FIGURES_PATH)
     cores_figures = os.path.join(co.OUTPUT_PATH, "cores", "figures")
     if os.path.isdir(cores_figures):
         for name in sorted(os.listdir(cores_figures)):

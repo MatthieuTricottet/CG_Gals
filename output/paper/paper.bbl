@@ -1,4 +1,4 @@
-\begin{thebibliography}{48}
+\begin{thebibliography}{53}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 
 \bibitem[{{Ahumada} {et~al.}(2020){Ahumada}, {Allende Prieto}, {Almeida},
@@ -10,6 +10,11 @@
   {et~al.}}]{Alam+15}
 {Alam}, S., {Albareti}, F.~D., {Allende Prieto}, C., {et~al.} 2015, \apjs, 219,
   12
+
+\bibitem[{{Astropy Collaboration} {et~al.}(2022){Astropy Collaboration},
+  {Price-Whelan}, {Lim}, {et~al.}}]{Astropy2022}
+{Astropy Collaboration}, {Price-Whelan}, A.~M., {Lim}, P.~L., {et~al.} 2022,
+  \apj, 935, 167
 
 \bibitem[{{Bamford} {et~al.}(2009){Bamford}, {Nichol}, {Baldry}, {Land},
   {Lintott}, {Schawinski}, {Slosar}, {Szalay}, {Thomas}, {Torki}, {Andreescu},
@@ -46,6 +51,11 @@
   {Taverna}, {Zandivarez}, \& {Mamon}}]{DiazGimenez+20}
 {D{\'\i}az-Gim{\'e}nez}, E., {Taverna}, A., {Zandivarez}, A., \& {Mamon}, G.~A.
   2020, \mnras, 492, 2588
+
+\bibitem[{{D{\'\i}az-Gim{\'e}nez} {et~al.}(2021){D{\'\i}az-Gim{\'e}nez},
+  {Zandivarez}, \& {Mamon}}]{DiazGimenez+21}
+{D{\'\i}az-Gim{\'e}nez}, E., {Zandivarez}, A., \& {Mamon}, G.~A. 2021, \mnras,
+  503, 394
 
 \bibitem[{{D{\'\i}az-Gim{\'e}nez} {et~al.}(2018){D{\'\i}az-Gim{\'e}nez},
   {Zandivarez}, \& {Taverna}}]{DiazGimenez+18}
@@ -230,6 +240,11 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
 {Verdes-Montenegro}, L., {Yun}, M.~S., {Williams}, B.~A., {et~al.} 2001, \aap,
   377, 812
 
+\bibitem[{{Virtanen} {et~al.}(2020){Virtanen}, {Gommers}, {Oliphant},
+  {et~al.}}]{Virtanen2020}
+{Virtanen}, P., {Gommers}, R., {Oliphant}, T.~E., {et~al.} 2020, Nature
+  Methods, 17, 261
+
 \bibitem[{{Wetzel} {et~al.}(2012){Wetzel}, {Tinker}, \& {Conroy}}]{Wetzel+12}
 {Wetzel}, A.~R., {Tinker}, J.~L., \& {Conroy}, C. 2012, \mnras, 424, 232
 
@@ -251,6 +266,16 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
   {et~al.}}]{York+00}
 {York}, D.~G., {Adelman}, J., {Anderson}, Jr., J.~E., {et~al.} 2000, \aj, 120,
   1579
+
+\bibitem[{{Zandivarez} {et~al.}(2026){Zandivarez}, {D{\'\i}az-Gim{\'e}nez}, \&
+  {Callen}}]{Zandivarez+26}
+{Zandivarez}, A., {D{\'\i}az-Gim{\'e}nez}, E., \& {Callen}, A.~R. 2026, arXiv
+  e-prints, arXiv:2602.12358
+
+\bibitem[{{Zandivarez} {et~al.}(2014){Zandivarez}, {D{\'\i}az-Gim{\'e}nez},
+  {Mendes de Oliveira}, \& {Gubolin}}]{Zandivarez+14}
+{Zandivarez}, A., {D{\'\i}az-Gim{\'e}nez}, E., {Mendes de Oliveira}, C., \&
+  {Gubolin}, H. 2014, \aap, 572, A68
 
 \bibitem[{{Zandivarez} {et~al.}(2024){Zandivarez}, {D{\'\i}az-Gim{\'e}nez},
   {Taverna}, {Rodriguez}, \& {Merch{\'a}n}}]{Zandivarez+24}

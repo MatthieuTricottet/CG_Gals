@@ -309,8 +309,10 @@ def environment(P, hick, rebuild=False):
     # Visibility at a typical passive M/L, an illustration of luminosity selection
     # rather than a hard stellar-mass completeness limit.
     passive = P.pc[P.pc.eligible & (P.pc.rank_M > 1) & P.pc.Q.eq(1) & P.pc.mass.between(9.8, 10.8)]
-    log_ml = (passive.mass - (4.68 - passive.M_r) / 2.5).median()
-    out["visibility"] = dict(log_ml=log_ml, calibration=len(passive))
+    ml = passive.mass - (4.68 - passive.M_r) / 2.5
+    log_ml = ml.median()
+    log_ml_p84 = float(ml.quantile(0.84))
+    out["visibility"] = dict(log_ml=log_ml, log_ml_p84=log_ml_p84, calibration=len(passive))
     for label, sample in [("cg", P.cg), ("core", P.cores), ("additional", supplement)]:
         low = M.measured(sample, "Q")
         low = low[low.mass < 10]

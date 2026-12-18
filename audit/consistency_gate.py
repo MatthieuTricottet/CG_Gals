@@ -200,6 +200,10 @@ def check_headline_traceability(tex: str) -> None:
         expect_signed(stellar["velocity"][key], f"velocity, {key}")
     for key in ("main", "combined"):
         expect_signed(stellar[key]["visible"], f"visibility, {key}")
+    expect_signed(stellar["combined"]["visible_p84"], "visibility 84th percentile, combined")
+    for key in ("no_halo_kpc", "host_mass_kpc"):
+        expect_signed(stellar[key]["low"], f"combined low mass, {key}")
+        expect_signed(res["halo"]["low"][key]["Q"], f"main low mass, {key}")
     for key, row in stellar["radius"].items():
         expect_signed(row["without"], f"quenching without radial terms, {key}")
     for arm, y in (("low", "Q"), ("high", "Q"), ("high", "E")):
