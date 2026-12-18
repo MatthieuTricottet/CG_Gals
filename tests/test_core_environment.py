@@ -127,4 +127,4 @@ def test_ha_events_use_common_denominators(result):
         assert [split[k]["pos_" + arm] for k in ("starforming", "composite", "AGN_like")] == counts
         assert sum(counts) == result["mass_split"]["high"]["ha_E_ap"]["pos_" + arm]
     assert split["composite_sn3"]["high"] < 0
-    assert result["mass_split"]["active_low"]["estimate"] == pytest.approx(.023, abs=.001)
+    assert result["mass_split"]["active_low"]["estimate"] == pytest.approx(.024, abs=.001)

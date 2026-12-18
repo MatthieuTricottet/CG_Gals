@@ -472,6 +472,39 @@ def field_bins(sample, tag, first, sing, lim):
     return summary, pd.DataFrame(out), (a, Z, influences)
 
 
+def _low_subbins(t, fit):
+    """Subdivide the low-mass range at 10^9.5 Msun using the smooth ordinary prediction."""
+    a, Z, influences = fit
+    b = t[t.cg == 0]
+    cov = influences["Q"].T @ influences["Q"]
+    obs = a.Q.to_numpy()
+    model = a.pQ.to_numpy()
+    out = {}
+    for key, lo, hi in [("below", -np.inf, 9.5), ("mid", 9.5, 10.0)]:
+        v = ((a.mass >= lo) & (a.mass < hi)).to_numpy()
+        n = int(v.sum())
+        w = v.astype(float) / n
+        delta = float(100 * w @ (obs - model))
+        z = obs - model
+        hh = pd.Series(w[v] * (z[v] - w @ z), index=a.host[v]).groupby(level=0).sum()
+        s = hh * np.sqrt(len(hh) / (len(hh) - 1))
+        grad = (w * model * (1 - model)) @ Z
+        se = float(100 * np.sqrt(s @ s + grad @ cov @ grad))
+        ord_sub = b[(b.mass >= lo) & (b.mass < hi)]
+        out[key] = dict(
+            n=n,
+            hosts=int(a.host[v].nunique()),
+            events=int(obs[v].sum()),
+            cg=float(100 * w @ obs),
+            ordinary=float(100 * w @ model),
+            ord_n=int(len(ord_sub)),
+            ord_events=int(ord_sub.Q.sum()),
+            ord_raw=float(100 * ord_sub.Q.mean()),
+            contrast=dict(estimate=delta, low=delta - M.Z95 * se, high=delta + M.Z95 * se, se=se),
+        )
+    return out
+
+
 def mass_comparison(P, reg, extra, quartets, log_ml):
     sdss = pd.read_pickle(DATA / "processed_sample.pkl")["SDSS_withAGN"].set_index(
         "objid", verify_integrity=True
@@ -487,7 +520,9 @@ def mass_comparison(P, reg, extra, quartets, log_ml):
         out[key] = _contrasts(v, cols)
         visible = v[(v.mass < 10) & (v.mass >= (4.68 - v.M_BGG - DELTA_MAG) / 2.5 + log_ml)]
         out[key]["visible"] = M.fit(visible, "Q", cols, min_arm=8)
-    out["continuous"] = M.mass_interaction(t, "Q", COMBINED)
+    flat = [c for c in COMBINED if c not in ("log_x", "bend_x", "cross_x")]
+    out["continuous"] = M.mass_interaction(t, "Q", COMBINED, split=10.0)
+    out["continuous_no_radius"] = M.mass_interaction(t, "Q", flat, split=10.0)
     out["cuts"] = {str(cut): M.fit(t[t.mass < cut], "Q", COMBINED) for cut in (9.8, 10.2)}
     out["radius"] = _radius(t)
     out["velocity"] = _velocities(t)
@@ -497,6 +532,7 @@ def mass_comparison(P, reg, extra, quartets, log_ml):
     lim = lim_catalogue()
     sing = _singletons(sdss, lim)
     out["field"], cells, fit = field_bins(t, "both", first, sing, lim)
+    out["low_subbins"] = _low_subbins(t, fit)
     out["within_cg"], targets = within_cg.comparisons(*fit)
     targets["matched_isolated"] = targets.objid.isin(shared)
     out["field_uniform"], check, _ = field_bins(uniform, "same_SDSS", first, sing, lim)

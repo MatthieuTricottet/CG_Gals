@@ -67,9 +67,10 @@ def test_coexistence_and_equal_host_weighting(data):
             row = x["field"][y][side]
             assert row["ordinary"] == pytest.approx(100 * t.loc[t.upper.eq(side == "high"), "p" + y].mean())
             assert row["ordinary_d"] == pytest.approx(w["satellites"][y][side]["estimate"])
-    assert w["paired"]["Q"]["change"]["low"] < 0 < w["paired"]["Q"]["change"]["high"]
+    # Since the mass range was harmonised (8-12.5), the within-CG increase excludes zero.
+    assert 0 < w["paired"]["Q"]["change"]["low"] < w["paired"]["Q"]["change"]["high"]
     assert w["paired"]["Q"]["low"]["high"] < 0
-    assert w["satellites"]["Q_minus_E"]["change"]["low"] == pytest.approx(3.3212, abs=1e-4)
+    assert w["satellites"]["Q_minus_E"]["change"]["low"] == pytest.approx(4.1787, abs=1e-4)
 
 
 def test_matched_comparisons_have_common_support(data):
@@ -87,8 +88,8 @@ def test_matched_comparisons_have_common_support(data):
                 assert row["same_targets"]["Q"]["estimate"] < row["isolated"]["Q"]["estimate"] < 0
     assert x["available_ssfr"]["low"]["n"] + x["available_ssfr"]["high"]["n"] == 332
     assert x["fixed_ssfr"]["low"]["Q"]["estimate"] == pytest.approx(-12.7, abs=0.05)
-    assert x["available_ssfr"]["low"]["estimate"] == pytest.approx(-15.3, abs=0.05)
-    assert x["isolation"]["strict_rich"]["low"]["Q"]["estimate"] == pytest.approx(-4.6, abs=0.05)
+    assert x["available_ssfr"]["low"]["estimate"] == pytest.approx(-15.6, abs=0.05)
+    assert x["isolation"]["strict_rich"]["low"]["Q"]["estimate"] == pytest.approx(-4.76, abs=0.05)
 
 
 def test_prediction_influences_reproduce_sandwich_covariance():

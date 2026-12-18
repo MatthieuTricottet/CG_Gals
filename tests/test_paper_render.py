@@ -5,6 +5,7 @@ the Jinja template renders with the committed JSON outputs and that its
 headline numbers come from output/cores/results.json.
 """
 
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 import re
 
@@ -41,6 +42,20 @@ def render(override=None):
     return env.get_template(co.TEMPLATE_FILE).render(ctx), ctx["K"]
 
 
+def interval(x, low, high, digits=1):
+    r"""95% confidence interval: \pm when symmetric at displayed precision, else ^{+\Delta_+}_{-\Delta_-}."""
+    x, low, high = map(Decimal, map(str, (x, low, high)))
+    quantum = Decimal(1).scaleb(-digits)
+    centre = format(x.quantize(quantum, rounding=ROUND_HALF_UP), "+f")
+    up = format((high - x).quantize(quantum, rounding=ROUND_HALF_UP), "f")
+    dn = format((x - low).quantize(quantum, rounding=ROUND_HALF_UP), "f")
+    return rf"\({centre}\pm{up}\)" if up == dn else rf"\({centre}^{{+{up}}}_{{-{dn}}}\)"
+
+
+def result(row, digits=1):
+    return interval(row["estimate"], row["low"], row["high"], digits)
+
+
 def test_template_renders_the_short_revision():
     tex, K = render()
     assert "<<" not in tex and "<%" not in tex and "n/a" not in tex
@@ -65,9 +80,15 @@ def test_template_renders_the_short_revision():
     for phrase in ("exploratory", "local isolation", "projected radii", "specific star-formation rate"):
         assert phrase in abstract
     for key in ("main", "extension"):
-        row = K["stellar_mass"][key]["low"]["Q"]
-        for term in ("estimate", "low", "high"):
-            assert f"{row[term]:+.1f}" in abstract
+        assert result(K["stellar_mass"][key]["low"]["Q"]) in abstract
+    assert not re.search(r"\[\s*[+-]?\d+\.\d+\s*,\s*[+-]?\d+\.\d+\s*\]", tex)
+    assert not re.search(r"\^\{\+(\d+(?:\.\d+)?)\}_\{-\1\}", tex)
+    assert result(K["stellar_mass"]["continuous"]["change"]) in main
+    assert result(K["stellar_mass"]["continuous_no_radius"]["change"]) in main
+    assert result(K["stellar_mass"]["low_subbins"]["mid"]["contrast"]) in main
+    dn = K["mass_split"]["interactions"]["dn4000"]
+    assert interval(dn["beta"], dn["beta_low"], dn["beta_high"], 3) in appendix
+    assert "standard error" not in tex
 
 
 def test_samples_and_sensitivity_rows():
@@ -79,18 +100,26 @@ def test_samples_and_sensitivity_rows():
         for mass in ("low", "high"):
             row = x[key][mass]
             assert f"{row['events']}/{row['n']} & {row['observed']:.1f} & {row['expected']:.1f}" in table
-            assert f"{row['Q']['estimate']:+.1f}" in table
+            assert result(row["Q"]) in table
     for mass in ("low", "high"):
         row = x["field"]["Q"][mass]
         assert f"{row['events']}/{row['n']}" in main
-        for key in ("field_d", "field_lo", "field_hi"):
-            assert f"{row[key]:+.1f}" in main
+        assert interval(row["field_d"], row["field_lo"], row["field_hi"]) in main
     checks = tex.split(r"\label{tab:checks}")[1].split(r"\end{table}")[0]
     for model in ("no_radius", "physical", "lim_centre", "rich", "quartets", "matched"):
-        for outcome in ("Q", "E"):
-            assert f"{K['halo']['low'][model][outcome]['estimate']:+.1f}" in checks
+        assert result(K["halo"]["low"][model]["Q"]) in checks
+        assert f"{K['halo']['low'][model]['E']['estimate']:+.1f}" in checks
+    assert result(K["halo"]["low"]["E"]) in checks
+    overlap = tex.split(r"\label{tab:overlap}")[1].split(r"\end{table}")[0]
+    for catalogue in x["isolation"]["direct"].values():
+        for row in catalogue.values():
+            for sample in ("same_targets", "isolated"):
+                assert result(row[sample]["Q"]) in overlap
     wh = K["within_host"]
-    assert f"only {wh['hosts_with_radial_overlap']} of the {wh['hosts_with_both_memberships']}" in main
+    if wh["hosts_with_radial_overlap"] == 0:
+        assert f"do not overlap in any of the {wh['hosts_with_both_memberships']}" in main
+    else:
+        assert f"only {wh['hosts_with_radial_overlap']} of the {wh['hosts_with_both_memberships']}" in main
 
 
 def test_physical_discussion_and_projected_velocity_limits():
@@ -106,10 +135,9 @@ def test_physical_discussion_and_projected_velocity_limits():
     assert f"{x['morphology']['active']['estimate']:+.3f}" in discussion
     assert f"{x['main']['visible']['n_cg']} low-mass CG satellites" in discussion
     v = x["velocity"]
-    for key in ("estimate", "low", "high"):
-        assert f"{v['speed'][key]:+.2f}" in discussion
-        for half in ("slow", "fast"):
-            assert f"{v[half][key]:+.1f}" in discussion
+    assert result(v["speed"], 2) in discussion
+    for half in ("slow", "fast"):
+        assert result(v[half]) in discussion
     assert f"{v['interlopers']:.2f}" in discussion
     assert "cannot determine the orbital histories" in discussion
     assert "projected radius" in discussion
@@ -119,12 +147,24 @@ def test_counts_positions_and_effects_are_inserted_from_the_analysis():
     def change(k):
         x = k["stellar_mass"]
         x["within_cg"]["paired"].update(hosts=997, coexist=993, expected=975.4)
-        x["isolation"]["direct"]["main"]["low"]["same_targets"]["Q"]["estimate"] = -88.3
-        x["fixed_ssfr"]["change"]["Q"]["estimate"] = 91.2
+        x["isolation"]["direct"]["main"]["low"]["same_targets"]["Q"].update(
+            estimate=-88.3, low=-95.0, high=-76.1)
+        x["fixed_ssfr"]["change"]["Q"].update(estimate=91.2, low=85.0, high=97.3)
         x["combined"]["visible"]["n_cg"] = 911
-        x["morphology"]["active"]["estimate"] = 0.123
+        x["morphology"]["active"].update(estimate=0.123, low=0.102, high=0.173)
 
     tex, _ = render(change)
     assert "Of these 997, 993" in tex and "expectation of 975.4 CGs" in tex
     assert tex.count("-88.3") == 2  # discussion and common-target table
+    assert r"\(-88.3^{+12.2}_{-6.7}\)" in tex
     assert "+91.2" in tex and "retain 911" in tex and "+0.123" in tex
+
+
+def test_offsets_are_computed_before_rounding():
+    def change(k):
+        k["stellar_mass"]["velocity"]["speed"].update(estimate=-0.074, low=-0.162, high=0.033)
+        k["stellar_mass"]["main"]["low"]["Q"].update(estimate=-14.2, low=-24.1, high=-4.3)
+
+    tex, _ = render(change)
+    assert r"\(-0.07^{+0.11}_{-0.09}\)" in tex
+    assert r"\(-14.2\pm9.9\)" in tex

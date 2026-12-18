@@ -69,8 +69,8 @@ Les pourcentages de ces deux articles sont lus sur leurs figures. Ce qui reste p
 2. **La projection.** Faut-il des catalogues simulés dans cet article ? Proposition : non, tant que le titre et les conclusions parlent de rayons projetés. Les simulations changeraient l'interprétation, pas la mesure.
 3. **L'interprétation.** Un cœur évolué qui accrète encore de petits satellites (Sect. 4.6) lui paraît-il défendable, ou faut-il s'arrêter au constat ?
 
-## 7. Détails de forme qu'il avait déjà signalés
+## 7. Détails de forme qu'il avait déjà signalés (corrigés le 18 décembre)
 
-- Figure 3 : il manque les côtés du cadre. Le rouge y désigne E, alors qu'il désigne les CG dans la figure 1.
-- « GZ1 » figure encore dans les trois figures.
-- Titres des tableaux : plus courts et sans point final.
+- Figure 3 : cadre complet. Comme dans la figure 2, Q et E ont la même encre, en carrés pleins et en ronds vides. Le rouge ne désigne plus que les CG, et le bleu les groupes ordinaires.
+- « GZ1 » a disparu des trois figures et de leurs légendes. Il reste dans le texte et les annexes.
+- Titres des tableaux sans point final : « Sample sizes », « Quenched fractions at fixed position », « Low-mass comparisons in the main sample », « Direct matching on common targets ».

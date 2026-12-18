@@ -808,7 +808,8 @@ def within_host(P: Populations) -> dict:
         out[key] = dict(odds_ratio=float(np.exp(b)), low=float(np.exp(b - M.Z95 * se)), high=float(np.exp(b + M.Z95 * se)), p=float(res.pvalues[0]), n=int(len(w)), members=int(w.member.sum()), hosts=int(w.host.nunique()))
     # Distinguish hosts with both membership states from those with both
     # morphological classes. Only the latter inform the conditional fit.
-    sat = m.dropna(subset=["E", "mass", "rank_M", "r", "logr"])
+    # Count satellites classified in both Q and E, as in the paper.
+    sat = m.dropna(subset=["Q", "E", "mass", "rank_M", "r", "logr"])
     both = informative = overlap = 0
     for _, q in sat.groupby("host"):
         a, b = q[q.member == 1].r, q[q.member == 0].r

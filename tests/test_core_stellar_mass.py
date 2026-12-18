@@ -167,3 +167,16 @@ def test_inspection_is_exactly_the_low_mass_star_forming_gz1_e_subset(samples):
     assert cases.unit.tolist() == [99, 175, 188, 197, 204, 373, 386]
     assert (cases.p_E > 0.5).all()
     assert (cases.ng < 2).sum() == x["morphology"]["small_ng"] == 6
+
+
+def test_continuous_interaction_and_low_mass_subbins(samples):
+    _, _, x = samples
+    for key in ("continuous", "continuous_no_radius"):
+        row = x[key]
+        assert row["beta"] > 0 and row["p"] < 0.02
+        assert row["change"]["estimate"] == pytest.approx(row["high"]["estimate"] - row["low"]["estimate"])
+        assert row["change"]["low"] > 0
+    sub = x["low_subbins"]
+    assert sub["below"]["n"] + sub["mid"]["n"] == x["combined"]["low"]["n"]
+    assert sub["below"]["events"] + sub["mid"]["events"] == x["combined"]["low"]["events"]
+    assert sub["mid"]["contrast"]["high"] < 0

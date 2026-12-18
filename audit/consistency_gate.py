@@ -49,6 +49,10 @@ def ok(message):
 
 def check_vocabulary(tex: str) -> None:
     lowered = tex.lower()
+    if re.search(r"\[\s*[+-]?\d+\.\d+\s*,\s*[+-]?\d+\.\d+\s*\]", tex):
+        fail("bracketed confidence limits found instead of signed offsets")
+    if re.search(r"\^\{\+(\d+(?:\.\d+)?)\}_\{-\1\}", tex):
+        fail("symmetric interval formatted with superscript/subscript instead of \\pm")
     n_passive = lowered.count("passive")
     if n_passive:
         fail(f"'passive' appears {n_passive} time(s) in the rendered paper")
@@ -148,20 +152,19 @@ def check_headline_traceability(tex: str) -> None:
     res = json.load(open(CORES))
 
     def expect_signed(model, label, digits=1):
-        # Check the ordered triple in one passage/row, rather than allowing
-        # unrelated occurrences of each endpoint anywhere in the manuscript.
+        # Check the complete TeX expression. Compute offsets before rounding;
+        # use \pm when symmetric at displayed precision, superscript/subscript otherwise.
         quantum = Decimal(1).scaleb(-digits)
-        values = [
-            format(Decimal(str(model[key])).quantize(quantum, rounding=ROUND_HALF_UP), "+f")
-            for key in ("estimate", "low", "high")
-        ]
-        triple = f"{values[0]} [{values[1]}, {values[2]}]"
-        if triple not in clean:
+        x, lo, hi = (Decimal(str(model[key])) for key in ("estimate", "low", "high"))
+        estimate = format(x.quantize(quantum, rounding=ROUND_HALF_UP), "+f")
+        up = format((hi - x).quantize(quantum, rounding=ROUND_HALF_UP), "f")
+        dn = format((x - lo).quantize(quantum, rounding=ROUND_HALF_UP), "f")
+        triple = rf"\({estimate}\pm{up}\)" if up == dn else rf"\({estimate}^{{+{up}}}_{{-{dn}}}\)"
+        if triple not in tex:
             fail(f"{label} = {triple} missing from paper.tex")
         else:
             ok(f"{label} = {triple}")
 
-    clean = re.sub(r"\s+", " ", re.sub(r"\\[(), ]", " ", tex))
     ladder = res["ladder"]["models"]
     for key in ("cg75_broad", "cg75_cores", "cg75_same_hosts_4"):
         expect_signed(ladder[key], "early types, " + key)
@@ -187,6 +190,12 @@ def check_headline_traceability(tex: str) -> None:
         expect_signed(res["mass_split"][arm]["Q"], f"matched cores, {arm} mass")
     for y in ("Q", "E"):
         expect_signed(stellar["field"][y]["change"], f"change vs smooth prediction, {y}")
+    expect_signed(stellar["continuous"]["change"], "threshold-free mass interaction, with radius")
+    expect_signed(stellar["continuous_no_radius"]["change"], "threshold-free mass interaction, without radius")
+    expect_signed(stellar["low_subbins"]["mid"]["contrast"], "low-mass sub-bin 9.5-10.0")
+    dn = res["mass_split"]["interactions"]["dn4000"]
+    expect_signed(dict(estimate=dn["beta"], low=dn["beta_low"], high=dn["beta_high"]), "Dn4000 slope difference", 3)
+    expect_signed(stellar["velocity"]["speed"], "velocity offset", 2)
     for key in ("slow", "fast"):
         expect_signed(stellar["velocity"][key], f"velocity, {key}")
     for key in ("main", "combined"):

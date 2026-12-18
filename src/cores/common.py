@@ -153,7 +153,9 @@ def parent_catalogue() -> pd.DataFrame:
     # Summed r-band luminosity of the eligible host members (volume-complete).
     pc["logLhost"] = np.log10(pc.Lum.where(pc.eligible, 0.0).groupby(pc.host).transform("sum"))
     pc["lum1"] = (4.68 - pc.M_BGG) / 2.5
-    pc["mass"] = pc.lgm_tot_p50.where(pc.lgm_tot_p50.between(5, 14))
+    # Same range as the DR16 masses (stellar_mass._sdss). The 13 DR12 values
+    # below 10^8 imply r-band mass-to-light ratios under 0.1 (failed fits).
+    pc["mass"] = pc.lgm_tot_p50.where(pc.lgm_tot_p50.between(8, 12.5))
     pc["m2"] = (pc.mass - 10.5) ** 2
 
     # HMCG membership (any of the 462 catalogue systems, flagged or not).

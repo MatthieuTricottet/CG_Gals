@@ -352,7 +352,7 @@ ENV_ROWS = [
 MASS_LABELS = [("low", r"$M_\star < 10^{10}\,M_\odot$"), ("high", r"$M_\star \geq 10^{10}\,M_\odot$")]
 # Red and blue stand for CGs and ordinary groups in the neighbouring figures,
 # so the two outcomes share one ink and differ by shape and fill.
-ENDPOINTS = [("E", "GZ1 early type", "white", "o"), ("Q", "Quenched", EDGE, "s")]
+ENDPOINTS = [("E", "Early type", "white", "o"), ("Q", "Quenched", EDGE, "s")]
 
 
 def _difference(ax, row, pos, fill, marker, horizontal=False, label=None):
@@ -439,7 +439,7 @@ def fig_mass_field():
                          "xtick.labelsize": 8.5, "ytick.labelsize": 8.5}):
         fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.9), sharex=True, sharey=True)
         fig.subplots_adjust(left=.072, right=.994, bottom=.155, top=.918, wspace=.045)
-        for ax, y, title in zip(axes, "QE", ["(a) Quenched", "(b) Early type (GZ1)"]):
+        for ax, y, title in zip(axes, "QE", ["(a) Quenched", "(b) Early type"]):
             t = data[data.outcome == y].sort_values("med_mass")
             x = t.med_mass.to_numpy()
             ax.axvline(10, color="0.6", lw=.7, ls=":", zorder=0)
@@ -467,9 +467,11 @@ def fig_references(res):
 
     data = res["stellar_mass"]
     samples = ["Field", "All ordinary hosts", "Hosts with an\nisolated quartet"]
+    # Red and blue mean CGs and ordinary groups in Fig. 1, so, as in Fig. 2,
+    # the two outcomes share one ink and differ by shape and fill.
     styles = [
-        ("Q", 0.125, "s", "#075f8c", "#075f8c", "Quenched"),
-        ("E", -0.125, "o", "#973023", "white", "Early type (GZ1)"),
+        ("Q", 0.125, "s", EDGE, EDGE, "Quenched"),
+        ("E", -0.125, "o", EDGE, "white", "Early type"),
     ]
     with plt.rc_context(
         {
@@ -479,8 +481,6 @@ def fig_references(res):
             "legend.fontsize": 8.6,
             "xtick.labelsize": 8.5,
             "ytick.labelsize": 8.5,
-            "xtick.top": False,
-            "ytick.right": False,
         }
     ):
         fig, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(DOUBLE, 2.38))
@@ -490,9 +490,8 @@ def fig_references(res):
             ax.set_title(rf"$M_\star {sign} 10^{{10}}\,\mathrm{{M}}_\odot$   ({n})", pad=4)
             ax.axvline(0, color=".32", lw=0.8, zorder=1)
             ax.grid(axis="x", lw=0.42, color=".84")
-            ax.tick_params(direction="out", length=2.2)
+            ax.tick_params(axis="x", length=2.6)
             ax.tick_params(axis="y", length=0, pad=6)
-            ax.spines[["left", "right", "top"]].set_visible(False)
             ax.set_yticks([2, 1, 0], samples)
             ax.set_ylim(-0.53, 2.52)
             for y, dy, marker, colour, fill, _ in styles:

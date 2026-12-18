@@ -84,9 +84,9 @@ def test_reference_morphology_contrasts(pops):
 
     cg, cores, broad = pops.cg, pops.cores, pops.broad
     expected = [
-        (broad, BASE, 12.43),
+        (broad, BASE, 12.52),
         (cores, BASE, 1.46),
-        (broad, BASE + CONTEXT, 12.30),
+        (broad, BASE + CONTEXT, 12.40),
         (cores, BASE + CONTEXT, 7.49),
     ]
     for ctrl, cols, value in expected:
@@ -155,7 +155,7 @@ def test_bpt_weak_lines_and_signal_to_noise():
     bpt = json.load(open(RESULTS))["bpt"]
     assert bpt["cg"] == {"weak": 65, "agn": 67}
     assert bpt["ctrl"] == {"weak": 80, "agn": 89}
-    assert (bpt["sn3"]["n_cg"], bpt["sn3"]["n_ctrl"]) == (119, 197)
+    assert (bpt["sn3"]["n_cg"], bpt["sn3"]["n_ctrl"]) == (119, 196)
     for arm in ("cg", "ctrl"):
         assert bpt["joint"]["pos_" + arm] == bpt[arm]["agn"] - bpt[arm]["weak"]
 
@@ -207,9 +207,9 @@ def test_within_host_model_uses_eligible_satellites_only(pops):
     assert wh["hosts"] == pops.cg_other.host.nunique() == 57
     assert wh["mass_rank"]["n"] == wh["mass_rank_logr"]["n"]
     assert wh["mass_rank"]["members"] < 4 * wh["hosts"]  # no BGG among the members
-    assert wh["hosts_with_both_memberships"] == 51
-    assert wh["hosts_with_both_memberships_and_classes"] == 48
-    assert wh["hosts_with_radial_overlap"] == 1
+    assert wh["hosts_with_both_memberships"] == 50
+    assert wh["hosts_with_both_memberships_and_classes"] == 47
+    assert wh["hosts_with_radial_overlap"] == 0
 
 
 def test_measured_pairs_drop_both_sides_of_an_incomplete_pair():

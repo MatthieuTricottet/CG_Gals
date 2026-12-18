@@ -138,16 +138,36 @@ class Design:
         return curve
 
 
-def mass_interaction(u, y, cols, grid=None):
+def mass_interaction(u, y, cols, grid=None, split=None):
     """CG x log stellar mass, per dex on the linear predictor scale."""
     d = Design(u.assign(mass_offset=u.mass - 10.0), y, cols, slope="mass_offset")
     b = glm(d.X, d.yv, d.w, d.binary)
     cov = robust_cov(d.X, d.yv, d.w, b, d.hosts, d.binary)
-    se = np.sqrt(cov[-1, -1])
+    se = float(np.sqrt(cov[-1, -1]))
     out = dict(outcome=y, covariates=d.cols, binary=d.binary, n_cg=len(d.ref),
-               n_ctrl=len(d.v) - len(d.ref), beta=b[-1], se=se, p=2 * norm.sf(abs(b[-1] / se)))
+               n_ctrl=len(d.v) - len(d.ref), beta=float(b[-1]), se=se,
+               beta_low=float(b[-1] - Z95 * se), beta_high=float(b[-1] + Z95 * se),
+               p=float(2 * norm.sf(abs(b[-1] / se))))
     if grid is not None:
         out["curve"] = d.mass_curve(b, cov, grid)
+    if split is not None:
+        m = d.ref.mass.to_numpy()
+        parts = {}
+        for label, mask in [("low", m < split), ("high", m >= split)]:
+            A, C = d.A[mask], d.C[mask]
+            rw = d.rw[mask] / d.rw[mask].sum()
+            if d.binary:
+                p1, p0 = expit(A @ b), expit(C @ b)
+                est = float(100 * rw @ (p1 - p0))
+                grad = 100 * ((rw * p1 * (1 - p1)) @ A - (rw * p0 * (1 - p0)) @ C)
+            else:
+                est = float(rw @ ((A - C) @ b))
+                grad = rw @ (A - C)
+            parts[label] = (est, grad)
+        parts["change"] = (parts["high"][0] - parts["low"][0], parts["high"][1] - parts["low"][1])
+        for label, (est, grad) in parts.items():
+            s = float(np.sqrt(grad @ cov @ grad))
+            out[label] = dict(estimate=est, low=est - Z95 * s, high=est + Z95 * s, se=s)
     return out
 
 

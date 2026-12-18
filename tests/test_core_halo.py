@@ -22,7 +22,7 @@ def comparison():
     return observed, json.loads((OUT / "results.json").read_text())["halo"]
 
 
-@pytest.mark.parametrize("label,n,controls", [("low", 60, 1023), ("high", 163, 2604)])
+@pytest.mark.parametrize("label,n,controls", [("low", 60, 1019), ("high", 163, 2604)])
 def test_standardisation_and_cluster_intervals(comparison, label, n, controls):
     galaxies, stored = comparison
     t = galaxies[(galaxies.mass < 10) == (label == "low")]
