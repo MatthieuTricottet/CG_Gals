@@ -171,18 +171,31 @@ def test_inspection_is_exactly_the_low_mass_star_forming_gz1_e_subset(samples):
 
 def test_continuous_interaction_and_low_mass_subbins(samples):
     _, _, x = samples
-    for key in ("continuous", "continuous_no_radius"):
+    assert x["selection"]["hosts"] + x["selection"]["ctrl_hosts"] + x["selection"]["excluded_hmcg_hosts"] == 436
+    for key in ("continuous", "continuous_no_radius", "continuous_main", "continuous_extension"):
         row = x[key]
-        assert row["beta"] > 0 and row["p"] < 0.02
+        assert row["beta"] > 0 and row["p"] < 0.03
         assert row["change"]["estimate"] == pytest.approx(row["high"]["estimate"] - row["low"]["estimate"])
         assert row["change"]["low"] > 0
+    assert x["continuous"]["p"] < 0.005 and x["continuous_no_radius"]["p"] < 0.005
+    assert x["continuous_curvature"]["beta"] < 0 and x["continuous_curvature"]["p"] < 0.05
     sub = x["low_subbins"]
     assert sub["below"]["n"] + sub["mid"]["n"] == x["combined"]["low"]["n"]
     assert sub["below"]["events"] + sub["mid"]["events"] == x["combined"]["low"]["events"]
     assert sub["mid"]["contrast"]["high"] < 0
     for key in ("no_halo_kpc", "host_mass_kpc"):
         assert x[key]["low"]["high"] < 0
-        assert x[key]["continuous"]["p"] < 0.02
+        assert x[key]["continuous"]["p"] < 0.005
     assert x["log_ml_p84"] > x["log_ml"]
     assert x["combined"]["visible_p84"]["n_cg"] < x["combined"]["visible"]["n_cg"]
     assert x["combined"]["visible_p84"]["high"] < 0
+    # Automated morphologies track the mass shift; Q deficit persists at fixed morphology and under referee checks.
+    for y in ("DS", "sersic", "Q"):
+        assert x["morphology"]["shared_change"][y]["estimate"] > 10
+    assert x["classes"]["Q_at_E"]["high"] < 0
+    assert x["classes"]["S"]["contrast"]["high"] < 0 and x["classes"]["E"]["contrast"]["high"] < 0
+    checks = x["referee_checks"]
+    for key in ("combined_M_BGG", "main_M_BGG", "main_aperture", "main_no_close_bgg"):
+        assert checks[key]["high"] < 0
+    assert checks["missing_low_ssfr"]["main_cg"]["missing"] == 0
+    assert checks["missing_low_ssfr"]["extension_cg"]["missing"] == 0

@@ -6,7 +6,7 @@ Database file #1: paper.bib
 Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
 You've used 53 entries,
             3039 wiz_defined-function locations,
-            1048 strings with 22306 characters,
+            1047 strings with 22302 characters,
 and the built_in function-call counts, 42531 in all, are:
 = -- 3215
 > -- 5173

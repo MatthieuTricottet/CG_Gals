@@ -121,11 +121,36 @@ def check_sample_counts(tex: str) -> None:
     audit = pd.read_csv(os.path.join(BASE, "output", "cores", "within_cg.csv"))
     if not audit.objid.is_unique or set(audit.objid) != set(paired.objid):
         fail("within-CG satellite IDs differ from those in the main and additional catalogues")
+    # Reconstruct the categories before applying the satellite measurement cuts.
+    units = pd.concat([cg.unit, extra.unit]).unique()
+    groups = registry.set_index("cg").loc[units].set_index("host", verify_integrity=True)
+    kind = pd.Series("eligible", index=groups.index)
+    kind[groups.nelig.eq(groups.n)] = "fainter_only"
+    kind[groups.ntot.eq(groups.n)] = "none"
+    if not audit.host.map(kind).equals(audit.other_members):
+        fail("other_members in within_cg.csv differs from the HMCG registry")
+    membership = sample["membership"]
+    table = tex.partition(r"\label{tab:membership}")[2].partition(r"\end{table}")[0]
+    for key, label in [("none", "None"), ("fainter_only", "Fainter only"), ("eligible", "At least one eligible")]:
+        row = membership["rows"][key]
+        n_hosts = int(kind.eq(key).sum())
+        cells = [label, str(n_hosts)]
+        if row["hosts"] != n_hosts:
+            fail(f"{key} host count differs from the HMCG registry")
+        satellites = paired[paired.host.map(kind).eq(key)]
+        for side, v in [("low", satellites[satellites.mass < 10]), ("high", satellites[satellites.mass >= 10])]:
+            if row[side] != dict(n=len(v), hosts=v.host.nunique(), Q=v.Q.sum(), E=v.E.sum()):
+                fail(f"{key} {side} counts differ from the galaxy tables")
+            cells.extend(f"{int(v[y].sum())}/{len(v)}" for y in ("Q", "E"))
+        if " & ".join(cells) not in table:
+            fail(f"{key} counts missing from the membership table")
     mixed = paired[paired.mass.ge(10).groupby(paired.host).transform("nunique").eq(2)]
     low_active = set(mixed.loc[(mixed.mass < 10) & (mixed.Q == 0), "host"])
     high_quenched = set(mixed.loc[(mixed.mass >= 10) & (mixed.Q == 1), "host"])
     hosts = sample["within_cg"]["paired"]
     counts = {
+        "CGs classified by host membership": (len(groups), membership["hosts"]),
+        "CGs with classified satellites": (paired.host.nunique(), membership["measured"]),
         "CGs with both mass ranges": (mixed.host.nunique(), hosts["hosts"]),
         "CGs with both populations": (len(low_active & high_quenched), hosts["coexist"]),
         "fainter CGs": (extra.host.nunique(), sample["selection"]["hosts"]),
@@ -151,7 +176,7 @@ def check_sample_counts(tex: str) -> None:
 def check_headline_traceability(tex: str) -> None:
     res = json.load(open(CORES))
 
-    def expect_signed(model, label, digits=1):
+    def expect_signed(model, label, digits=1, section=tex):
         # Check the complete TeX expression. Compute offsets before rounding;
         # use \pm when symmetric at displayed precision, superscript/subscript otherwise.
         quantum = Decimal(1).scaleb(-digits)
@@ -160,7 +185,7 @@ def check_headline_traceability(tex: str) -> None:
         up = format((hi - x).quantize(quantum, rounding=ROUND_HALF_UP), "f")
         dn = format((x - lo).quantize(quantum, rounding=ROUND_HALF_UP), "f")
         triple = rf"\({estimate}\pm{up}\)" if up == dn else rf"\({estimate}^{{+{up}}}_{{-{dn}}}\)"
-        if triple not in tex:
+        if triple not in section:
             fail(f"{label} = {triple} missing from paper.tex")
         else:
             ok(f"{label} = {triple}")
@@ -177,6 +202,13 @@ def check_headline_traceability(tex: str) -> None:
         fail("multiplicity does not use the common host bootstrap")
 
     stellar = res["stellar_mass"]
+    appendix = tex.partition(r"\label{app:open}")[2]
+    membership = stellar["membership"]
+    for key in ("combined", "none", "eligible", "difference"):
+        expect_signed(membership["low"][key], f"host membership, low, {key}", section=appendix)
+    for key in ("any", "eligible"):
+        for y in ("Q", "E"):
+            expect_signed(membership["high"][key][y], f"host membership, high, {key}, {y}", section=appendix)
     for catalogue in ("main", "extension"):
         for term in ("low", "high", "change"):
             expect_signed(stellar[catalogue][term]["Q"], f"stellar mass, {catalogue}, {term}")
@@ -192,6 +224,19 @@ def check_headline_traceability(tex: str) -> None:
         expect_signed(stellar["field"][y]["change"], f"change vs smooth prediction, {y}")
     expect_signed(stellar["continuous"]["change"], "threshold-free mass interaction, with radius")
     expect_signed(stellar["continuous_no_radius"]["change"], "threshold-free mass interaction, without radius")
+    for key in ("continuous", "continuous_no_radius"):
+        row = stellar[key]
+        expect_signed(
+            dict(estimate=row["beta"], low=row["beta_low"], high=row["beta_high"]),
+            f"threshold-free logit slope, {key}",
+            2,
+        )
+    expect_signed(stellar["classes"]["Q_at_E"], "low-mass Q at fixed GZ1 class")
+    expect_signed(stellar["morphology"]["Q_at_sersic"], "main low-mass Q at fixed Sersic")
+    for y in ("DS", "sersic", "Q", "E"):
+        expect_signed(stellar["morphology"]["shared_change"][y], f"shared morphology change, {y}")
+    for key in ("combined_M_BGG", "main_M_BGG", "main_aperture", "main_no_close_bgg"):
+        expect_signed(stellar["referee_checks"][key], f"referee check, {key}")
     expect_signed(stellar["low_subbins"]["mid"]["contrast"], "low-mass sub-bin 9.5-10.0")
     dn = res["mass_split"]["interactions"]["dn4000"]
     expect_signed(dict(estimate=dn["beta"], low=dn["beta_low"], high=dn["beta_high"]), "Dn4000 slope difference", 3)

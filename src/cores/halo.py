@@ -239,5 +239,7 @@ def halo_comparison(P):
     }
     out["example"] = next(row for row in grid if row["radius"] == "scaled" and row["mass_bin"] == "low"
                           and row["halo_bin"] == 1 and row["radius_bin"] == 2)
+    out["inner_low_left"] = next(row for row in grid if row["radius"] == "scaled" and row["mass_bin"] == "low"
+                                 and row["halo_bin"] == 0 and row["radius_bin"] == 0)
     cells = pd.json_normalize(grid, sep="_")
     return out, cells

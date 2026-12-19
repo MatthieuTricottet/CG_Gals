@@ -352,7 +352,7 @@ ENV_ROWS = [
 MASS_LABELS = [("low", r"$M_\star < 10^{10}\,M_\odot$"), ("high", r"$M_\star \geq 10^{10}\,M_\odot$")]
 # Red and blue stand for CGs and ordinary groups in the neighbouring figures,
 # so the two outcomes share one ink and differ by shape and fill.
-ENDPOINTS = [("E", "Early type", "white", "o"), ("Q", "Quenched", EDGE, "s")]
+ENDPOINTS = [("Q", "Quenched", EDGE, "s"), ("E", "Early type", "white", "o")]
 
 
 def _difference(ax, row, pos, fill, marker, horizontal=False, label=None):
@@ -385,7 +385,7 @@ def fig_environment(res):
                 fig.text(.313, y, str(env["groups"][key]["hosts"]), ha="center", va="center", fontsize=7)
                 for x, outcome in [(.394, "E"), (.475, "Q")]:
                     fig.text(x, y, f"{row[outcome]}/{row['n']}", va="center", ha="center", fontsize=7)
-            for x, (key, _, fill, marker) in zip([.538, .774], ENDPOINTS):
+            for x, (key, _, fill, marker) in zip([.538, .774], reversed(ENDPOINTS)):
                 fig.text(x + .103, top - .119, "CGs minus each row", ha="center", fontsize=6.9,
                          va="center", color=".30")
                 ax = fig.add_axes([x, top - .4095, .206, .249])
@@ -451,7 +451,7 @@ def fig_mass_field():
             for xi, n in zip(x, t.n):
                 ax.text(xi, 105.5, str(n), ha="center", va="center", fontsize=8, color="0.3")
             ax.set_title(title, fontsize=10, pad=5)
-            ax.set_xlabel(r"$\log_{10}(M_\star/{\rm M}_\odot)$", labelpad=3)
+            ax.set_xlabel(r"$\log(M_\star/{\rm M}_\odot)$", labelpad=3)
         axes[0].set(xlim=(9.27, 10.91), ylim=(0, 112), yticks=range(0, 101, 20), xticks=[9.5, 10, 10.5],
                     ylabel="Fraction of galaxies (%)")
         axes[0].text(9.33, 84, "Compact groups", color=red, fontsize=9)

@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 from scipy.special import expit
-from . import halo as H, models as M, within_cg
+from . import halo as H, models as M, host_membership, within_cg
 from .common import COSMO, DATA, DELTA_MAG, M_LIM, hmcg_members, _ssfr_boundary
 from .hickson import C_KMS, lim_catalogue
 
@@ -100,11 +100,13 @@ def _catalogues(P, reg, extra, sdss):
         bright=selected.M1.min(),
         faint=selected.M1.max(),
         ctrl_hosts=extra.loc[~extra.touch_hmcg, "host"].nunique(),
+        excluded_hmcg_hosts=int(extra.loc[extra.touch_hmcg, "host"].nunique() - len(selected)),
         eligible=int(gal.sat.sum()),
         ordinary_satellites=int((b.cg == 0).sum()),
     )
+    assert meta["hosts"] + meta["ctrl_hosts"] + meta["excluded_hmcg_hosts"] == extra.host.nunique()
     gal = _sdss(gal, sdss)
-    return meta, gal, common, uniform, first, a, all_sat.dropna(subset=["Q", *COMBINED])
+    return meta, gal, common, uniform, first, a, all_sat.dropna(subset=["Q", *COMBINED]), b
 
 
 def _diff(t, y, cols):
@@ -248,18 +250,27 @@ def _ordinary_isolation(t, quartets, dn4000):
 
 def _morphology(a):
     low = a[a.mass < 10].dropna(subset=["E", "Q", *H.SCALED])
-    shared = low.dropna(subset=["DS", "sersic"])
+    shared_all = a.dropna(subset=["E", "Q", "DS", "sersic", *H.SCALED])
+    shared = shared_all[shared_all.mass < 10]
+    shared_high = shared_all[shared_all.mass >= 10]
     scores = {y: _diff(shared, y, H.SCALED) for y in ["E", "Q", "DS", "sersic"]}
+    scores_high = {y: _diff(shared_high, y, H.SCALED) for y in ["E", "Q", "DS", "sersic"]}
     cases = low[(low.cg == 1) & (low.E == 1) & (low.Q == 0)].sort_values("unit")
     result = dict(
-        n=(shared.cg == 1).sum(),
-        controls=(shared.cg == 0).sum(),
+        n=int((shared.cg == 1).sum()),
+        controls=int((shared.cg == 0).sum()),
+        n_high=int((shared_high.cg == 1).sum()),
+        controls_high=int((shared_high.cg == 0).sum()),
         cases=len(cases),
-        small_ng=(cases.ng < 2).sum(),
+        small_ng=int((cases.ng < 2).sum()),
         early=int(low[low.cg == 1].E.sum()),
         sersic_minus_E=H._interval(H._difference(scores["sersic"], scores["E"])),
         Q_at_sersic=M.fit(shared, "Q", H.SCALED + ["sersic"]),
         active=M.fit(low[low.Q == 0], "lssfr", H.SCALED),
+        shared_high={y: H._interval(s) for y, s in scores_high.items()},
+        shared_change={
+            y: H._interval(H._difference(scores_high[y], scores[y])) for y in ["E", "Q", "DS", "sersic"]
+        },
         **{y: H._interval(s) for y, s in scores.items()}
     )
     return (
@@ -297,8 +308,103 @@ def _spirals(low):
             return np.column_stack([np.ones(len(frame)), (frame[COMBINED] - x.mean()) / x.std()])
 
         beta = M.glm(mat(b), b.Q.to_numpy(), np.ones(len(b)))
-        out[name] = dict(n=len(a), events=int(a.Q.sum()), expected=expit(mat(a) @ beta).sum())
+        out[name] = dict(
+            n=len(a),
+            events=int(a.Q.sum()),
+            expected=float(expit(mat(a) @ beta).sum()),
+            contrast=M.fit(v, "Q", COMBINED, min_arm=10),
+        )
+    out["Q_at_E"] = M.fit(low, "Q", COMBINED + ["E"])
     return out
+
+
+def _spline_terms(frame, controls=None):
+    """Restricted cubic spline in log Mstar (ordinary knots) and mass-by-environment terms."""
+    controls = frame[frame.cg == 0] if controls is None else controls
+    m = frame.mass.to_numpy()
+    a, b, c, d, e = controls.mass.quantile(KNOTS)
+
+    def curve(k):
+        return (
+            np.maximum(m - k, 0) ** 3
+            - (e - k) / (e - d) * np.maximum(m - d, 0) ** 3
+            + (d - k) / (e - d) * np.maximum(m - e, 0) ** 3
+        ) / (e - a) ** 2
+
+    out = frame.copy()
+    out["sp1"], out["sp2"], out["sp3"] = curve(a), curve(b), curve(c)
+    out["m_logx"] = (m - 10.0) * out.log_x.to_numpy()
+    out["m_logr"] = (m - 10.0) * out.log_r.to_numpy()
+    out["m_halo"] = (m - 10.0) * (out.halo.to_numpy() - 13.2)
+    out["m_mstar_host"] = (m - 10.0) * (out.logMstar_host.to_numpy() - 11.2)
+    out["m_extra"] = (m - 10.0) * out.extra.to_numpy()
+    return out
+
+
+def _curvature(frame, cols):
+    """Test a quadratic CG x (log Mstar - 10)^2 term on top of the linear mass interaction."""
+    from scipy.stats import norm
+
+    d = M.Design(frame.assign(mass_offset=frame.mass - 10.0), "Q", cols, slope="mass_offset")
+    X2 = np.column_stack([d.X, ((d.v.mass - 10.0) ** 2 * d.v.cg).to_numpy()])
+    b = M.glm(X2, d.yv, d.w, True)
+    cov = M.robust_cov(X2, d.yv, d.w, b, d.hosts, True)
+    se = float(np.sqrt(cov[-1, -1]))
+    return dict(
+        beta=float(b[-1]),
+        se=se,
+        beta_low=float(b[-1] - M.Z95 * se),
+        beta_high=float(b[-1] + M.Z95 * se),
+        p=float(2 * norm.sf(abs(b[-1] / se))),
+    )
+
+
+def _referee_checks(P, parent, b_ext, t):
+    """Targeted robustness checks: M_BGG, fibre aperture, close pairs, missing sSFR, host M* slope."""
+    from astropy.coordinates import angular_separation
+
+    main_low = parent[parent.mass < 10].dropna(subset=["Q", "E", *H.SCALED]).copy()
+    bgg = P.pc[P.pc.rank_M == 1].set_index("host")
+    ang_bgg = (
+        np.rad2deg(
+            angular_separation(
+                np.deg2rad(main_low.RA),
+                np.deg2rad(main_low.Dec),
+                np.deg2rad(main_low.host.map(bgg.RA)),
+                np.deg2rad(main_low.host.map(bgg.Dec)),
+            )
+        )
+        * 3600.0
+    )
+    far_bgg = main_low[ang_bgg >= 55.0]
+    # Partial slope on logMstar_host in the main low-mass host_mass_kpc fit.
+    d_hm = M.Design(main_low, "Q", H.HOST_MASS_KPC)
+    b_hm = M.glm(d_hm.X, d_hm.yv, d_hm.w, True)
+    cov_hm = M.robust_cov(d_hm.X, d_hm.yv, d_hm.w, b_hm, d_hm.hosts, True)
+    idx_hm = 2 + d_hm.cols.index("logMstar_host")
+    se_hm = float(np.sqrt(cov_hm[idx_hm, idx_hm]))
+    # Missing sSFR rates among low-mass satellites with a valid stellar mass.
+    miss = {}
+    for label, frame in [("main", parent), ("extension", b_ext)]:
+        sub = frame[frame.mass < 10]
+        for pop, arm in [(1, "cg"), (0, "ordinary")]:
+            s = sub[sub.cg == pop]
+            miss[f"{label}_{arm}"] = dict(
+                n=int(len(s)), missing=int(s.Q.isna().sum()), frac=float(100 * s.Q.isna().mean())
+            )
+    return dict(
+        main_M_BGG=M.fit(main_low, "Q", H.SCALED + ["M_BGG"]),
+        combined_M_BGG=M.fit(t[t.mass < 10], "Q", COMBINED + ["M_BGG"]),
+        main_aperture=M.fit(main_low, "Q", H.SCALED + ["ap"]),
+        main_no_close_bgg=M.fit(far_bgg, "Q", H.SCALED),
+        host_mass_slope=dict(
+            beta=float(b_hm[idx_hm]),
+            se=se_hm,
+            low=float(b_hm[idx_hm] - M.Z95 * se_hm),
+            high=float(b_hm[idx_hm] + M.Z95 * se_hm),
+        ),
+        missing_low_ssfr=miss,
+    )
 
 
 def _singletons(sdss, lim):
@@ -515,7 +621,7 @@ def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36):
     sdss = pd.read_pickle(DATA / "processed_sample.pkl")["SDSS_withAGN"].set_index(
         "objid", verify_integrity=True
     )
-    meta, gal, t, uniform, first, parent, available = _catalogues(P, reg, extra, sdss)
+    meta, gal, t, uniform, first, parent, available, b_ext = _catalogues(P, reg, extra, sdss)
     out = {"selection": meta, "log_ml": log_ml, "log_ml_p84": log_ml_p84}
     for key, v, cols in [
         ("main", t[t.extra == 0], H.SCALED),
@@ -528,17 +634,27 @@ def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36):
         out[key]["visible"] = M.fit(visible, "Q", cols, min_arm=8)
         visible_84 = v[(v.mass < 10) & (v.mass >= (4.68 - v.M_BGG - DELTA_MAG) / 2.5 + log_ml_p84)]
         out[key]["visible_p84"] = M.fit(visible_84, "Q", cols, min_arm=8)
-    flat = [c for c in COMBINED if c not in ("log_x", "bend_x", "cross_x")]
-    out["continuous"] = M.mass_interaction(t, "Q", COMBINED, split=10.0)
-    out["continuous_no_radius"] = M.mass_interaction(t, "Q", flat, split=10.0)
+    ts = _spline_terms(t)
+    sp_base = ["mass", "sp1", "sp2", "sp3", "zbg"]
+    sp_scaled = sp_base + ["halo", "log_x", "bend_x", "cross_x", "extra", "m_logx", "m_halo", "m_extra"]
+    sp_flat = sp_base + ["halo", "extra", "m_halo", "m_extra"]
+    sp_no_halo = sp_base + ["log_r", "bend_r", "extra", "m_logr", "m_extra"]
+    sp_host_mass = sp_base + ["logMstar_host", "log_r", "bend_r", "extra", "m_logr", "m_mstar_host", "m_extra"]
+    sp_single = sp_base + ["halo", "log_x", "bend_x", "cross_x", "m_logx", "m_halo"]
+    out["continuous"] = M.mass_interaction(ts, "Q", sp_scaled, split=10.0)
+    out["continuous_no_radius"] = M.mass_interaction(ts, "Q", sp_flat, split=10.0)
+    out["continuous_main"] = M.mass_interaction(_spline_terms(t[t.extra == 0]), "Q", sp_single, split=10.0)
+    out["continuous_extension"] = M.mass_interaction(_spline_terms(t[t.extra == 1]), "Q", sp_single, split=10.0)
+    out["continuous_curvature"] = _curvature(ts, sp_scaled)
     out["no_halo_kpc"] = {
         "low": M.fit(t[t.mass < 10], "Q", H.NO_HALO_KPC + ["extra"]),
-        "continuous": M.mass_interaction(t, "Q", H.NO_HALO_KPC + ["extra"], split=10.0),
+        "continuous": M.mass_interaction(ts, "Q", sp_no_halo, split=10.0),
     }
     out["host_mass_kpc"] = {
         "low": M.fit(t[t.mass < 10], "Q", H.HOST_MASS_KPC + ["extra"]),
-        "continuous": M.mass_interaction(t, "Q", H.HOST_MASS_KPC + ["extra"], split=10.0),
+        "continuous": M.mass_interaction(ts, "Q", sp_host_mass, split=10.0),
     }
+    out["referee_checks"] = _referee_checks(P, parent, b_ext, t)
     out["cuts"] = {str(cut): M.fit(t[t.mass < cut], "Q", COMBINED) for cut in (9.8, 10.2)}
     out["radius"] = _radius(t)
     out["velocity"] = _velocities(t)
@@ -551,6 +667,10 @@ def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36):
     out["low_subbins"] = _low_subbins(t, fit)
     out["within_cg"], targets = within_cg.comparisons(*fit)
     targets["matched_isolated"] = targets.objid.isin(shared)
+    hosts = host_membership.classify_hosts(P.cg, gal)
+    out["membership"] = host_membership.comparison(hosts, fit)
+    out["membership"]["different_bgg"] = host_membership.different_bgg(P.pc, reg)
+    targets["other_members"] = targets.host.map(hosts.other_members)
     out["field_uniform"], check, _ = field_bins(uniform, "same_SDSS", first, sing, lim)
     # Restrict the ordinary fit to hosts represented on both sides of the split.
     ordinary = t[t.cg == 0]

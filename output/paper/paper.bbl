@@ -65,7 +65,7 @@
 \bibitem[{Dom{\'i}nguez~S{\'a}nchez {et~al.}(2018)Dom{\'i}nguez~S{\'a}nchez,
   Huertas-Company, Bernardi, Tuccillo, \& Fischer}]{DominguezSanchez2018}
 Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
-  \& Fischer, J.~L. 2018, MNRAS, 476, 3661
+  \& Fischer, J.~L. 2018, \mnras, 476, 3661
 
 \bibitem[{{Hickson}(1982)}]{Hickson82}
 {Hickson}, P. 1982, \apj, 255, 382
@@ -143,7 +143,7 @@ McLachlan, G. \& Peel, D. 2000, Finite Mixture Models (New York: Wiley)
 {Mendes de Oliveira}, C. \& {Hickson}, P. 1994, \apj, 427, 684
 
 \bibitem[{Montaguth {et~al.}(2025)Montaguth, Monachesi, Torres-Flores,
-  G{'o}mez, Lima-Dias, Cortesi, Mendes~de Oliveira, Telles, Panda, Grossi,
+  G{\'o}mez, Lima-Dias, Cortesi, Mendes~de Oliveira, Telles, Panda, Grossi,
   Lopes, O'Mill, Hernandez-Jimenez, Olave-Rojas, Demarco, Kanaan, Ribeiro, \&
   Schoenell}]{Montaguth2025}
 Montaguth, G.~P., Monachesi, A., Torres-Flores, S., {et~al.} 2025, \aap, 696,
@@ -157,7 +157,7 @@ Montaguth, G.~P., O'Mill, A.~L., Mendes~de Oliveira, C., {et~al.} 2026, \apj,
   998, 91
 
 \bibitem[{Montaguth {et~al.}(2023)Montaguth, Torres-Flores, Monachesi,
-  G{'o}mez, Lima-Dias, Cortesi, Mendes~de Oliveira, Telles, Panda, Grossi,
+  G{\'o}mez, Lima-Dias, Cortesi, Mendes~de Oliveira, Telles, Panda, Grossi,
   Lopes, Hernandez-Jimenez, Kanaan, Ribeiro, \& Schoenell}]{Montaguth2023}
 Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
   5340
@@ -183,7 +183,7 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
   {Ghosh}, {Giard}, {Giraud-H{\'e}raud}, {Giusarma}, {Gjerl{\o}w},
   {Gonz{\'a}lez-Nuevo}, {G{\'o}rski}, {Gratton}, {Gregorio}, {Gruppuso},
   {Gudmundsson}, {Hamann}, {Hansen}, {Hanson}, {Harrison}, {Helou},
-  {Henrot-Versill{\'e}}, {Hern{\'a}ndez-Monteagudo}, {Herranz}, {Hildebrand t},
+  {Henrot-Versill{\'e}}, {Hern{\'a}ndez-Monteagudo}, {Herranz}, {Hildebrandt},
   {Hivon}, {Hobson}, {Holmes}, {Hornstrup}, {Hovest}, {Huang}, {Huffenberger},
   {Hurier}, {Jaffe}, {Jaffe}, {Jones}, {Juvela}, {Keih{\"a}nen}, {Keskitalo},
   {Kisner}, {Kneissl}, {Knoche}, {Knox}, {Kunz}, {Kurki-Suonio}, {Lagache},

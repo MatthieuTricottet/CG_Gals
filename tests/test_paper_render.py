@@ -61,7 +61,7 @@ def test_template_renders_the_short_revision():
     assert "<<" not in tex and "<%" not in tex and "n/a" not in tex
     main, appendix = tex.split(r"\begin{appendix}")
     assert r"\patchcmd{\appendix}" not in tex
-    assert appendix.count(r"\section{") == 2
+    assert appendix.count(r"\section{") == 3
     assert r"\label{app:selection}" in appendix and r"\label{app:models}" in appendix
     figures = re.findall(r"\\includegraphics(?:\[.*?\])?\{(.*?)\}", main)
     assert figures == [f"fig_cores_{name}.pdf" for name in ("mass_field", "halo", "references")]
@@ -84,17 +84,51 @@ def test_template_renders_the_short_revision():
         assert phrase in abstract
     for key in ("main", "extension"):
         assert result(K["stellar_mass"][key]["low"]["Q"]) in abstract
+    assert r"\subtitle{" in main and "projected radii" in main.split(r"\maketitle")[0]
     assert result(K["stellar_mass"]["continuous"]["change"]) in abstract
     assert result(K["stellar_mass"]["continuous_no_radius"]["change"]) in abstract
+    cont = K["stellar_mass"]["continuous"]
+    assert interval(cont["beta"], cont["beta_low"], cont["beta_high"], 2) in abstract
     assert not re.search(r"\[\s*[+-]?\d+\.\d+\s*,\s*[+-]?\d+\.\d+\s*\]", tex)
     assert not re.search(r"\^\{\+(\d+(?:\.\d+)?)\}_\{-\1\}", tex)
     assert result(K["stellar_mass"]["continuous"]["change"]) in main
     assert result(K["stellar_mass"]["continuous_no_radius"]["change"]) in main
     assert result(K["stellar_mass"]["low_subbins"]["mid"]["contrast"]) in main
+    assert result(K["stellar_mass"]["classes"]["Q_at_E"]) in main
+    assert result(K["stellar_mass"]["referee_checks"]["combined_M_BGG"]) in main
+    assert f"excluding {K['stellar_mass']['selection']['excluded_hmcg_hosts']} hosts" in main
     assert r"\section*{Data availability}" in main
+    assert "CDS/Zenodo" in main
+    for y in ("DS", "sersic", "Q", "E"):
+        assert result(K["stellar_mass"]["morphology"]["shared_change"][y]) in appendix
     dn = K["mass_split"]["interactions"]["dn4000"]
     assert interval(dn["beta"], dn["beta_low"], dn["beta_high"], 3) in appendix
     assert "standard error" not in tex
+
+
+def test_membership_appendix_uses_computed_counts_and_intervals():
+    def change(k):
+        g = k["stellar_mass"]["membership"]
+        g["rows"]["fainter_only"]["low"].update(Q=4, E=6, n=27)
+        g["low"].update(expected=75.4)
+        g["high"]["eligible"]["E"].update(estimate=39.1, low=37.7, high=40.5)
+        g["different_bgg"].update(pairs=13, low_pairs=3, low_targets=4)
+
+    tex, K = render(change)
+    main, appendix = tex.split(r"\begin{appendix}")
+    discussion = main.split(r"\section{Discussion}")[1].split(r"\section{Conclusions}")[0]
+    assert discussion.count(r"\ref{app:open}") == 2
+    section = appendix.split(r"\label{app:open}")[1]
+    assert r"\label{tab:membership}" in section
+    assert "4/27 & 6/27" in section and "75.4 expected" in section
+    assert "star-forming spirals" not in section
+    assert "13 pairs include three low-mass" in section
+    g = K["stellar_mass"]["membership"]
+    for key in ("combined", "none", "eligible", "difference"):
+        assert result(g["low"][key]) in section
+    for row in g["high"].values():
+        for y in ("Q", "E"):
+            assert result(row[y]) in section
 
 
 def test_samples_and_sensitivity_rows():

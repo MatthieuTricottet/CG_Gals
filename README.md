@@ -2,14 +2,14 @@
 
 Analysis pipeline and manuscript source for *"Are galaxies in compact groups
 special?"* (Tricottet & Mamon, in prep.), the companion paper to
-[Tricottet, Mamon & Díaz-Giménez 2025, A&A 699, A329](https://doi.org/10.1051/0004-6361/202451727)
+[Tricottet, Mamon & Díaz-Giménez 2025, A&A 699, A329](https://doi.org/10.1051/0004-6361/202451713)
 (Paper I).
 
 ## Short Paper II (branch `codex/paper-ii-short`, December 2026)
 
 The long version is archived at commit `15fceaf` on `paper-ii-cores`.
 The short manuscript focuses on quenching as a function of stellar mass
-and projected halo radius. It uses three figures and two appendices.
+and projected halo radius. It uses three figures and three appendices.
 The complete set of diagnostic tables and figures remains reproducible.
 
 To rebuild the satellite analysis, figures and PDF from the cached catalogues
@@ -45,7 +45,8 @@ cores and ILP, `models.py` standardised contrasts and bootstraps,
 `analysis.py` galaxy properties and sensitivity checks, `environment.py`
 local isolation and distances to other groups, `halo.py` projected radii and
 halo masses, `stellar_mass.py` the fainter extension and field comparison,
-`within_cg.py` the comparison within hosts, and `figures.py` the
+`within_cg.py` the comparison within hosts, `host_membership.py` the
+exploratory tests in Appendix C, and `figures.py` the
 three manuscript figures and seven diagnostic plots).
 
 The individual stages can also be run separately.
@@ -167,6 +168,20 @@ in the satellite table. `fixed_ssfr` uses a fixed threshold of 10⁻¹¹ yr⁻¹
 `available_ssfr` retains measured satellites without GZ1, and
 `isolation.strict_rich` adds richness and restores the three-magnitude veto.
 
+Appendix C uses `stellar_mass.membership`. Before requiring satellite
+measurements, classify each of the 110 CGs by the other members of its
+entire Lim host. The `other_members` column in `within_cg.csv` distinguishes
+`none`, `fainter_only` (all additional members more than three magnitudes
+fainter than the BGG) and `eligible` (at least one within that limit).
+This differs from the isolation test within three CG radii. The `rows` block
+includes CG counts, median BGG redshift, median gapper velocity dispersion
+in km/s and the raw counts for Table C.1. The `low` and `high` comparisons
+average observed minus predicted fractions over satellites, clustering by
+host and retaining the covariance from the shared Figure 1 fit. The separate
+`different_bgg` block checks feasibility outside the 110 CGs. It excludes
+both BGGs and matches within the host without replacement to satellites
+outside all HMCGs, using the mass and log-radius tolerances in `halo.py`.
+
 Three further blocks of `stellar_mass` support the discussion. `radius`
 repeats the pooled quenching fit with and without the radial terms in the
 stellar mass ranges of published comparisons that do not match projected
@@ -213,7 +228,7 @@ requirements remain available in the JSON.
 
 The main rows of Table 2 and Figure 2 use all 75 CGs and the full pool of 622 ordinary
 groups, without a D₄ cut. The common sample has 223 CG satellites and
-3,627 ordinary satellites. All radii are projected. The two comparisons
+3,623 ordinary satellites. All radii are projected. The two comparisons
 answer different questions.
 
 * The main comparison uses `halo.low` and `halo.high` to predict ordinary fractions at
