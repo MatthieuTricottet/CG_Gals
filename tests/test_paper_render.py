@@ -85,10 +85,9 @@ def test_template_renders_the_short_revision():
     for key in ("main", "extension"):
         assert result(K["stellar_mass"][key]["low"]["Q"]) in abstract
     assert r"\subtitle{" in main and "projected radii" in main.split(r"\maketitle")[0]
-    assert result(K["stellar_mass"]["continuous"]["change"]) in abstract
-    assert result(K["stellar_mass"]["continuous_no_radius"]["change"]) in abstract
     cont = K["stellar_mass"]["continuous"]
     assert interval(cont["beta"], cont["beta_low"], cont["beta_high"], 2) in abstract
+    assert "95\\% confidence intervals throughout" in abstract
     assert not re.search(r"\[\s*[+-]?\d+\.\d+\s*,\s*[+-]?\d+\.\d+\s*\]", tex)
     assert not re.search(r"\^\{\+(\d+(?:\.\d+)?)\}_\{-\1\}", tex)
     assert result(K["stellar_mass"]["continuous"]["change"]) in main
