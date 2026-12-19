@@ -1,0 +1,55 @@
+hosts by type of disqualifying neighbour: {False: {False: 525, True: 875}, True: {False: 367, True: 502}}
+median 3 theta_G = 648 kpc
+
+== M<10^10
+   Qc raw fractions (nin>0,nex>0): {(np.False_, np.False_): (np.float64(19.6), 570), (np.False_, np.True_): (np.float64(28.4), 482), (np.True_, np.False_): (np.float64(29.4), 531), (np.True_, np.True_): (np.float64(29.6), 510)}
+    Qc effect of at least one neighbour inside 3 theta_G:  compact  +2.3±2.4  fin  +5.8±1.9  fex  +4.7±2.1  n=2093
+    Qc    + log theta_G                                compact  -6.7±3.0  fin  +5.3±1.9  fex  +6.7±2.1  n=2093
+    Qc    + log N_elig                                 compact  +0.3±2.4  fin  +2.3±2.3  fex  +4.7±2.0  n=2093
+    Qc log-odds per dex of (1+n):  lin +0.81±0.25  lex +0.76±0.21
+    Qc fixed apertures, likelihood gain (external | internal): {500: (np.float64(16.4), np.float64(38.4)), 1000: (np.float64(14.3), np.float64(31.8)), 1500: (np.float64(15.1), np.float64(25.7)), 2000: (np.float64(14.8), np.float64(24.4)), 3000: (np.float64(8.7), np.float64(24.1))}
+    Qc    jointly at 1 Mpc: li1000 +1.00±0.21  lx1000 +0.53±0.22  ; at 3 Mpc external: li1000 +1.02±0.21  lx3000 +0.30±0.19
+   Q raw fractions (nin>0,nex>0): {(np.False_, np.False_): (np.float64(16.7), 407), (np.False_, np.True_): (np.float64(22.8), 368), (np.True_, np.False_): (np.float64(29.8), 275), (np.True_, np.True_): (np.float64(27.8), 342)}
+    Q effect of at least one neighbour inside 3 theta_G:  compact  -1.0±2.7  fin  +6.4±2.4  fex  +4.3±2.4  n=1392
+    Q    + log theta_G                                compact  -8.4±3.6  fin  +5.9±2.4  fex  +5.8±2.5  n=1392
+    Q    + log N_elig                                 compact  -3.0±2.8  fin  +3.1±2.8  fex  +4.1±2.5  n=1392
+    Q log-odds per dex of (1+n):  lin +0.87±0.32  lex +1.00±0.25
+    Q fixed apertures, likelihood gain (external | internal): {500: (np.float64(21.2), np.float64(10.8)), 1000: (np.float64(11.4), np.float64(13.0)), 1500: (np.float64(13.7), np.float64(11.0)), 2000: (np.float64(12.8), np.float64(10.4)), 3000: (np.float64(7.9), np.float64(10.3))}
+    Q    jointly at 1 Mpc: li1000 +0.73±0.26  lx1000 +0.60±0.24  ; at 3 Mpc external: li1000 +0.76±0.27  lx3000 +0.47±0.23
+
+== 10-10.5
+   Qc raw fractions (nin>0,nex>0): {(np.False_, np.False_): (np.float64(66.9), 628), (np.False_, np.True_): (np.float64(65.0), 417), (np.True_, np.False_): (np.float64(74.5), 1178), (np.True_, np.True_): (np.float64(68.6), 618)}
+    Qc effect of at least one neighbour inside 3 theta_G:  compact  +1.7±2.1  fin  +4.8±1.8  fex  +3.6±1.9  n=2841
+    Qc    + log theta_G                                compact  -5.8±2.9  fin  +4.3±1.8  fex  +5.6±1.9  n=2841
+    Qc    + log N_elig                                 compact  -1.5±2.2  fin  +0.2±2.0  fex  +3.2±1.9  n=2841
+    Qc log-odds per dex of (1+n):  lin +0.61±0.17  lex +0.73±0.16
+    Qc fixed apertures, likelihood gain (external | internal): {500: (np.float64(13.4), np.float64(23.9)), 1000: (np.float64(13.7), np.float64(36.6)), 1500: (np.float64(10.7), np.float64(33.6)), 2000: (np.float64(8.5), np.float64(33.8)), 3000: (np.float64(11.8), np.float64(32.4))}
+    Qc    jointly at 1 Mpc: li1000 +0.76±0.14  lx1000 +0.49±0.19  ; at 3 Mpc external: li1000 +0.76±0.14  lx3000 +0.29±0.14
+   Q raw fractions (nin>0,nex>0): {(np.False_, np.False_): (np.float64(55.6), 275), (np.False_, np.True_): (np.float64(54.6), 282), (np.True_, np.False_): (np.float64(61.5), 351), (np.True_, np.True_): (np.float64(60.2), 309)}
+    Q effect of at least one neighbour inside 3 theta_G:  compact  +7.1±3.7  fin  +2.8±2.9  fex  +9.5±3.1  n=1217
+    Q    + log theta_G                                compact  +1.9±5.3  fin  +2.4±2.8  fex +10.6±3.2  n=1217
+    Q    + log N_elig                                 compact  +1.4±3.8  fin  -6.4±3.2  fex  +9.0±3.1  n=1217
+    Q log-odds per dex of (1+n):  lin +0.48±0.24  lex +1.17±0.22
+    Q fixed apertures, likelihood gain (external | internal): {500: (np.float64(7.6), np.float64(10.4)), 1000: (np.float64(10.7), np.float64(20.9)), 1500: (np.float64(3.9), np.float64(25.4)), 2000: (np.float64(4.2), np.float64(24.7)), 3000: (np.float64(3.4), np.float64(24.5))}
+    Q    jointly at 1 Mpc: li1000 +0.81±0.20  lx1000 +0.53±0.23  ; at 3 Mpc external: li1000 +0.87±0.20  lx3000 +0.17±0.21
+
+== M>10.5
+   Qc raw fractions (nin>0,nex>0): {(np.False_, np.False_): (np.float64(84.2), 374), (np.False_, np.True_): (np.float64(85.1), 202), (np.True_, np.False_): (np.float64(90.0), 916), (np.True_, np.True_): (np.float64(86.0), 378)}
+    Qc effect of at least one neighbour inside 3 theta_G:  compact  +3.3±2.0  fin  +2.9±1.8  fex  +2.4±1.8  n=1870
+    Qc    + log theta_G                                compact  +2.0±2.8  fin  +2.8±1.8  fex  +2.8±1.9  n=1870
+    Qc    + log N_elig                                 compact  +3.0±2.2  fin  +2.4±1.9  fex  +2.4±1.8  n=1870
+    Qc log-odds per dex of (1+n):  lin +0.30±0.27  lex +0.46±0.29
+    Qc fixed apertures, likelihood gain (external | internal): {500: (np.float64(1.9), np.float64(10.0)), 1000: (np.float64(2.6), np.float64(5.6)), 1500: (np.float64(0.0), np.float64(2.8)), 2000: (np.float64(0.2), np.float64(2.7)), 3000: (np.float64(0.8), np.float64(2.8))}
+    Qc    jointly at 1 Mpc: li1000 +0.48±0.24  lx1000 +0.40±0.37  ; at 3 Mpc external: li1000 +0.61±0.23  lx3000 -0.34±0.24
+   Q raw fractions (nin>0,nex>0): {(np.False_, np.False_): (np.float64(76.6), 158), (np.False_, np.True_): (np.float64(74.1), 108), (np.True_, np.False_): (np.float64(80.8), 224), (np.True_, np.True_): (np.float64(79.2), 178)}
+    Q effect of at least one neighbour inside 3 theta_G:  compact  +0.7±4.4  fin  +2.7±3.5  fex  +2.0±3.8  n=668
+    Q    + log theta_G                                compact  -3.0±6.4  fin  +2.8±3.5  fex  +3.0±3.9  n=668
+    Q    + log N_elig                                 compact  -0.7±4.7  fin  +0.8±3.8  fex  +1.7±3.8  n=668
+    Q log-odds per dex of (1+n):  lin +0.19±0.41  lex +0.38±0.36
+    Q fixed apertures, likelihood gain (external | internal): {500: (np.float64(3.1), np.float64(2.4)), 1000: (np.float64(0.3), np.float64(0.1)), 1500: (np.float64(0.1), np.float64(0.4)), 2000: (np.float64(0.6), np.float64(0.7)), 3000: (np.float64(1.2), np.float64(0.9))}
+    Q    jointly at 1 Mpc: li1000 +0.14±0.33  lx1000 -0.24±0.38  ; at 3 Mpc external: li1000 +0.18±0.34  lx3000 -0.38±0.38
+
+hosts without any other eligible member within 3 theta_G: quenched fraction of M<10^10 satellites with and without an external neighbour
+   N_elig 4-4: {False: '18±2% (373)', True: '25±2% (420)'}  MPA {False: '16% (275)', True: '22% (326)'}
+   N_elig 5-6: {False: '22±4% (120)', True: '53±7% (49)'}  MPA {False: '18% (77)', True: '35% (37)'}
+   N_elig 7-30: {False: '25±5% (77)', True: '31±13% (13)'}  MPA {False: '18% (55)', True: '0% (5)'}

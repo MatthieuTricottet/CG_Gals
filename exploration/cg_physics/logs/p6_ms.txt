@@ -1,0 +1,12 @@
+['specObjID', 'z', 'r_obs', 'u_obs', 'g_obs', 'i_obs', 'z_obs', 'objid', 'SFR', 'sSFR', 'lgm', 'h_alpha_eqw', 'h_beta_eqw', 'oiii_5007_eqw', 'nii_6584_eqw', 'h_alpha_flux', 'h_beta_flux', 'oiii_5007_flux', 'nii_6584_flux', 'p_E', 'p_S', 'log_NII_Ha', 'log_OIII_Hb', 'is_AGN', 'limgroup', 'nm', 'logL']
+69995 with Lim id 64170 field N=1 35258
+MS field [ -9.72  -9.82  -9.92 -10.   -10.12 -10.23 -10.37 -10.5  -10.64 -10.73
+ -10.98 -11.33] scatter [0.27 0.27 0.28 0.29 0.3  0.31 0.34 0.34 0.36 0.36 0.31 0.37]
+CG                    M<10   n=  63 nSF=  51 dMS median +0.025 mean -0.000 +- 0.038 frac dMS>0.3 0.12 frac dMS<-0.3 0.12  fQ=0.19
+CG                    M>=10  n= 168 nSF=  39 dMS median +0.057 mean +0.038 +- 0.061 frac dMS>0.3 0.31 frac dMS<-0.3 0.23  fQ=0.77
+cores                 M<10   n= 123 nSF=  78 dMS median +0.056 mean +0.015 +- 0.046 frac dMS>0.3 0.12 frac dMS<-0.3 0.19  fQ=0.37
+cores                 M>=10  n= 297 nSF=  72 dMS median -0.063 mean -0.037 +- 0.049 frac dMS>0.3 0.18 frac dMS<-0.3 0.29  fQ=0.76
+ordinary sats R<200   M<10   n= 244 nSF= 159 dMS median +0.059 mean +0.017 +- 0.033 frac dMS>0.3 0.18 frac dMS<-0.3 0.22  fQ=0.35
+ordinary sats R<200   M>=10  n= 550 nSF= 155 dMS median -0.060 mean -0.044 +- 0.032 frac dMS>0.3 0.19 frac dMS<-0.3 0.28  fQ=0.72
+ordinary sats R>300   M<10   n= 751 nSF= 617 dMS median +0.049 mean +0.035 +- 0.012 frac dMS>0.3 0.18 frac dMS<-0.3 0.14  fQ=0.18
+ordinary sats R>300   M>=10  n=1913 nSF= 730 dMS median -0.020 mean -0.040 +- 0.013 frac dMS>0.3 0.19 frac dMS<-0.3 0.26  fQ=0.62

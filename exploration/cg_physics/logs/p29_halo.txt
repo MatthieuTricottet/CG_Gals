@@ -1,0 +1,23 @@
+28984 members; ['Id', 'objid', 'specobjid', 'host', 'RA', 'Dec', 'M_r', 'z', 'zobs', 'Yang_z_CMB_group', 'BGG_ID', 'Yang_logM', 'logM_180', 'rmag', 'Lum', 'limL', 'limM', 'gr', 'rank_M', 'M_BGG', 'rb', 'zb', 'RA_BGG', 'Dec_BGG', 'eligible', 'Nelig', 'Ntot', 'r']
+Delta log sigma at fixed M_BGG and z (dex):
+   all members           compact +0.111±0.017  iso -0.018±0.025  MB -0.270±0.019  zz -1.373±0.650
+   R<500 kpc             compact +0.122±0.012  iso -0.049±0.023  MB -0.289±0.013  zz -1.470±0.492
+   + log N_elig          compact +0.045±0.018  iso +0.005±0.021  MB -0.121±0.022  zz -0.165±0.333  lN +0.280±0.034
+   + log(1+outer)        compact +0.008±0.019  iso +0.022±0.022  MB -0.196±0.014  zz -0.357±0.323  lo +0.226±0.023
+
+bins of outer galaxies within 1 Mpc (all R): stacked sigma (median-based, rms) and quenched fraction of M<10^10 satellites, R<300 kpc
+   not isolated             0-0   hosts  388 <M_BGG> -22.15 sigma 163±5 (rms 212±8)  Qc 34±4% (200)  MPA 29±4% (170)
+   not isolated             1-2   hosts  507 <M_BGG> -22.15 sigma 184±5 (rms 219±8)  Qc 33±3% (364)  MPA 29±3% (264)
+   not isolated             3-5   hosts  391 <M_BGG> -22.41 sigma 247±7 (rms 281±9)  Qc 42±4% (224)  MPA 38±5% (129)
+   not isolated             6-10  hosts  289 <M_BGG> -22.76 sigma 305±9 (rms 351±9)  Qc 38±5% (98)  MPA 43±7% (56)
+   not isolated            11-20  hosts  126 <M_BGG> -22.94 sigma 386±17 (rms 436±18)  Qc 48±9% (29)  MPA 55±17% (11)
+   isolated                 0-0   hosts  274 <M_BGG> -22.02 sigma 153±7 (rms 189±12)  Qc 19±2% (263)  MPA 16±3% (203)
+   isolated                 1-2   hosts  130 <M_BGG> -22.33 sigma 201±10 (rms 242±15)  Qc 20±5% (98)  MPA 18±5% (65)
+   isolated                 3-5   hosts   68 <M_BGG> -22.50 sigma 205±14 (rms 238±12)  Qc 33±7% (42)  MPA 12±6% (34)
+   compact+isolated         0-0   hosts   51 <M_BGG> -21.84 sigma 127±18 (rms 175±15)  Qc 19±4% (74)  MPA 16±6% (55)
+   compact+isolated         1-2   hosts   78 <M_BGG> -22.21 sigma 192±12 (rms 228±16)  Qc 21±5% (78)  MPA 20±5% (55)
+   compact+isolated         3-5   hosts   50 <M_BGG> -22.49 sigma 210±18 (rms 246±15)  Qc 38±8% (32)  MPA 11±6% (27)
+   compact, not isolated    1-2   hosts   96 <M_BGG> -22.01 sigma 207±12 (rms 241±15)  Qc 37±5% (104)  MPA 28±6% (72)
+   compact, not isolated    3-5   hosts  156 <M_BGG> -22.39 sigma 262±11 (rms 296±13)  Qc 39±5% (103)  MPA 41±6% (58)
+   compact, not isolated    6-10  hosts  189 <M_BGG> -22.79 sigma 320±12 (rms 369±11)  Qc 35±6% (62)  MPA 40±10% (30)
+   compact, not isolated   11-20  hosts  106 <M_BGG> -22.97 sigma 391±18 (rms 438±18)  Qc 48±10% (25)  MPA 50±17% (10)

@@ -1,0 +1,57 @@
+Average marginal effects at fixed mass, z, M_BGG and distance to the BGG (points; dex for ssfr)
+  all masses GZ1 E (z<0.045)          base       n=3063  compact  +5.1±2.2   isolated  -5.7±2.0
+  all masses GZ1 E (z<0.045)          +richness  n=3063  compact  +1.2±2.3   isolated  -2.2±2.1
+  all masses MPA quenched (z<0.045)   base       n=3277  compact  +1.9±2.0   isolated  -7.8±1.9
+  all masses MPA quenched (z<0.045)   +richness  n=3277  compact  -1.5±2.1   isolated  -4.5±2.0
+  all masses colour quenched (all z)  base       n=6804  compact  +2.3±1.3   isolated  -8.0±1.3
+  all masses colour quenched (all z)  +richness  n=6804  compact  -0.4±1.3   isolated  -5.0±1.3
+  all masses sSFR proxy (all z)       base       n=6804  compact -0.021±0.016   isolated +0.096±0.016
+  all masses sSFR proxy (all z)       +richness  n=6804  compact +0.024±0.017   isolated +0.052±0.017
+  M<10       GZ1 E (z<0.045)          base       n=1266  compact  +5.2±3.2   isolated  -7.7±2.6
+  M<10       GZ1 E (z<0.045)          +richness  n=1266  compact  +3.0±3.3   isolated  -5.9±2.7
+  M<10       MPA quenched (z<0.045)   base       n=1392  compact  -0.4±2.7   isolated  -9.7±2.4
+  M<10       MPA quenched (z<0.045)   +richness  n=1392  compact  -2.6±2.8   isolated  -7.8±2.6
+  M<10       colour quenched (all z)  base       n=2093  compact  +2.8±2.3   isolated -10.8±2.0
+  M<10       colour quenched (all z)  +richness  n=2093  compact  +0.8±2.4   isolated  -9.0±2.2
+  M<10       sSFR proxy (all z)       base       n=2093  compact -0.043±0.033   isolated +0.145±0.027
+  M<10       sSFR proxy (all z)       +richness  n=2093  compact -0.026±0.034   isolated +0.127±0.029
+  M>=10      GZ1 E (z<0.045)          base       n=1797  compact  +5.1±3.0   isolated  -4.4±2.8
+  M>=10      GZ1 E (z<0.045)          +richness  n=1797  compact  +0.7±3.1   isolated  -0.2±2.9
+  M>=10      MPA quenched (z<0.045)   base       n=1885  compact  +3.4±2.8   isolated  -6.0±2.6
+  M>=10      MPA quenched (z<0.045)   +richness  n=1885  compact  -0.5±3.0   isolated  -1.9±2.7
+  M>=10      colour quenched (all z)  base       n=4711  compact  +1.9±1.5   isolated  -6.6±1.5
+  M>=10      colour quenched (all z)  +richness  n=4711  compact  +0.0±1.5   isolated  -4.2±1.6
+  M>=10      sSFR proxy (all z)       base       n=4711  compact -0.014±0.016   isolated +0.077±0.018
+  M>=10      sSFR proxy (all z)       +richness  n=4711  compact +0.016±0.017   isolated +0.048±0.019
+
+Residual effect of being a full Hickson-like quartet once neighbours are counted (M<10)
+  Qc     + []: -9.175±2.646 n=2093
+  Qc     + ['lnb']: -4.709±3.206 n=2093
+  Qc     + ['lnb', 'lrg']: -10.347±2.961 n=2093
+  Qc     + ['lNN', 'lrg', 'lnb']: -10.220±3.007 n=2093
+  Q      + []: -9.396±3.023 n=1392
+  Q      + ['lnb']: -3.195±3.937 n=1392
+  Q      + ['lnb', 'lrg']: -7.867±3.707 n=1392
+  Q      + ['lNN', 'lrg', 'lnb']: -7.860±3.714 n=1392
+  ssfrp  + []: +0.110±0.042 n=2093
+  ssfrp  + ['lnb']: +0.041±0.045 n=2093
+  ssfrp  + ['lnb', 'lrg']: +0.128±0.048 n=2093
+  ssfrp  + ['lNN', 'lrg', 'lnb']: +0.130±0.049 n=2093
+
+M<10 Qc (n=1587, R<300 kpc): likelihood gain (Delta 2lnL) and log-odds per SD of each environment measure
+   N150:   0.5 (+0.04±0.07)  N250:  15.3 (+0.24±0.06)  N350:  25.1 (+0.31±0.07)  N500:  43.2 (+0.42±0.07)  N700:  43.8 (+0.44±0.07)  N1000:  42.8 (+0.45±0.07)  N1500:  37.6 (+0.43±0.07)  Nr:   6.3 (+0.17±0.07)  Nr1:  35.2 (+0.43±0.08)  Nt:  32.8 (+0.41±0.07)  lsig:  25.1 (+0.40±0.08)
+
+M<10 Q (n=1103, R<300 kpc): likelihood gain (Delta 2lnL) and log-odds per SD of each environment measure
+   N150:   0.4 (+0.04±0.07)  N250:  15.2 (+0.28±0.08)  N350:  16.4 (+0.29±0.08)  N500:  25.2 (+0.36±0.08)  N700:  25.7 (+0.38±0.08)  N1000:  22.8 (+0.37±0.09)  N1500:  21.1 (+0.36±0.09)  Nr:   3.1 (+0.13±0.08)  Nr1:  20.9 (+0.37±0.09)  Nt:  19.0 (+0.34±0.09)  lsig:  10.7 (+0.28±0.09)
+
+M 10-10.5 Qc (n=2424, R<300 kpc): likelihood gain (Delta 2lnL) and log-odds per SD of each environment measure
+   N150:  11.8 (+0.18±0.05)  N250:  14.4 (+0.20±0.05)  N350:  21.8 (+0.24±0.05)  N500:  31.4 (+0.30±0.05)  N700:  35.7 (+0.34±0.06)  N1000:  34.1 (+0.36±0.06)  N1500:  35.2 (+0.40±0.07)  Nr:  14.8 (+0.25±0.07)  Nr1:  36.3 (+0.41±0.07)  Nt:  33.9 (+0.41±0.07)  lsig:  17.5 (+0.28±0.07)
+
+M 10-10.5 Q (n=1018, R<300 kpc): likelihood gain (Delta 2lnL) and log-odds per SD of each environment measure
+   N150:   9.2 (+0.21±0.07)  N250:   9.6 (+0.22±0.07)  N350:  15.0 (+0.27±0.07)  N500:  20.3 (+0.33±0.07)  N700:  23.9 (+0.39±0.08)  N1000:  26.8 (+0.44±0.08)  N1500:  31.4 (+0.51±0.09)  Nr:  10.0 (+0.27±0.09)  Nr1:  19.7 (+0.38±0.09)  Nt:  31.5 (+0.53±0.09)  lsig:   7.8 (+0.24±0.09)
+
+M>10.5 Qc (n=1690, R<300 kpc): likelihood gain (Delta 2lnL) and log-odds per SD of each environment measure
+   N150:   1.0 (+0.09±0.09)  N250:   2.3 (+0.13±0.09)  N350:   3.6 (+0.17±0.09)  N500:   7.7 (+0.25±0.09)  N700:   6.7 (+0.25±0.10)  N1000:   8.6 (+0.30±0.11)  N1500:   9.3 (+0.35±0.12)  Nr:   5.4 (+0.27±0.12)  Nr1:   5.7 (+0.28±0.12)  Nt:   9.7 (+0.39±0.13)  lsig:   5.4 (+0.28±0.13)
+
+M>10.5 Q (n=585, R<300 kpc): likelihood gain (Delta 2lnL) and log-odds per SD of each environment measure
+   N150:   5.4 (+0.27±0.12)  N250:   4.7 (+0.25±0.10)  N350:   1.7 (+0.15±0.10)  N500:   7.3 (+0.32±0.11)  N700:   8.2 (+0.37±0.12)  N1000:   5.4 (+0.32±0.13)  N1500:   5.8 (+0.36±0.15)  Nr:   5.2 (+0.32±0.14)  Nr1:   4.9 (+0.31±0.13)  Nt:   6.4 (+0.40±0.16)  lsig:   4.4 (+0.29±0.15)

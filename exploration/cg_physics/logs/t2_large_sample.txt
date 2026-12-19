@@ -1,0 +1,21 @@
+1. Central quartets: effects of compactness and isolation (points, 1 sigma); Q spectra, Qc colours
+   M<10^10  E      n= 1266  compact +10.9±3.1  isolated  -7.1±2.6 | fixed distance: compact  +5.2±3.2  isolated  -7.7±2.6 | and richness: compact  +3.0±3.3  isolated  -5.9±2.7
+   M<10^10  DS     n=  602  compact  +7.7±4.2  isolated  -4.6±4.1 | fixed distance: compact  -2.1±4.0  isolated  -4.2±3.9 | and richness: compact  -4.0±4.1  isolated  -2.4±4.2
+   M<10^10  sersic n=  721  compact  +4.0±3.7  isolated  -2.5±3.4 | fixed distance: compact  -3.5±3.4  isolated  -2.3±3.3 | and richness: compact  -4.6±3.4  isolated  -1.3±3.5
+   M<10^10  Q      n= 1392  compact  +5.7±2.8  isolated  -9.4±2.5 | fixed distance: compact  -0.4±2.7  isolated  -9.7±2.4 | and richness: compact  -2.6±2.8  isolated  -7.8±2.6
+   M<10^10  Qc     n= 2093  compact  +8.2±2.2  isolated -10.5±2.1 | fixed distance: compact  +2.8±2.3  isolated -10.8±2.0 | and richness: compact  +0.8±2.4  isolated  -9.0±2.2
+   M>=10^10 E      n= 1797  compact +13.9±2.6  isolated  -3.1±2.8 | fixed distance: compact  +5.1±3.0  isolated  -4.4±2.8 | and richness: compact  +0.7±3.1  isolated  -0.2±2.9
+   M>=10^10 DS     n= 1091  compact +17.1±3.2  isolated  -1.1±3.7 | fixed distance: compact  +7.6±3.9  isolated  -2.3±3.7 | and richness: compact  +2.0±4.1  isolated  +2.6±3.8
+   M>=10^10 sersic n= 1270  compact +10.2±2.8  isolated  +2.5±3.2 | fixed distance: compact  +0.7±3.4  isolated  +0.8±3.2 | and richness: compact  -3.7±3.6  isolated  +4.9±3.3
+   M>=10^10 Q      n= 1885  compact +12.0±2.3  isolated  -4.4±2.6 | fixed distance: compact  +3.4±2.8  isolated  -6.0±2.6 | and richness: compact  -0.5±3.0  isolated  -1.9±2.7
+   M>=10^10 Qc     n= 4711  compact +10.5±1.2  isolated  -5.1±1.5 | fixed distance: compact  +1.9±1.5  isolated  -6.6±1.5 | and richness: compact  +0.0±1.5  isolated  -4.2±1.6
+2. Satellites of compact groups minus matched ordinary satellites (mass, projected distance, BGG luminosity, redshift), same galaxies for both properties (95%)
+   M<10^10  the 75    n= 56 hosts= 41  E  -5.9 [-18,+7]  quenched -16.1 [-28,-4]  E minus quenched +10.2 [+0,+21]
+   M<10^10  78 others n= 83 hosts= 54  E  -0.8 [-13,+11]  quenched -12.5 [-22,-3]  E minus quenched +11.7 [-0,+24]
+   M<10^10  all       n=139 hosts= 95  E  -2.8 [-12,+7]  quenched -13.9 [-21,-6]  E minus quenched +11.1 [+3,+19]
+   M>=10^10 the 75    n=152 hosts= 70  E  +7.3 [-2,+17]  quenched  +9.6 [+1,+18]  E minus quenched  -2.3 [-11,+7]
+   M>=10^10 78 others n=107 hosts= 59  E  -1.3 [-12,+9]  quenched  -1.3 [-11,+9]  E minus quenched  -0.0 [-10,+10]
+   M>=10^10 all       n=259 hosts=129  E  +3.8 [-4,+11]  quenched  +5.1 [-2,+12]  E minus quenched  -1.3 [-8,+6]
+3. Strong H-alpha above 10^10 by line-ratio class, same matching (95%)
+   the 75    n=157 hosts=70  ha 36 -11.1 [-20,-2]  starforming 26 -2.8 [-10,+5]  composite 9 -5.5 [-10,-1]  AGN_like 1 -2.8 [-5,-0]
+   78 others n=118 hosts=65  ha 46 +4.1 [-6,+15]  starforming 24 +1.3 [-7,+11]  composite 15 +1.0 [-5,+7]  AGN_like 7 +1.7 [-3,+7]

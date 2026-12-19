@@ -1,0 +1,2 @@
+null universes: N_CG 103.66666666666667 ± 10.097304370749429  ratio incl 0.989 ± 0.08  ratio excl 1.342 ± 0.148
+observed: ratio incl 1.08, ratio excl 1.46 ; null 95% range excl [1.09 1.33 1.64]  p(excl>=1.46)= 0.21666666666666667

@@ -1,0 +1,81 @@
+ALL
+  published                    lssfr   n=231/420 slope=-0.426+-0.099 p=1.7e-05
+  published                    dn4000  n=222/390 slope=+0.111+-0.033 p=0.00065
+  published                    ha      n=214/351 slope=-2.531+-0.727 p=0.0005
+  published                    Q       n=231/420 slope=+1.438+-0.632 p=0.023
+  published                    Q|E     n=223/377 slope=+1.694+-0.681 p=0.013
+  published                    agn     n=188/326 slope=+2.241+-0.627 p=0.00035
+M>Mlim(median M/L) 525 sat with mass<10: 23 41
+  M>Mlim(median M/L)           lssfr   n=188/334 slope=-0.402+-0.172 p=0.02
+  M>Mlim(median M/L)           dn4000  n=181/314 slope=+0.098+-0.057 p=0.088
+  M>Mlim(median M/L)           ha      n=176/288 slope=-2.084+-0.865 p=0.016
+  M>Mlim(median M/L)           Q       n=188/334 slope=+1.423+-0.718 p=0.048
+  M>Mlim(median M/L)           Q|E     n=183/306 slope=+1.544+-0.818 p=0.059
+  M>Mlim(median M/L)           agn     n=151/255 slope=+2.077+-0.766 p=0.0067
+M>Mlim(p84) 489 sat with mass<10: 13 30
+  M>Mlim(p84)                  lssfr   n=173/313 slope=-0.411+-0.188 p=0.029
+  M>Mlim(p84)                  dn4000  n=168/295 slope=+0.098+-0.060 p=0.1
+  M>Mlim(p84)                  ha      n=164/271 slope=-1.686+-0.887 p=0.057
+  M>Mlim(p84)                  Q       n=173/313 slope=+1.423+-0.741 p=0.055
+  M>Mlim(p84)                  Q|E     n=169/288 slope=+1.383+-0.852 p=0.1
+  M>Mlim(p84)                  agn     n=142/242 slope=+2.595+-0.788 p=0.00099
+M>Mlim(p95) 448 sat with mass<10: 7 15
+  M>Mlim(p95)                  lssfr   n=161/284 slope=-0.538+-0.216 p=0.013
+  M>Mlim(p95)                  dn4000  n=156/269 slope=+0.103+-0.065 p=0.11
+  M>Mlim(p95)                  ha      n=152/247 slope=-1.784+-0.934 p=0.056
+  M>Mlim(p95)                  Q       n=161/284 slope=+1.806+-0.822 p=0.028
+  M>Mlim(p95)                  Q|E     n=157/261 slope=+1.744+-0.940 p=0.063
+  M>Mlim(p95)                  agn     n=134/219 slope=+2.540+-0.830 p=0.0022
+  + ['lim'] lssfr slope=-0.434+-0.100 p=1.5e-05
+  + ['lim'] dn4000 slope=+0.112+-0.033 p=0.00061
+  + ['lim'] ha slope=-2.569+-0.726 p=0.00041
+  + ['lim'] Q slope=+1.472+-0.634 p=0.02
+  + ['lim'] Q|E slope=+1.774+-0.692 p=0.01
+  + ['lim'] agn slope=+2.222+-0.624 p=0.00037
+  + ['dM'] lssfr slope=-0.514+-0.103 p=6e-07
+  + ['dM'] dn4000 slope=+0.128+-0.035 p=0.00027
+  + ['dM'] ha slope=-2.539+-0.735 p=0.00056
+  + ['dM'] Q slope=+1.668+-0.635 p=0.0086
+  + ['dM'] Q|E slope=+1.989+-0.712 p=0.0052
+  + ['dM'] agn slope=+2.250+-0.638 p=0.00042
+  + ['logLr'] lssfr slope=-0.520+-0.104 p=6.3e-07
+  + ['logLr'] dn4000 slope=+0.130+-0.036 p=0.00029
+  + ['logLr'] ha slope=-2.516+-0.733 p=0.0006
+  + ['logLr'] Q slope=+1.641+-0.622 p=0.0084
+  + ['logLr'] Q|E slope=+1.899+-0.694 p=0.0062
+  + ['logLr'] agn slope=+2.230+-0.646 p=0.00056
+  + ['lim', 'logLr'] lssfr slope=-0.522+-0.104 p=5.9e-07
+  + ['lim', 'logLr'] dn4000 slope=+0.130+-0.036 p=0.00028
+  + ['lim', 'logLr'] ha slope=-2.554+-0.732 p=0.00048
+  + ['lim', 'logLr'] Q slope=+1.645+-0.623 p=0.0083
+  + ['lim', 'logLr'] Q|E slope=+1.931+-0.698 p=0.0057
+  + ['lim', 'logLr'] agn slope=+2.202+-0.645 p=0.00064
+mean contrasts
+  all                     lssfr   n=231/420 raw -11.27 vs -11.29  est +0.025 [-0.103,+0.153] p=0.699
+  all                     Q       n=231/420 raw 61.04 vs 64.29  est -2.061 [-9.205,+5.082] p=0.572
+  all                     dn4000  n=222/390 raw 1.67 vs 1.66  est +0.007 [-0.031,+0.044] p=0.719
+  all                     ha      n=214/351 raw 37.85 vs 41.60  est -4.542 [-11.051,+1.966] p=0.172
+  M<10                    lssfr   n=63/123 raw -10.27 vs -10.53  est +0.312 [+0.114,+0.510] p=0.00201
+  M<10                    Q       n=63/123 raw 19.05 vs 36.59  est -18.405 [-31.030,-5.780] p=0.0114
+  M<10                    dn4000  n=60/112 raw 1.39 vs 1.43  est -0.061 [-0.125,+0.003] p=0.0614
+  M<10                    ha      n=57/97 raw 80.70 vs 64.95  est +14.324 [+4.705,+23.942] p=0.00418
+  M>=10                   lssfr   n=168/297 raw -11.64 vs -11.60  est -0.068 [-0.218,+0.082] p=0.376
+  M>=10                   Q       n=168/297 raw 76.79 vs 75.76  est +3.481 [-4.926,+11.889] p=0.421
+  M>=10                   dn4000  n=162/278 raw 1.77 vs 1.76  est +0.026 [-0.016,+0.068] p=0.219
+  M>=10                   ha      n=157/254 raw 22.29 vs 32.68  est -10.823 [-18.611,-3.035] p=0.00758
+  M<10 complete50         lssfr   n=23/41 raw -10.73 vs -10.81  est +0.122 [-0.299,+0.543] p=0.57
+  M<10 complete50         Q       n=23/41 raw 34.78 vs 46.34  est -13.272 [-39.080,+12.536] p=0.331
+  M<10 complete50         dn4000  n=22/39 raw 1.49 vs 1.50  est -0.026 [-0.159,+0.107] p=0.703
+  M<10 complete50         ha      n=21/37 raw 61.90 vs 54.05  est +14.182 [-4.849,+33.214] p=0.163
+  M<10 incomplete50       lssfr   n=40/82 raw -10.01 vs -10.40  est +0.421 [+0.222,+0.620] p=3.5e-05
+  M<10 incomplete50       Q       n=40/82 raw 10.00 vs 31.71  est -20.348 [-33.426,-7.270] p=0.0234
+  M<10 incomplete50       dn4000  n=38/73 raw 1.33 vs 1.39  est -0.085 [-0.152,-0.019] p=0.0116
+  M<10 incomplete50       ha      n=36/60 raw 91.67 vs 71.67  est +22.657 [+9.985,+35.328] p=0.00304
+  complete50, 9.8-10.2    lssfr   n=62/98 raw -11.08 vs -11.11  est +0.048 [-0.195,+0.291] p=0.697
+  complete50, 9.8-10.2    Q       n=62/98 raw 56.45 vs 62.24  est -5.090 [-20.029,+9.849] p=0.508
+  complete50, 9.8-10.2    dn4000  n=59/94 raw 1.61 vs 1.62  est -0.015 [-0.097,+0.067] p=0.712
+  complete50, 9.8-10.2    ha      n=58/88 raw 39.66 vs 42.05  est -1.928 [-14.269,+10.413] p=0.757
+  complete84, <10.2       lssfr   n=52/88 raw -11.06 vs -11.07  est +0.038 [-0.228,+0.303] p=0.781
+  complete84, <10.2       Q       n=52/88 raw 55.77 vs 60.23  est -4.191 [-20.317,+11.936] p=0.612
+  complete84, <10.2       dn4000  n=51/84 raw 1.60 vs 1.62  est -0.018 [-0.107,+0.071] p=0.693
+  complete84, <10.2       ha      n=51/78 raw 41.18 vs 44.87  est -5.400 [-17.825,+7.025] p=0.38

@@ -1,0 +1,13 @@
+9-9.6: n=399 fQ=0.03  log M/L_r passive med=-0.077 (p84 0.049)  SF med=-0.255 (p84 -0.109)
+9.6-9.8: n=439 fQ=0.23  log M/L_r passive med=0.127 (p84 0.208)  SF med=-0.096 (p84 0.064)
+9.8-10: n=579 fQ=0.36  log M/L_r passive med=0.214 (p84 0.283)  SF med=0.011 (p84 0.172)
+10-10.3: n=1211 fQ=0.53  log M/L_r passive med=0.263 (p84 0.319)  SF med=0.129 (p84 0.288)
+10.3-10.7: n=1635 fQ=0.68  log M/L_r passive med=0.308 (p84 0.377)  SF med=0.224 (p84 0.398)
+10.7-11.5: n=928 fQ=0.81  log M/L_r passive med=0.353 (p84 0.443)  SF med=0.342 (p84 0.557)
+passive M/L: med 0.2885536000000002 p84 0.36426211200000075 p95 0.42149381999999963
+CG limiting M_r median -19.289275 passive mass limit (median M/L) quartiles [9.71, 9.76, 9.88, 9.96, 10.1]  p95: [9.84, 9.89, 10.01, 10.09, 10.23]
+  low-mass sats 63 complete at median M/L: 23  at p95: 7
+  dM of low-mass sats median 2.541840999999998  r mag 16.178594 M_r -19.69342
+cores limiting M_r median -19.2240225 passive mass limit (median M/L) quartiles [9.72, 9.77, 9.85, 10.0, 10.11]  p95: [9.86, 9.91, 9.98, 10.14, 10.25]
+  low-mass sats 123 complete at median M/L: 41  at p95: 15
+  dM of low-mass sats median 2.611815  r mag 16.319786 M_r -19.553445

@@ -1,0 +1,14 @@
+all E:  compact  +5.4±2.2  fin  +4.5±1.8  fex  +4.0±1.9  n=3063 | + richness compact  +1.7±2.3  fin  -0.6±2.0  fex  +3.5±1.9  n=3063
+all E 2x2: compact  +5.1±2.2  iso  -5.7±2.0  n=3063 | + richness compact  +1.2±2.3  iso  -2.2±2.1  n=3063
+M<10 E:  compact  +5.2±3.3  fin  +6.9±2.6  fex  +4.7±2.6  n=1266 | + richness compact  +3.8±3.4  fin  +4.7±3.1  fex  +4.6±2.6  n=1266
+M<10 E 2x2: compact  +5.2±3.2  iso  -7.7±2.6  n=1266 | + richness compact  +3.0±3.3  iso  -5.9±2.7  n=1266
+M>=10 E:  compact  +5.5±3.1  fin  +2.8±2.4  fex  +3.1±2.6  n=1797 | + richness compact  +1.0±3.2  fin  -3.2±2.6  fex  +2.4±2.6  n=1797
+M>=10 E 2x2: compact  +5.1±3.0  iso  -4.4±2.8  n=1797 | + richness compact  +0.7±3.1  iso  -0.2±2.9  n=1797
+compact cores E relative to isolated compact cores: extonly  +6.0±6.2  hostnb  +2.5±3.3  n=932
+compact cores quenched: extonly  +5.8±5.2  hostnb  +5.7±2.9  n=1011
+
+satellites with BGG mass 207 of 234 ; |dv|<300 km/s fraction 0.8
+major pairs (ratio <4, M*>5e9/h): 66
+   satellite mass, all satellites: median 5.7 Gyr, 16-84% 2.7-11.0, <1 Gyr 0.038 (n=234)
+   satellite mass, major: median 4.6 Gyr, 16-84% 2.0-7.9, <1 Gyr 0.045 (n=66)
+   BGG mass, major: median 3.5 Gyr, 16-84% 1.5-6.4, <1 Gyr 0.091 (n=66)

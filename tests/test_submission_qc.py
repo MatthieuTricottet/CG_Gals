@@ -268,10 +268,6 @@ def test_influence_and_deduplication_policies():
     matched = results["matched_controls"]
     assert matched["control_pool_deduplicated_by_objid"]
     assert matched["n_control_rows_before_dedup"] > matched["n_control_galaxies_unique_pool"]
-    template = (ROOT / "src/paper_template/paper_template.tex").read_text()
-    tidal = template.split(r"\subsection{Local projected density}", 1)[1]
-    tidal = tidal.split(r"\subsection{Other galaxy properties}", 1)[0]
-    assert "controls are deduplicated by objid" in tidal
-    assert "t4e.get('dedup_control_pool'" in tidal
-    assert "Retaining all catalogue rows instead" in tidal
-    assert "deduplicated by SDSS objid" in template
+    # The manuscript wording of these policies belonged to the four-member
+    # version of Paper II (tag pre-paper-ii-cores); the cores revision no
+    # longer uses the deduplicated Control4B/4C pools.

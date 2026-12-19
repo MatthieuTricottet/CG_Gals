@@ -1,0 +1,13 @@
+116 CG and 1699 ordinary satellites; window 1.92 v200c
+observed mean offset, CG minus ordinary: -0.07 [-0.17, +0.03] ; offsets clipped at 3 v200c: -0.08 [-0.17, +0.02]
+infall inside r200c  mean offset 0.85 v200c, 39% beyond v200c
+infall to 2.5 r200c  mean offset 0.76 v200c, 25% beyond v200c
+   unrelated            share 0.20: mean offset +0.02 (detected in 0% of the draws), beyond v200c +3 points (1%)
+   unrelated            share 0.46: mean offset +0.14 (detected in 73% of the draws), beyond v200c +12 points (78%)
+   unrelated            share 0.79: mean offset +0.29 (detected in 100% of the draws), beyond v200c +23 points (99%)
+   infall inside r200c  share 0.20: mean offset -0.00 (detected in 0% of the draws), beyond v200c +1 points (0%)
+   infall inside r200c  share 0.46: mean offset +0.08 (detected in 31% of the draws), beyond v200c +7 points (34%)
+   infall inside r200c  share 0.79: mean offset +0.21 (detected in 97% of the draws), beyond v200c +16 points (99%)
+   infall to 2.5 r200c  share 0.20: mean offset -0.02 (detected in 0% of the draws), beyond v200c -2 points (0%)
+   infall to 2.5 r200c  share 0.46: mean offset +0.05 (detected in 2% of the draws), beyond v200c +1 points (2%)
+   infall to 2.5 r200c  share 0.79: mean offset +0.13 (detected in 88% of the draws), beyond v200c +6 points (18%)

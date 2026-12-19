@@ -1,0 +1,3 @@
+CG satellites: projected nearest neighbour median 77 kpc, 3D median 154 kpc; <30 kpc projected 0.136, 3D 0.028; <50 kpc 3D 0.083
+others: projected 293, 3D 509; <30 projected 0.017 3D 0.003
+CG satellites with a projected neighbour <30 kpc: truly <50 kpc in 3D 0.389

@@ -1,0 +1,9 @@
+n0     False  True 
+n                  
+False   1460    500
+True       0    309
+                    rg0         sig  n150  n300  n500
+n     n0                                             
+False False         NaN  142.956508   1.0   2.0   3.0
+      True   130.154843  239.351865   2.0   4.0   6.0
+True  True   102.243077  198.379956   2.0   3.0   4.0

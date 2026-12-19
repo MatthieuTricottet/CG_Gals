@@ -1,0 +1,1 @@
+placebo z: E mean 0.42 sd 0.92 max 3.48; Q mean 0.42 sd 0.96

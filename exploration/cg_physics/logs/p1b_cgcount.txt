@@ -1,0 +1,8 @@
+hosts with a BGG-centred HMCG-like configuration: 112 of 764
+n           False  True 
+cls                     
+CG75            1     74
+core138       116     22
+hmcg_other     60      7
+ordinary      475      9
+multiplicity of passing: {4.0: 88, 5.0: 19, 6.0: 4, 7.0: 1}

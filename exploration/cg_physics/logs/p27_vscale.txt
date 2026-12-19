@@ -1,0 +1,13 @@
+N 4-4: observed median |dv|/v200 0.412±0.021; model at f=1 0.510; speed scale f=0.81 (n=498)
+N 5-5: observed median |dv|/v200 0.400±0.022; model at f=1 0.505; speed scale f=0.79 (n=374)
+N 6-7: observed median |dv|/v200 0.436±0.025; model at f=1 0.496; speed scale f=0.87 (n=597)
+N 8-10: observed median |dv|/v200 0.392±0.017; model at f=1 0.502; speed scale f=0.78 (n=705)
+N 11-15: observed median |dv|/v200 0.420±0.018; model at f=1 0.493; speed scale f=0.84 (n=871)
+N 16-30: observed median |dv|/v200 0.402±0.014; model at f=1 0.500; speed scale f=0.81 (n=1280)
+N 31-500: observed median |dv|/v200 0.447±0.015; model at f=1 0.500; speed scale f=0.90 (n=1275)
+expected CGs 277; duration (length-weighted) median 0.76 [0.27-1.84] Gyr; age median 0.33 [0.07-1.13]; older than 1 Gyr 18%, 2 Gyr 8%
+   differential compact exposure over the last 1 Gyr: +0.47 Gyr
+   differential compact exposure over the last 2 Gyr: +0.63 Gyr
+   differential compact exposure over the last 4 Gyr: +0.93 Gyr
+CG members |dv|/v200 median: model 0.418, observed 0.412; km/s: model 162, observed 170
+r3D median 197, R median 118, r3D>2R 0.32, r3D>400 0.17

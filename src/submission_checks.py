@@ -23,7 +23,12 @@ Blocks
 * ``battery_per_dex``: per-dex odds ratios of the median pair separation;
 * ``robustness_satellites``: satellite-only versions of the robustness rows;
 * ``agn``: AGN-like odds ratios against each control and on the
-  deduplicated pool.
+  deduplicated pool;
+* ``agn_intermediate_mass``: morphology, quenching and Dn4000 of the
+  AGN-like satellites of the 10.0-10.5 bin, and the AGN-like odds ratios
+  there with and without the E/S class;
+* ``quenching_continuous_morphology``: the Table 4 satellite-quenching
+  models with the continuous debiased E vote fraction instead of the class.
 """
 
 from __future__ import annotations
@@ -322,6 +327,95 @@ def agn(frame: pd.DataFrame) -> dict:
     return out
 
 
+MIDMASS_BIN = (10.0, 10.5)
+
+
+def _describe(group: pd.DataFrame) -> dict:
+    es = group["elliptical"].dropna()
+    quenched = group["quenched"].dropna()
+    dn = pd.to_numeric(group["Dn4000"], errors="coerce").dropna()
+    return {
+        "n": int(len(group)), "hosts": int(group["physical_group"].nunique()),
+        "n_es": int(len(es)), "fE": float(es.mean()) if len(es) else None,
+        "n_ssfr_class": int(len(quenched)),
+        "f_quenched": float(quenched.mean()) if len(quenched) else None,
+        "n_dn4000": int(len(dn)), "median_dn4000": float(dn.median()) if len(dn) else None,
+    }
+
+
+def agn_intermediate_mass(frame: pd.DataFrame) -> dict:
+    """AGN-like (above Kewley+01) satellites of the 10.0-10.5 bin of Fig. 5d (check 2).
+
+    Uses the classifier of Fig. 5 (``agn_environment._classify``); E fractions
+    are among E/S-classified galaxies and quenched fractions among galaxies
+    with a total-sSFR class.
+    """
+    work = _classify(frame)
+    mass = pd.to_numeric(work["logMstar"], errors="coerce")
+    sat = work[work.is_satellite.eq(1) & mass.ge(MIDMASS_BIN[0]) & mass.lt(MIDMASS_BIN[1])]
+    bpt = sat[sat["agn_like"].notna()]
+    out = {"bin": list(MIDMASS_BIN), "samples": {}, "models": {}}
+    for s in SAMPLES:
+        part = bpt[bpt["sample"].eq(s)]
+        out["samples"][s] = {
+            "bpt_classified": int(len(part)), "agn_like": int(part.agn_like.sum()),
+            "agn_fraction": float(part.agn_like.mean()) if len(part) else None,
+            "agn": _describe(part[part.agn_like.eq(1)]),
+            "non_agn": _describe(part[part.agn_like.eq(0)]),
+        }
+    panels = {c: bpt[bpt["sample"].isin(["CG4", c])] for c in CONTROLS}
+    panels["pooled_dedup"] = dedup_control_pool(bpt)
+    for name, panel in panels.items():
+        mass_only = panel.dropna(subset=["agn_like", "logMstar", "physical_group"])
+        with_class = mass_only.dropna(subset=["elliptical"])
+        out["models"][name] = {
+            "mass": _digest(fit_logistic_model(mass_only, "agn_like", ["is_CG4", "logMstar"],
+                                               continuous=["logMstar"], min_n=20)),
+            "mass_same_sample": _digest(fit_logistic_model(with_class, "agn_like", ["is_CG4", "logMstar"],
+                                                           continuous=["logMstar"], min_n=20)),
+            "mass_class": _digest(fit_logistic_model(with_class, "agn_like",
+                                                     ["is_CG4", "logMstar", "elliptical"],
+                                                     continuous=["logMstar"], min_n=20)),
+        }
+        # Stellar-age check of the LINER-like reading: add Dn4000 on the
+        # galaxies that also have an E/S class.
+        aged = with_class.assign(Dn4000=pd.to_numeric(with_class["Dn4000"], errors="coerce")).dropna(
+            subset=["Dn4000"])
+        out["models"][name]["mass_class_same_dn4000_sample"] = _digest(fit_logistic_model(
+            aged, "agn_like", ["is_CG4", "logMstar", "elliptical"], continuous=["logMstar"], min_n=20))
+        out["models"][name]["mass_class_dn4000"] = _digest(fit_logistic_model(
+            aged, "agn_like", ["is_CG4", "logMstar", "elliptical", "Dn4000"],
+            continuous=["logMstar", "Dn4000"], min_n=20))
+    return out
+
+
+def quenching_continuous_morphology(frame: pd.DataFrame) -> dict:
+    """Table 4 satellite-quenching models with the continuous GZ1 p_E (check 5).
+
+    The binary rows reproduce ``primary_contrasts`` (quenched ~ CG4 + covariates
+    + binary E/S); the continuous rows replace the class by the debiased E vote
+    fraction ``p_E`` and keep every galaxy with finite votes, Uncertain included.
+    """
+    covariates, continuous = _covariates(frame)
+    base = ["is_CG4", *[c for c in covariates if c != "is_satellite"]]
+    scale = [c for c in continuous if c in base]
+    out = {}
+    for control in CONTROLS:
+        panel = frame[frame["sample"].isin(["CG4", control]) & frame.is_satellite.eq(1)].copy()
+        panel = panel.replace([np.inf, -np.inf], np.nan)
+        panel["p_E_numeric"] = pd.to_numeric(panel["p_E"], errors="coerce")
+        binary = panel.dropna(subset=["quenched", *base, "elliptical", "physical_group"])
+        votes = panel.dropna(subset=["quenched", *base, "p_E_numeric", "physical_group"])
+        out[control] = {
+            "binary_es": _digest(fit_logistic_model(binary, "quenched", [*base, "elliptical"],
+                                                    continuous=scale)),
+            "continuous_pE": _digest(fit_logistic_model(votes, "quenched", [*base, "p_E_numeric"],
+                                                        continuous=scale)),
+            "n_uncertain_included": int(votes["morphology"].eq("Uncertain").sum()),
+        }
+    return out
+
+
 def control_overlap(frame: pd.DataFrame) -> dict:
     ids = {s: set(frame.loc[frame["sample"].eq(s), "objid"]) for s in SAMPLES}
     controls = [frame["sample"].eq(s).sum() for s in CONTROLS]
@@ -363,6 +457,8 @@ def main() -> dict:
         "battery_per_dex": battery_per_dex(sample),
         "robustness_satellites": robustness_satellites(frame, sample),
         "agn": agn(frame),
+        "agn_intermediate_mass": agn_intermediate_mass(frame),
+        "quenching_continuous_morphology": quenching_continuous_morphology(frame),
     }
     OUTPUT.write_text(json.dumps(result, indent=1, sort_keys=True, default=float) + "\n")
     print(f"Wrote {OUTPUT}")

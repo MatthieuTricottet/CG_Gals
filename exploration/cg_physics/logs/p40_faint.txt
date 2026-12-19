@@ -1,0 +1,116 @@
+eligible classes against MPA: colour+mass 0.889  van den Bosch cut 0.712  quenched fractions MPA/colour 0.229 0.288 2274
+faint classes against MPA: colour+mass 0.884  van den Bosch cut 0.713  quenched fractions MPA/colour 0.429 0.481 4387
+faint members below 10^10: 7354 median mass 9.54  with MPA class 4361  hosts 1431
+faint, R<300                                                   Qc   compact  +6.8±1.9 isolated  -6.7±2.2 | + richness compact  +3.0±2.0 isolated  -4.7±2.2 | n=1814 (364 isolated)
+faint, R<300                                                   Q    compact +10.4±2.9 isolated  -6.1±3.2 | + richness compact  +4.9±3.1 isolated  -3.7±3.2 | n=1235 (281 isolated)
+faint, R<500                                                   Qc   compact  +8.1±1.6 isolated  -5.9±1.8 | + richness compact  +3.3±1.7 isolated  -3.8±1.7 | n=3125 (609 isolated)
+faint, R<500                                                   Q    compact +11.3±2.3 isolated  -4.9±2.5 | + richness compact  +4.6±2.4 isolated  -2.2±2.3 | n=2099 (463 isolated)
+faint, R<1000                                                  Qc   compact  +6.0±1.3 isolated  -6.1±1.7 | + richness compact  +0.2±1.4 isolated  -3.8±1.4 | n=5414 (974 isolated)
+faint, R<1000                                                  Q    compact  +9.0±1.9 isolated  -4.3±2.6 | + richness compact  +0.6±1.9 isolated  -1.6±2.2 | n=3478 (726 isolated)
+same galaxies (MPA class available, z<=0.0452)
+faint with MPA, R<300                                          Qc   compact  +8.6±2.6 isolated  -7.9±2.8 | + richness compact  +4.0±2.9 isolated  -5.7±2.8 | n=1235 (281 isolated)
+faint with MPA, R<300                                          vdB  compact  +3.1±1.9 isolated  -1.9±2.0 | + richness compact  +2.9±2.1 isolated  -1.7±2.1 | n=1235 (281 isolated)
+faint with MPA, R<300                                          Q    compact +10.4±2.9 isolated  -6.1±3.2 | + richness compact  +4.9±3.1 isolated  -3.7±3.2 | n=1235 (281 isolated)
+faint with MPA, R<300                                          noHa compact +12.6±2.9 isolated  -4.8±3.4 | + richness compact  +4.2±3.3 isolated  -1.2±3.5 | n=1235 (281 isolated)
+faint with MPA, R<500                                          Qc   compact  +9.9±2.1 isolated  -6.2±2.2 | + richness compact  +4.2±2.4 isolated  -3.9±2.1 | n=2099 (463 isolated)
+faint with MPA, R<500                                          vdB  compact  +2.3±1.6 isolated  -0.6±1.6 | + richness compact  +0.7±1.7 isolated  +0.1±1.7 | n=2099 (463 isolated)
+faint with MPA, R<500                                          Q    compact +11.3±2.3 isolated  -4.9±2.5 | + richness compact  +4.6±2.4 isolated  -2.2±2.3 | n=2099 (463 isolated)
+faint with MPA, R<500                                          noHa compact +13.4±2.3 isolated  -6.4±2.8 | + richness compact  +4.6±2.7 isolated  -3.1±2.6 | n=2099 (463 isolated)
+faint with MPA, R<1000                                         Qc   compact  +7.7±1.8 isolated  -5.1±2.0 | + richness compact  +1.0±2.0 isolated  -2.8±1.8 | n=3478 (726 isolated)
+faint with MPA, R<1000                                         vdB  compact  +3.0±1.4 isolated  -0.7±1.6 | + richness compact  +0.4±1.6 isolated  +0.3±1.6 | n=3478 (726 isolated)
+faint with MPA, R<1000                                         Q    compact  +9.0±1.9 isolated  -4.3±2.6 | + richness compact  +0.6±1.9 isolated  -1.6±2.2 | n=3478 (726 isolated)
+faint with MPA, R<1000                                         noHa compact +10.9±2.0 isolated  -5.1±3.0 | + richness compact  +0.9±2.1 isolated  -2.1±2.6 | n=3478 (726 isolated)
+eligible with MPA, R<300                                       Qc   compact  +2.5±2.8 isolated -17.2±2.9 | + richness compact  -2.9±3.1 isolated -12.8±3.2 | n=1089 (337 isolated)
+eligible with MPA, R<300                                       vdB  compact  +5.2±3.0 isolated -10.8±3.3 | + richness compact  +1.8±3.4 isolated  -7.8±3.6 | n=1089 (337 isolated)
+eligible with MPA, R<300                                       Q    compact  +0.7±2.8 isolated -14.6±2.9 | + richness compact  -3.5±3.2 isolated -11.4±3.2 | n=1089 (337 isolated)
+eligible with MPA, R<300                                       noHa compact  +0.9±2.8 isolated -11.3±2.8 | + richness compact  -2.9±3.2 isolated  -8.3±3.0 | n=1089 (337 isolated)
+by redshift, colour
+faint, R<500, z 0-0.03                                         Qc   compact  +8.5±3.4 isolated  -9.8±3.7 | + richness compact  +1.7±3.6 isolated  -5.4±3.5 | n=1053 (208 isolated)
+faint, R<500, z 0.03-0.0452                                    Qc   compact  +9.5±2.6 isolated  -3.3±2.6 | + richness compact  +4.5±2.7 isolated  -1.8±2.5 | n=1264 (297 isolated)
+faint, R<500, z 0.0452-0.06                                    Qc   compact  +1.9±2.6 isolated  -5.3±3.3 | + richness compact  -0.1±2.6 isolated  -4.3±3.0 | n=631 (75 isolated)
+faint, R<500, z 0.06-0.09                                      Qc   not estimable | + richness not estimable | n=177 (29 isolated)
+passive-complete
+faint, R<300, passive-complete                                 Qc   compact  +5.4±2.5 isolated  -7.2±2.9 | + richness compact  +0.1±2.7 isolated  -4.8±2.7 | n=1086 (204 isolated)
+faint, R<300, passive-complete                                 Q    compact  +7.8±3.6 isolated  -5.3±4.3 | + richness compact  +0.5±3.8 isolated  -2.6±4.1 | n=834 (168 isolated)
+faint, R<500, passive-complete                                 Qc   compact  +8.2±2.3 isolated  -6.9±2.7 | + richness compact  +1.1±2.4 isolated  -3.6±2.3 | n=1746 (311 isolated)
+faint, R<500, passive-complete                                 Q    compact +10.3±3.0 isolated  -5.2±3.7 | + richness compact  +0.6±3.1 isolated  -1.6±3.2 | n=1334 (262 isolated)
+faint, R<1000, passive-complete                                Qc   compact  +6.0±2.0 isolated  -8.5±2.9 | + richness compact  -2.5±2.2 isolated  -5.0±2.4 | n=2780 (467 isolated)
+faint, R<1000, passive-complete                                Q    compact  +8.5±2.4 isolated  -6.4±3.7 | + richness compact  -3.5±2.5 isolated  -2.6±2.9 | n=2127 (403 isolated)
+all members below 10^10
+all, R<300                                                     Qc   compact  +4.6±1.8 isolated -14.2±2.0 | + richness compact  -1.3±1.9 isolated -10.4±2.0 | n=3404 (817 isolated)
+all, R<300                                                     Q    compact  +5.6±2.3 isolated -13.3±2.6 | + richness compact  -1.1±2.5 isolated  -9.6±2.5 | n=2324 (618 isolated)
+all, R<300, passive-complete                                   Qc   compact  +3.5±2.3 isolated -15.6±2.6 | + richness compact  -4.6±2.4 isolated -10.1±2.5 | n=2253 (525 isolated)
+all, R<300, passive-complete                                   Q    compact  +3.6±2.7 isolated -14.4±3.1 | + richness compact  -4.4±2.9 isolated -10.0±3.0 | n=1751 (433 isolated)
+all, R<500                                                     Qc   compact  +7.3±1.5 isolated -11.2±1.7 | + richness compact  +1.3±1.6 isolated  -8.2±1.6 | n=5701 (1224 isolated)
+all, R<500                                                     Q    compact  +8.3±1.9 isolated -10.5±2.1 | + richness compact  +1.7±2.1 isolated  -7.6±2.0 | n=3766 (908 isolated)
+all, R<500, passive-complete                                   Qc   compact  +6.7±2.0 isolated -13.5±2.4 | + richness compact  -1.5±2.1 isolated  -8.8±2.2 | n=3595 (746 isolated)
+all, R<500, passive-complete                                   Q    compact  +6.8±2.4 isolated -11.7±2.7 | + richness compact  -1.8±2.6 isolated  -7.7±2.5 | n=2734 (612 isolated)
+all, 300-600 kpc                                               Qc   compact  +9.5±1.8 isolated  -7.0±2.2 | + richness compact  +3.2±2.0 isolated  -4.4±2.1 | n=3227 (550 isolated)
+all, 300-600 kpc                                               Q    compact +12.3±2.4 isolated  -6.1±2.5 | + richness compact  +4.2±2.6 isolated  -3.5±2.4 | n=1966 (381 isolated)
+all, 600-1000 kpc                                              Qc   compact  +4.5±1.9 isolated  -5.8±2.7 | + richness compact  -1.2±2.1 isolated  -3.8±2.5 | n=2572 (400 isolated)
+all, 600-1000 kpc                                              Q    compact  +5.4±2.7 isolated  -1.7±5.0 | + richness compact  -6.5±3.0 isolated  +1.8±4.2 | n=1361 (251 isolated)
+all, 1000-3000 kpc                                             Qc   compact  +3.9±2.8 isolated  -1.5±3.5 | + richness compact  -3.5±2.4 isolated  +0.7±2.4 | n=2348 (353 isolated)
+all, 1000-3000 kpc                                             Q    compact +14.8±4.2 isolated  -2.4±4.9 | + richness compact  -3.2±5.1 isolated  -0.9±3.1 | n=985 (208 isolated)
+by mass, faint, R<500
+faint, R<500, mass 8.5-9.3                                     Qc   compact  +8.8±2.9 isolated  -7.3±2.9 | + richness compact  +4.0±3.1 isolated  -4.2±3.1 | n=947 (225 isolated)
+faint, R<500, mass 8.5-9.3                                     Q    compact  +9.1±3.3 isolated  -8.5±3.5 | + richness compact  +4.0±3.4 isolated  -5.5±3.8 | n=813 (197 isolated)
+faint, R<500, mass 9.3-9.7                                     Qc   compact  +9.7±2.6 isolated  -3.2±3.2 | + richness compact  +2.8±2.9 isolated  -1.0±2.9 | n=1252 (249 isolated)
+faint, R<500, mass 9.3-9.7                                     Q    compact +12.7±3.4 isolated  -0.3±4.0 | + richness compact  +5.7±4.1 isolated  +1.9±3.8 | n=911 (192 isolated)
+faint, R<500, mass 9.7-10                                      Qc   compact  +4.9±2.5 isolated  -6.3±3.5 | + richness compact  +2.1±2.6 isolated  -5.6±3.3 | n=928 (136 isolated)
+faint, R<500, mass 9.7-10                                      Q    compact  +8.8±4.8 isolated  -9.3±5.7 | + richness compact  -1.6±4.4 isolated  -6.5±5.1 | n=377 (75 isolated)
+which property of the host carries the compactness term? (faint members, R<300 kpc)
+   Qc base                   compact  +6.8±1.9 isolated  -6.7±2.2
+   Qc + richness             compact  +3.0±2.0 isolated  -4.7±2.2
+   Qc + richness, squared    compact  +3.1±2.1 isolated  -4.8±2.2
+   Qc loose cores only, + richness: isolated  -3.4±3.8 n=852
+   Qc compact cores only, + richness: isolated  -6.0±2.6 n=962
+   Qc non-isolated cores only, + richness: compact  +3.5±2.3 n=1450
+   Qc isolated cores only, + richness: compact  +1.0±4.6 n=364
+   Q  base                   compact +10.4±2.9 isolated  -6.1±3.2
+   Q  + richness             compact  +4.9±3.1 isolated  -3.7±3.2
+   Q  + richness, squared    compact  +5.5±3.1 isolated  -4.2±3.2
+   Q  loose cores only, + richness: isolated  -2.1±5.1 n=600
+   Q  compact cores only, + richness: isolated  -4.5±3.9 n=635
+   Q  non-isolated cores only, + richness: compact  +6.2±3.6 n=954
+   Q  isolated cores only, + richness: compact  +1.3±6.2 n=281
+raw quenched fractions of faint members, R<300 kpc: {(np.float64(0.0), np.float64(0.0)): '56.6% (705)', (np.float64(0.0), np.float64(1.0)): '44.2% (147)', (np.float64(1.0), np.float64(0.0)): '71.5% (745)', (np.float64(1.0), np.float64(1.0)): '60.4% (217)'}  MPA {(np.float64(0.0), np.float64(0.0)): '50.1% (485)', (np.float64(0.0), np.float64(1.0)): '40.0% (115)', (np.float64(1.0), np.float64(0.0)): '69.5% (469)', (np.float64(1.0), np.float64(1.0)): '59.0% (166)'}
+
+interaction terms (log-odds, per magnitude of M_BGG), members below 10^10, R<300 kpc
+   Qc bright/faint               compact +0.53±0.12  iso -0.44±0.14  el -2.76±0.16  ec -0.29±0.19  ei -0.54±0.22
+   Qc x M_BGG                    compact +0.24±0.09  iso -0.68±0.11  iM -0.52±0.18  cM -0.25±0.16
+   Qc x M_BGG and x z            compact +0.12±0.10  iso -0.65±0.12  iM -0.47±0.21  cM -0.43±0.19  iz +0.11±0.20  cz -0.34±0.16
+   Qc x M_BGG and bright/faint   compact +0.51±0.13  iso -0.52±0.14  iM -0.55±0.21  cM -0.14±0.19  el -2.86±0.17  ec -0.22±0.20  ei -0.25±0.24
+   Q  bright/faint               compact +0.61±0.15  iso -0.36±0.17  el -2.01±0.19  ec -0.61±0.22  ei -0.55±0.25
+   Q  x M_BGG                    compact +0.33±0.11  iso -0.58±0.13  iM -0.52±0.26  cM -0.59±0.22
+   Q  x M_BGG and x z            compact +0.41±0.22  iso -0.31±0.25  iM -0.43±0.27  cM -0.56±0.23  iz +0.44±0.39  cz +0.12±0.33
+   Q  x M_BGG and bright/faint   compact +0.56±0.15  iso -0.40±0.17  iM -0.36±0.27  cM -0.36±0.24  el -2.14±0.19  ec -0.40±0.23  ei -0.34±0.27
+
+isolation effect by BGG luminosity, passive-complete members below 10^10, R<300 kpc
+M_BGG -25 to -22.4                                             Qc   compact  +6.1±3.2 isolated  -6.3±3.9 | + richness compact  -2.7±3.5 isolated  -3.2±3.3 | n=886 (176 isolated)
+M_BGG -25 to -22.4                                             Q    compact +11.4±4.7 isolated  -4.3±5.5 | + richness compact  +4.9±5.5 isolated  -2.7±5.1 | n=594 (132 isolated)
+M_BGG -25 to -22.4, not passive-complete                       Qc   compact  +7.0±2.5 isolated  -5.9±3.0 | + richness compact  -0.4±2.6 isolated  -2.8±2.7 | n=1452 (286 isolated)
+M_BGG -25 to -22.4, not passive-complete                       Q    compact +13.3±4.3 isolated  -5.1±4.7 | + richness compact  +8.6±5.0 isolated  -3.6±4.5 | n=748 (169 isolated)
+     raw quenched fraction isolated/other, colour 70/79%, MPA 67/73%
+M_BGG -22.4 to -21.8                                           Qc   compact  +0.7±4.0 isolated -17.4±4.7 | + richness compact  -5.5±4.4 isolated -10.9±5.1 | n=737 (171 isolated)
+M_BGG -22.4 to -21.8                                           Q    compact  -2.1±4.7 isolated -17.9±5.2 | + richness compact  -9.7±4.8 isolated -11.2±5.6 | n=586 (147 isolated)
+M_BGG -22.4 to -21.8, not passive-complete                     Qc   compact  +1.6±3.1 isolated -17.3±3.4 | + richness compact  -3.2±3.3 isolated -12.9±3.8 | n=1119 (284 isolated)
+M_BGG -22.4 to -21.8, not passive-complete                     Q    compact  +0.2±3.7 isolated -15.0±4.1 | + richness compact  -6.7±3.8 isolated  -9.2±4.4 | n=812 (230 isolated)
+     raw quenched fraction isolated/other, colour 47/63%, MPA 37/54%
+M_BGG -21.8 to -18                                             Qc   compact  +5.8±4.8 isolated -23.5±4.4 | + richness compact  +0.5±5.5 isolated -19.0±4.9 | n=630 (178 isolated)
+M_BGG -21.8 to -18                                             Q    compact  +2.7±4.8 isolated -19.6±4.6 | + richness compact  -1.7±5.7 isolated -16.3±5.1 | n=571 (154 isolated)
+M_BGG -21.8 to -18, not passive-complete                       Qc   compact  +6.6±3.9 isolated -20.9±3.5 | + richness compact  +2.6±4.4 isolated -17.6±3.8 | n=833 (247 isolated)
+M_BGG -21.8 to -18, not passive-complete                       Q    compact  +5.1±3.8 isolated -18.7±3.5 | + richness compact  +2.0±4.5 isolated -16.4±3.8 | n=764 (219 isolated)
+     raw quenched fraction isolated/other, colour 30/50%, MPA 20/38%
+                hosts         z  Nelig  isolated
+bin                                             
+(-21.8, -18.0]    430  0.029261    4.0     126.0
+(-22.4, -21.8]    687  0.039733    6.0     167.0
+(-25.0, -22.4]   1152  0.056080   10.0     232.0
+
+finer bins of M_BGG, linear probability model: isolated / compact (points), members below 10^10, R<300 kpc
+   Qc bright (within 3 mag)                      n=69 |       -3±5 / +12±5 (265) |        -6±5 / +0±5 (307) |       -17±5 / +1±5 (315) |       -15±5 / +0±5 (337) |      -19±6 / +14±7 (297)
+   Qc faint                         -6±4 / +4±3 (553) |       -0±4 / +12±4 (565) |        -5±6 / +9±5 (297) |       -17±7 / -5±6 (200) |      -14±7 / +11±7 (138) |     -22±11 / +23±10 (61)
+   Qc all                           -4±5 / +1±4 (622) |       -8±4 / +12±3 (830) |       -13±5 / +5±4 (604) |       -22±5 / -3±4 (515) |       -19±5 / +2±5 (475) |      -23±5 / +13±6 (358)
+   Q  bright (within 3 mag)                       n=7 |       -8±9 / +24±7 (100) |       -10±9 / -3±7 (155) |       -21±6 / -3±6 (242) |       -14±5 / +2±5 (313) |       -10±6 / +2±6 (272)
+   Q  faint                         -3±7 / +2±6 (271) |       -5±6 / +15±6 (370) |        +0±8 / +7±6 (236) |        -7±8 / +3±7 (179) |      -23±7 / +16±8 (126) |                     n=53
+   Q  all                           -2±8 / +3±7 (278) |       -7±6 / +18±5 (470) |       -12±6 / +4±6 (391) |       -19±5 / -3±5 (421) |       -20±4 / +5±4 (439) |       -17±6 / +4±6 (325)

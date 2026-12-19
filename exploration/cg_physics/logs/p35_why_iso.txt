@@ -1,0 +1,20 @@
+(a) HALO MASS
+   Qc: quenched fraction per dex of Lim halo mass at fixed mass, z, R: -16.3±2.9 points
+      per dex of richness at fixed M_BGG: +24.7±5.2
+   Q: quenched fraction per dex of Lim halo mass at fixed mass, z, R: -7.2±3.3 points
+      per dex of richness at fixed M_BGG: +23.9±7.8
+
+(b) SURROUNDINGS: galaxies of other Lim groups, same luminosity range, around each host
+   1000-2000 kpc, M<10^10: raw red fraction isolated 32.2% vs 39.3%; compact  +1.4±1.5  iso  -7.4±1.7  n=4887 | lone galaxies only (Lim group of 1): compact  +1.7±2.0  iso  -5.5±2.3  n=2558
+   2000-3000 kpc, M<10^10: raw red fraction isolated 32.8% vs 35.8%; compact  -1.4±1.4  iso  -3.7±1.5  n=6322 | lone galaxies only (Lim group of 1): compact  -1.7±1.5  iso  -2.2±1.7  n=3384
+   3000-5000 kpc, M<10^10: raw red fraction isolated 33.4% vs 35.3%; compact  -0.5±1.0  iso  -3.0±1.1  n=15686 | lone galaxies only (Lim group of 1): compact  +0.4±1.1  iso  -1.3±1.2  n=8383
+   1000-3000 kpc, M<10^10: raw red fraction isolated 32.6% vs 37.3%; compact  -0.3±1.1  iso  -5.2±1.2  n=11209 | lone galaxies only (Lim group of 1): compact  -0.3±1.3  iso  -3.5±1.4  n=5942
+   number of such galaxies within 1-3 Mpc (log10(1+n)) at fixed M_BGG, z: compact +0.041±0.014  iso -0.139±0.016  n=2269
+   hosts with >=5 low-mass neighbours at 1-3 Mpc: isolation effect compact  +6.5±3.5  iso -17.6±2.9  n=1095 | + red fraction of the surroundings compact  +6.1±3.4  iso -15.8±3.1  n=1095 | slope on the surroundings +30.0±6.7 points for 0->100%
+
+(c) ASSEMBLY
+   gap    mean 0.908; at fixed M_BGG, z: compact -0.308±0.023  iso +0.218±0.029  n=2269 | + richness: compact -0.049±0.023  iso +0.046±0.028  n=2269
+   grB    mean 0.977; at fixed M_BGG, z: compact +0.014±0.003  iso -0.014±0.004  n=2269 | + richness: compact +0.007±0.004  iso -0.010±0.004  n=2269
+   ssfrB  mean -12.050; at fixed M_BGG, z: compact -0.072±0.055  iso +0.019±0.057  n=698 | + richness: compact +0.014±0.063  iso -0.038±0.060  n=698
+   fraction with gap>=2 by cell: {(np.float64(0.0), np.float64(0.0)): '5±1% (1148)', (np.float64(0.0), np.float64(1.0)): '13±2% (293)', (np.float64(1.0), np.float64(0.0)): '0±0% (596)', (np.float64(1.0), np.float64(1.0)): '5±1% (232)'}
+   low-mass satellites, isolation effect: compact  +2.8±2.3  iso -10.8±2.0  n=2093 | + gap, BGG colour compact  +1.7±2.3  iso  -9.4±2.1  n=2093 | slopes: gap -3.2±1.5 per mag, BGG colour +6.0±1.1 per 0.1

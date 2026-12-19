@@ -1,0 +1,11 @@
+CG: with mass 234, unclassified 8 (3.4%): no votes 0 (0%), uncertain 8; source counts {'DR16 zooSpec': 220, 'DR7 archive': 14}
+    uncertain share among voted 3.4 % ; archive verified {True: 222, False: 12}
+cores: with mass 420, unclassified 43 (10.2%): no votes 11 (26%), uncertain 32; source counts {'DR16 zooSpec': 389, 'DR7 archive': 20, 'none': 11}
+    uncertain share among voted 7.8 % ; archive verified {True: 380, False: 40}
+pool satellites: with mass 3979, unclassified 330 (8.3%): no votes 112 (34%), uncertain 218; source counts {'DR16 zooSpec': 3761, 'none': 112, 'DR7 archive': 106}
+    uncertain share among voted 5.6 % ; archive verified {True: 2386, False: 1593}
+
+green valley, z<=0.0452
+   A paper 75                 26/217 = 12.0% vs ordinary 17.3%; log-odds -0.64±0.24
+   B HMCG outside volume      10/101 = 9.9% vs ordinary 17.3%; log-odds -0.73±0.37
+   C CG-like, not in HMCG     16/118 = 13.6% vs ordinary 17.3%; log-odds -0.37±0.26

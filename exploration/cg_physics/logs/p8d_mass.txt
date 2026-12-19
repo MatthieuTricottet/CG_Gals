@@ -1,0 +1,15 @@
+eligible only, M<10              CG  13/ 59=0.22  cores  40/105=0.38  lnOR(mass,z,R)=-1.21±0.53  lnOR(+logL,sigma)=-1.34±0.55  dlogsSFR=+0.28±0.10
+all members, M<10                CG  49/120=0.41  cores 159/261=0.61  lnOR(mass,z,R)=-0.92±0.29  lnOR(+logL,sigma)=-0.87±0.31  dlogsSFR=+0.24±0.08
+M_r<=-18.81, M<10                CG  34/ 90=0.38  cores 101/182=0.55  lnOR(mass,z,R)=-0.83±0.37  lnOR(+logL,sigma)=-0.84±0.40  dlogsSFR=+0.23±0.09
+9.7-10, M_r<=-18.81              CG  27/ 52=0.52  cores  75/107=0.70  lnOR(mass,z,R)=-0.76±0.45  lnOR(+logL,sigma)=-0.96±0.51  dlogsSFR=+0.21±0.13
+9.8-10.1, M_r<=-18.81            CG  27/ 51=0.53  cores  87/118=0.74  lnOR(mass,z,R)=-0.92±0.40  lnOR(+logL,sigma)=-1.04±0.48  dlogsSFR=+0.25±0.13
+only dM>3, M<10                  CG  36/ 61=0.59  cores 119/156=0.76  lnOR(mass,z,R)=-1.01±0.43  lnOR(+logL,sigma)=-0.92±0.45  dlogsSFR=+0.20±0.09
+only dM>3, 9.5-10, Mr<-18.81     CG  20/ 27=0.74  cores  61/ 66=0.92  lnOR(mass,z,R)=-1.35±0.68  lnOR(+logL,sigma)=-0.77±0.85  dlogsSFR=+0.19±0.15
+  interaction eligible (paper)               lssfr  n=204/373 -0.449±0.103 p=1.4e-05  (contrast at 10^10: +0.110±0.070)
+  interaction eligible (paper)               Q      n=204/373 +1.650±0.654 p=0.012  (contrast at 10^10: -0.307±0.227)
+  interaction volume-complete M_r<=-18.81    lssfr  n=238/469 -0.377±0.102 p=0.00023  (contrast at 10^10: +0.090±0.071)
+  interaction volume-complete M_r<=-18.81    Q      n=238/469 +1.175±0.509 p=0.021  (contrast at 10^10: -0.169±0.219)
+  interaction mass complete M>9.7            lssfr  n=200/394 -0.519±0.153 p=0.00071  (contrast at 10^10: +0.144±0.093)
+  interaction mass complete M>9.7            Q      n=200/394 +1.663±0.656 p=0.011  (contrast at 10^10: -0.356±0.271)
+  interaction mass complete M>9.8            lssfr  n=179/356 -0.588±0.163 p=0.00032  (contrast at 10^10: +0.186±0.100)
+  interaction mass complete M>9.8            Q      n=179/356 +2.203±0.716 p=0.0021  (contrast at 10^10: -0.604±0.291)

@@ -1,0 +1,28 @@
+dt 0.019975057142857144 Gyr; span 12.544335885714284
+POSITIVE CONTROL: duty cycle (fraction of hosts in a CG-like state)
+ all  model 0.127 -> 97.1 hosts; observed 112 (0.147)
+  Nelig 4-4: hosts 187 model   9.1 observed 12  duty 0.049; compact without isolation 0.058
+  Nelig 5-5: hosts 145 model  16.7 observed 25  duty 0.115; compact without isolation 0.161
+  Nelig 6-7: hosts 163 model  26.5 observed 34  duty 0.162; compact without isolation 0.299
+  Nelig 8-10: hosts 130 model  23.0 observed 19  duty 0.177; compact without isolation 0.504
+  Nelig 11-15: hosts 78 model  13.9 observed 12  duty 0.178; compact without isolation 0.669
+  Nelig 16-200: hosts 61 model   8.0 observed 10  duty 0.131; compact without isolation 0.784
+  multiplicity model {4: np.float64(75.5), 5: np.float64(15.9), 6: np.float64(4.3), 7: np.float64(1.1), 8: np.float64(0.3)}
+HMCG criteria: episodes 32981, mean 0.400 median 0.260 Gyr; length-weighted (as observed) median 0.679, 16-84% 0.280-1.578, 95% 2.996; frac observed in episodes >0.5 Gyr 0.641 >1 Gyr 0.310 >2 0.109
+compact, isolation ignored: episodes 29761, mean 0.865 median 0.619 Gyr; length-weighted (as observed) median 1.338, 16-84% 0.599-3.536, 95% 5.993; frac observed in episodes >0.5 Gyr 0.884 >1 Gyr 0.626 >2 0.330
+P(CG at t+D | CG at t), and baseline
+  0.1 Gyr: 0.800  (host-level baseline 0.339)  no-isolation 0.924
+  0.2 Gyr: 0.662  (host-level baseline 0.339)  no-isolation 0.866
+  0.3 Gyr: 0.562  (host-level baseline 0.339)  no-isolation 0.819
+  0.5 Gyr: 0.434  (host-level baseline 0.339)  no-isolation 0.747
+  0.75 Gyr: 0.351  (host-level baseline 0.339)  no-isolation 0.689
+  1 Gyr: 0.322  (host-level baseline 0.339)  no-isolation 0.662
+  1.5 Gyr: 0.308  (host-level baseline 0.339)  no-isolation 0.643
+  2 Gyr: 0.304  (host-level baseline 0.339)  no-isolation 0.641
+  3 Gyr: 0.308  (host-level baseline 0.339)  no-isolation 0.646
+  4 Gyr: 0.309  (host-level baseline 0.336)  no-isolation 0.647
+  hosts with at least one CG phase within 1 Gyr: 0.324
+  hosts with at least one CG phase within 2 Gyr: 0.432
+  hosts with at least one CG phase within 4 Gyr: 0.549
+  hosts with at least one CG phase within 8 Gyr: 0.657
+  hosts with at least one CG phase within 12 Gyr: 0.706

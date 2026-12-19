@@ -1,0 +1,8 @@
+all hosts, r200 scaling (reference)                        expected  103.8± 8.6  obs/exp 1.08  median Nelig of expected CG hosts 7
+all hosts, magnitude and velocity travel with radius       expected  104.2± 8.6  obs/exp 1.07  median Nelig of expected CG hosts 7
+all hosts, radii in kpc                                    expected  104.3± 9.4  obs/exp 1.07  median Nelig of expected CG hosts 7
+without the 75 CG hosts                                    expected   84.8± 8.4  obs/exp 1.32  median Nelig of expected CG hosts 7
+622 ordinary hosts only (no HMCG member)                   expected   82.2± 7.9  obs/exp 1.36  median Nelig of expected CG hosts 7
+without any host that passes the criteria (112)            expected   76.8± 8.1  obs/exp 1.46  median Nelig of expected CG hosts 8
+wider richness and mass window                             expected  103.4± 9.0  obs/exp 1.08  median Nelig of expected CG hosts 7
+observed median Nelig of passing hosts 6.0  all hosts 6.0

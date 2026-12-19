@@ -1,0 +1,15 @@
+M<10     z 0-0.03: passive galaxies of that mass inside the magnitude range for  53% of satellites; all: compact  +5.5±4.7  iso -16.0±3.9  n=611 (isolated 195) | complete part: compact +14.1±7.3  iso -25.8±6.1  n=324 (isolated 100)
+M<10     z 0.03-0.0452: passive galaxies of that mass inside the magnitude range for  41% of satellites; all: compact  +0.4±3.6  iso -10.9±3.1  n=898 (isolated 257) | complete part: compact  -8.1±6.7  iso -12.7±5.9  n=370 (isolated 100)
+M<10     z 0.0452-0.06: passive galaxies of that mass inside the magnitude range for  22% of satellites; all: compact  +4.4±4.2  iso  -1.5±3.7  n=442 (isolated 95) | complete part: n=98 too few
+M<10     z 0.06-0.09: passive galaxies of that mass inside the magnitude range for   0% of satellites; all: not estimable (separation) n=142 | complete part: n=0 too few
+10-10.5  z 0-0.03: passive galaxies of that mass inside the magnitude range for  98% of satellites; all: compact  -5.5±5.3  iso -12.3±5.1  n=448 (isolated 103) | complete part: compact  -6.2±5.3  iso -11.0±5.0  n=440 (isolated 101)
+10-10.5  z 0.03-0.0452: passive galaxies of that mass inside the magnitude range for  96% of satellites; all: compact  +2.4±3.9  iso  -4.7±3.5  n=894 (isolated 215) | complete part: compact  +3.0±4.0  iso  -4.4±3.6  n=861 (isolated 207)
+10-10.5  z 0.0452-0.06: passive galaxies of that mass inside the magnitude range for  91% of satellites; all: compact  +2.5±4.0  iso  -6.8±4.4  n=783 (isolated 150) | complete part: compact  +0.2±4.1  iso  -5.4±4.6  n=709 (isolated 136)
+10-10.5  z 0.06-0.09: passive galaxies of that mass inside the magnitude range for  65% of satellites; all: compact  +1.1±4.2  iso  -7.1±4.1  n=716 (isolated 160) | complete part: compact  +3.3±5.5  iso -10.1±5.0  n=466 (isolated 110)
+10.5-11  z 0-0.03: passive galaxies of that mass inside the magnitude range for 100% of satellites; all: compact  -0.7±6.3  iso  +4.6±4.3  n=194 (isolated 55) | complete part: compact  -0.7±6.3  iso  +4.6±4.3  n=194 (isolated 55)
+10.5-11  z 0.03-0.0452: passive galaxies of that mass inside the magnitude range for 100% of satellites; all: compact  -1.5±3.6  iso -11.0±4.1  n=513 (isolated 122) | complete part: compact  -1.5±3.6  iso -11.0±4.1  n=513 (isolated 122)
+10.5-11  z 0.0452-0.06: passive galaxies of that mass inside the magnitude range for 100% of satellites; all: compact +10.3±3.7  iso -11.8±5.2  n=464 (isolated 76) | complete part: compact +10.3±3.7  iso -11.8±5.2  n=464 (isolated 76)
+10.5-11  z 0.06-0.09: passive galaxies of that mass inside the magnitude range for  99% of satellites; all: compact  +4.1±4.1  iso  -2.9±4.2  n=531 (isolated 93) | complete part: compact  +3.8±4.1  iso  -2.8±4.2  n=526 (isolated 93)
+all masses, passive-complete, z<=0.0452 compact  -0.0±2.1  iso  -9.4±2.0  n=2735 (isolated 692)
+all masses, passive-complete, z>0.0452 compact  +3.1±2.1  iso  -5.4±2.3  n=2398 (isolated 454)
+M<10.5, passive-complete, z>0.0452 compact  +0.9±3.2  iso  -5.2±3.3  n=1272 (isolated 264)

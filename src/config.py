@@ -47,6 +47,9 @@ FIGURES_PATH = REPORT_PATH + SUBFIGURES_PATH
 TEMPLATE_PATH = BASE_PATH + "src/paper_template/"
 TEMPLATE_FILE = "paper_template.tex" 
 SUPPLEMENT_TEMPLATE_FILE = "online_supplement_template.tex"
+# The online supplement template describes the four-member version of the
+# paper (tag pre-paper-ii-cores); the cores revision does not build it.
+BUILD_SUPPLEMENT = False
 BIB_FILE = "paper"
 
 

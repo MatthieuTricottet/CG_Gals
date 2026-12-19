@@ -1,0 +1,21 @@
+hosts 2269 1.6051011085510254
+HMCG aligned hosts recovered by the search: 181 of 190
+CG-like total 309  not touching any HMCG 90
+all                    hosts 2269 observed  309 (0.136) | azimuth  304.2± 9.6 | universal profile  297.0±15.3 obs/exp 1.04
+Nelig 4-4              hosts  555 observed   48 (0.086) | azimuth   40.8± 3.3 | universal profile   33.7± 5.6 obs/exp 1.42
+Nelig 5-5              hosts  365 observed   50 (0.137) | azimuth   45.4± 3.3 | universal profile   40.8± 5.8 obs/exp 1.23
+Nelig 6-7              hosts  444 observed   75 (0.169) | azimuth   75.3± 4.7 | universal profile   67.6± 8.0 obs/exp 1.11
+Nelig 8-10             hosts  342 observed   52 (0.152) | azimuth   48.5± 4.5 | universal profile   54.9± 6.6 obs/exp 0.95
+Nelig 11-15            hosts  258 observed   41 (0.159) | azimuth   45.9± 3.9 | universal profile   49.6± 6.6 obs/exp 0.83
+Nelig 16-30            hosts  211 observed   28 (0.133) | azimuth   34.4± 3.5 | universal profile   37.6± 5.5 obs/exp 0.74
+Nelig 31-250           hosts   94 observed   15 (0.160) | azimuth   13.9± 2.4 | universal profile   12.7± 3.2 obs/exp 1.18
+z 0-0.03               hosts  422 observed   57 (0.135) | azimuth   54.3± 3.6 | universal profile   49.1± 6.1 obs/exp 1.16
+z 0.03-0.0452          hosts  776 observed  108 (0.139) | azimuth  102.9± 6.3 | universal profile   93.0± 8.6 obs/exp 1.16
+z 0.0452-0.06          hosts  584 observed   70 (0.120) | azimuth   73.0± 5.2 | universal profile   81.8± 8.7 obs/exp 0.86
+z 0.06-0.09            hosts  487 observed   74 (0.152) | azimuth   74.0± 4.8 | universal profile   73.1± 7.7 obs/exp 1.01
+n= 4 observed 230  profile 230.9 ± 14.5
+n= 5 observed 57  profile 47.4 ± 6.9
+n= 6 observed 16  profile 13.3 ± 3.5
+n= 7 observed 4  profile 4.0 ± 2.0
+n= 8 observed 2  profile 1.3 ± 1.2
+radius median obs 113.20099549023526  expected 115.25575 6.889283180236816
