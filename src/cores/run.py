@@ -84,15 +84,18 @@ def main(argv=None):
     groups.to_csv(OUT / "environment.csv", index=False, float_format="%.8g")
     res["halo"], cells = halo_comparison(P)
     cells.to_csv(OUT / "halo_cells.csv", index=False, float_format="%.8g")
-    res["stellar_mass"], field, extension, inspection, targets = mass_comparison(
+    res["stellar_mass"], field, extension, inspection, targets, radial_prof, radial_dist = mass_comparison(
         P, reg, extra, quartets,
         log_ml=round(res["environment"]["visibility"]["log_ml"], 2),
         log_ml_p84=round(res["environment"]["visibility"]["log_ml_p84"], 2),
+        hick=hick,
     )
     targets.to_csv(OUT / "within_cg.csv", index=False, float_format="%.12g")
     field.to_csv(OUT / "mass_field.csv", index=False, float_format="%.9g")
     extension.to_csv(OUT / "extension.csv", index=False, float_format="%.10g")
     inspection.to_csv(OUT / "visual_check.csv", index=False, float_format="%.12g")
+    radial_prof.to_csv(OUT / "radial_profile.csv", index=False, float_format="%.9g")
+    radial_dist.to_csv(OUT / "radial_distribution.csv", index=False, float_format="%.9g")
     res["mass_split"] = A.mass_split(P, boot)
     res["bpt"] = A.bpt_checks(P)
     res["identification"] = A.identification_losses(reg)

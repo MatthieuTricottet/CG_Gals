@@ -8,8 +8,8 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 from scipy.special import expit
-from . import halo as H, models as M, host_membership, within_cg
-from .common import COSMO, DATA, DELTA_MAG, M_LIM, hmcg_members, _ssfr_boundary
+from . import halo as H, hickson as HK, models as M, host_membership, within_cg
+from .common import BASE, COSMO, DATA, DELTA_MAG, M_LIM, V_disp_gapper, hmcg_members, hmcg_table, projected_kpc, _ssfr_boundary
 from .hickson import C_KMS, lim_catalogue
 
 COMBINED = H.SCALED + ["extra"]
@@ -199,7 +199,7 @@ def _direct_support(t, iso):
     return result, shared
 
 
-def _ordinary_isolation(t, quartets, dn4000):
+def _ordinary_isolation(t, quartets, dn4000, P=None, extra=None, hick=None, ts=None, sp_scaled=None):
     flags = pd.concat(
         [x[["objid", "host", "ld", "isolated", "compact", "far", "bend", "u"]] for x in quartets]
     )
@@ -229,6 +229,39 @@ def _ordinary_isolation(t, quartets, dn4000):
     results["direct"], shared = _direct_support(t, iso)
     strict = pd.concat(quartets).groupby("host").isolated_strict.first()
     results["strict_rich"] = _contrasts(t[(t.cg == 1) | t.host.map(strict)], COMBINED + ["logN"])
+    results["strict_only"] = _contrasts(t[(t.cg == 1) | t.host.map(strict)], COMBINED)
+    # Ordinary host and satellite counts under local isolation.
+    hc = {}
+    for name, fl in [("main", 0), ("extension", 1), ("combined", None)]:
+        sub = t[t.cg == 0] if fl is None else t[(t.cg == 0) & (t.extra == fl)]
+        sub_i = sub[sub.host.map(iso)]
+        hc[name] = dict(
+            total_hosts=int(sub.host.nunique()),
+            total_sats=int(len(sub)),
+            iso_hosts=int(sub_i.host.nunique()),
+            iso_sats=int(len(sub_i)),
+            iso_low=int((sub_i.mass < 10).sum()),
+            iso_high=int((sub_i.mass >= 10).sum()),
+        )
+    results["host_counts"] = hc
+    if ts is not None and sp_scaled is not None:
+        results["isolated_continuous"] = M.mass_interaction(
+            _spline_terms(isolated), "Q", sp_scaled, split=10.0
+        )
+    if P is not None and extra is not None and sp_scaled is not None:
+        results["fixed_aperture"] = _fixed_aperture_isolation(P, extra, t, sp_scaled)
+    if P is not None and hick is not None:
+        hcores = hick["cores"]
+        iso_hosts = set(hcores.loc[hcores.isolated, "host"])
+        p_ic = M.panel(P.cg, P.cores[P.cores.host.isin(iso_hosts)])
+        ic_out = dict(
+            n_isolated=int(hcores.isolated.sum()),
+            n_compact=int(hcores.compact.sum()),
+            n_hmcg_like=int(hcores.hmcg_like.sum()),
+        )
+        for side, mask in [("all", p_ic.mass.notna()), ("low", p_ic.mass < 10), ("high", p_ic.mass >= 10)]:
+            ic_out[side] = {y: M.fit(p_ic[mask], y, BASE, min_arm=10) for y in ("Q", "E")}
+        results["isolated_cores"] = ic_out
     # The same CG satellites against isolated hosts minus against all ordinary hosts.
     results["isolated_shift"] = {
         key: {
@@ -246,6 +279,74 @@ def _ordinary_isolation(t, quartets, dn4000):
         for key, v in [("all", t), ("isolated", isolated)]
     }
     return results, shared
+
+
+def _fixed_aperture_flags(pc_frame, frac_r200, tol=HK.TOLERANCE):
+    """Test whether any other concordant galaxy within 3 - tol mag lies inside frac_r200 * r200c
+    of the central quartet's enclosing-circle centre."""
+    lim = lim_catalogue()
+    lim_tree = HK._lim_tree()
+    logl_lim = lim.set_index("objid").logL
+    cols = ["objid", "host", "RA", "Dec", "z", "rmag", "Lum", "r200", "Yang_z_CMB_group"]
+    elig_q = pc_frame[pc_frame.eligible].sort_values(["host", "r", "objid"]).groupby("host").head(4)
+    by_host = {h: q for h, q in pc_frame[cols].groupby("host")}
+    gal = pc_frame[cols].set_index("objid")
+    iso_map = {}
+    for host, g in elig_q.groupby("host"):
+        m = gal.loc[g.objid.to_numpy()]
+        rb = float(m.rmag.min())
+        brightest = m.rmag.idxmin()
+        cz = C_KMS * m.z.to_numpy()
+        vmed = float(np.median(cz))
+        ra0, dec0 = float(m.RA.mean()), float(m.Dec.mean())
+        p = HK.tangent(m.RA, m.Dec, ra0, dec0)
+        centre, _ = HK.smallest_circle(p)
+        z_grp = float(m.Yang_z_CMB_group.iloc[0])
+        r200 = float(m.r200.iloc[0])
+        da_kpc = COSMO.angular_diameter_distance(z_grp).to_value("kpc")
+        ap_arcsec = float(np.rad2deg(frac_r200 * r200 / da_kpc) * 3600.0)
+        q = by_host[host]
+        q = q[~q.objid.isin(g.objid) & (np.abs(C_KMS * q.z - vmed) <= HK.DV_MAX)]
+        dq = np.linalg.norm(HK.tangent(q.RA, q.Dec, ra0, dec0) - centre, axis=1)
+        bad_host = bool(np.any((dq <= ap_arcsec) & ((q.rmag.to_numpy() - rb) <= HK.RANGE - tol)))
+        c_ra, c_dec = HK._centre_sky(centre, ra0, dec0)
+        chord = 2 * np.sin(np.deg2rad(ap_arcsec / 3600.0) / 2) * 1.0001
+        idx = lim_tree.query_ball_point(HK._unit(c_ra, c_dec), chord)
+        o = lim.iloc[idx]
+        o = o[(o.limgroup != host) & (np.abs(C_KMS * o.z - vmed) <= HK.DV_MAX)]
+        do = np.linalg.norm(HK.tangent(o.RA, o.Dec, ra0, dec0) - centre, axis=1)
+        lb = float(logl_lim.get(brightest, np.log10(m.Lum.max()) - 0.32))
+        bad_ext = bool(np.any((do <= ap_arcsec) & ((-2.5 * (o.logL.to_numpy() - lb)) <= HK.RANGE - tol)))
+        iso_map[host] = not (bad_host or bad_ext)
+    return pd.Series(iso_map)
+
+
+def _fixed_aperture_isolation(P, extra, t, sp_scaled, fracs=(0.72, 1.0)):
+    """Isolate ordinary hosts using a fixed virial-radius aperture (matching CGs' 0.72 r200c)."""
+    out = {}
+    for frac in fracs:
+        key = f"r{int(round(100 * frac)):03d}"
+        fa = pd.concat([_fixed_aperture_flags(P.pc, frac), _fixed_aperture_flags(extra, frac)])
+        sub = t[(t.cg == 1) | t.host.map(fa)]
+        ord_sub = sub[sub.cg == 0]
+        res = _contrasts(sub, COMBINED)
+        res["ord_hosts"] = int(ord_sub.host.nunique())
+        res["ord_main_hosts"] = int(ord_sub[ord_sub.extra == 0].host.nunique())
+        res["ord_ext_hosts"] = int(ord_sub[ord_sub.extra == 1].host.nunique())
+        res["ord_sats"] = int(len(ord_sub))
+        res["shift"] = {
+            side: {
+                y: H._interval(H._difference(_diff(sub[a], y, COMBINED), _diff(t[b], y, COMBINED)))
+                for y in ["Q", "E"]
+            }
+            for side, a, b in [
+                ("low", sub.mass < 10, t.mass < 10),
+                ("high", sub.mass >= 10, t.mass >= 10),
+            ]
+        }
+        res["continuous"] = M.mass_interaction(_spline_terms(sub), "Q", sp_scaled, split=10.0)
+        out[key] = res
+    return out
 
 
 def _morphology(a):
@@ -342,26 +443,253 @@ def _spline_terms(frame, controls=None):
 
 
 def _curvature(frame, cols):
-    """Test a quadratic CG x (log Mstar - 10)^2 term on top of the linear mass interaction."""
-    from scipy.stats import norm
+    """Test a quadratic CG x (log Mstar - 10)^2 term and the joint 2-dof mass interaction."""
+    from scipy.stats import chi2, norm
 
     d = M.Design(frame.assign(mass_offset=frame.mass - 10.0), "Q", cols, slope="mass_offset")
     X2 = np.column_stack([d.X, ((d.v.mass - 10.0) ** 2 * d.v.cg).to_numpy()])
     b = M.glm(X2, d.yv, d.w, True)
     cov = M.robust_cov(X2, d.yv, d.w, b, d.hosts, True)
     se = float(np.sqrt(cov[-1, -1]))
+    se_lin = float(np.sqrt(cov[-2, -2]))
+    wald = float(b[-2:] @ np.linalg.solve(cov[-2:, -2:], b[-2:]))
     return dict(
         beta=float(b[-1]),
         se=se,
         beta_low=float(b[-1] - M.Z95 * se),
         beta_high=float(b[-1] + M.Z95 * se),
         p=float(2 * norm.sf(abs(b[-1] / se))),
+        beta_lin=float(b[-2]),
+        se_lin=se_lin,
+        beta_lin_low=float(b[-2] - M.Z95 * se_lin),
+        beta_lin_high=float(b[-2] + M.Z95 * se_lin),
+        chi2_joint=wald,
+        p_joint=float(chi2.sf(wald, 2)),
     )
 
 
-def _referee_checks(P, parent, b_ext, t):
-    """Targeted robustness checks: M_BGG, fibre aperture, close pairs, missing sSFR, host M* slope."""
+def _surface_brightness_check(P, gal, t, available, log_ml, log_ml_p84):
+    """Test sensitivity of the low-mass deficit to the HMCG surface-brightness cut mu <= 26.33
+    at fixed enclosing-circle geometry, subtracting individual or collective low-mass flux."""
+    h = hmcg_members()
+    h["flux"] = 10.0 ** (-0.4 * h.r0)
+    h["frac"] = h.flux / h.groupby("cg").flux.transform("sum")
+    orig = hmcg_table()
+    h["mu"] = h.cg.map(orig.mu)
+    h["mu_no_self"] = h.mu - 2.5 * np.log10(1.0 - h.frac)
+    members = pd.concat([P.cg[["unit", "objid"]], gal[["unit", "objid"]]])
+    members = members.merge(h, left_on=["unit", "objid"], right_on=["cg", "objid"], validate="1:1")
+    by_id = members.set_index("objid")
+    low = t[t.mass < 10].copy()
+    low["pass_self"] = low.objid.map(by_id.mu_no_self) <= HK.MU_MAX
+    small = available[(available.cg == 1) & (available.mass < 10)]
+    fsmall = by_id.loc[small.objid].groupby("unit").frac.sum()
+    mu_coll = orig.mu - 2.5 * np.log10(1.0 - fsmall)
+    low["pass_coll"] = low.objid.map(by_id.unit).map(mu_coll) <= HK.MU_MAX
+    out = {}
+    for key, ml in [("all", None), ("visible", log_ml), ("visible_p84", log_ml_p84)]:
+        z = low if ml is None else low[low.mass >= (4.68 - low.M_BGG - DELTA_MAG) / 2.5 + ml]
+        out[key] = {
+            "individual": M.fit(z[(z.cg == 0) | z.pass_self], "Q", COMBINED, min_arm=8),
+            "collective": M.fit(z[(z.cg == 0) | z.pass_coll], "Q", COMBINED, min_arm=8),
+        }
+    return out
+
+
+def _multiplicity_check(P, gal, t, ts, sp_scaled):
+    """Compare CG quartets (N=4) and richer CGs (N>=5) at low and high stellar mass."""
+    cg_n = {}
+    for h, grp in P.cg.groupby("host"):
+        cg_n[h] = int(grp.n.iloc[0])
+    for h, grp in gal.groupby("host"):
+        cg_n[h] = int(len(grp))
+    tm = t.assign(cg_n=t.host.map(cg_n))
+    tsm = ts.assign(cg_n=ts.host.map(cg_n))
+    out = {}
+    for name, df, cols in [("main", tm[tm.extra == 0], H.SCALED), ("extension", tm[tm.extra == 1], H.SCALED), ("combined", tm, COMBINED)]:
+        block = {}
+        for side, mask in [("low", df.mass < 10), ("high", df.mass >= 10)]:
+            sub = df[mask]
+            block[side] = {}
+            for mkey, cond in [("quartets", sub.cg_n == 4), ("richer", sub.cg_n >= 5)]:
+                u = sub[(sub.cg == 0) | ((sub.cg == 1) & cond)]
+                block[side][mkey] = M.fit(u, "Q", cols, min_arm=5)
+        out[name] = block
+    # Direct 3-arm difference at low mass in the combined sample (N=4 minus N>=5).
+    sub = tm[tm.mass < 10]
+    codes = np.where(sub.cg == 0, 0, np.where(sub.cg_n == 4, 1, 2))
+    preds = H._predictions(sub, "Q", COMBINED, codes)
+    out["combined_low_diff"] = H._interval(H._difference(preds[1], preds[2]))
+    out["continuous"] = {
+        "quartets": M.mass_interaction(tsm[(tsm.cg == 0) | (tsm.cg_n == 4)], "Q", sp_scaled, split=10.0),
+        "richer": M.mass_interaction(tsm[(tsm.cg == 0) | (tsm.cg_n >= 5)], "Q", sp_scaled, split=10.0),
+    }
+    return out
+
+
+def _unselected_hmcg_check(P, reg, gal, uniform, sdss):
+    """Physical-radius (kpc) quenching contrasts adding back multi-host and DR7-unmatched HMCGs."""
+    hm = hmcg_members()
+    htab = hmcg_table()
+    h0 = reg[reg.flag.eq(0)].copy()
+    h0["zz"] = h0.cg.map(htab.zz)
+    h0["m1"] = h0.cg.map(htab.m1)
+    h0["M1_h"] = h0.m1 - COSMO.distmod(h0.zz.to_numpy()).value
+    h0_z = h0[h0.zz.between(0.005, 0.045236)].copy()
+    g = hm[hm.cg.isin(h0_z.cg)].copy().sort_values(["cg", "r0", "objid"])
+    g["rk"] = g.groupby("cg").cumcount() + 1
+    bgg = g[g.rk == 1].set_index("cg")
+    g["zbg"] = g.cg.map(bgg.z0)
+    g["r"] = projected_kpc(g.ra0, g.dec0, g.cg.map(bgg.ra0), g.cg.map(bgg.dec0), g.zbg)
+    g = _sdss(g, sdss)
+    g["M1_h"] = g.cg.map(h0_z.set_index("cg").M1_h)
+    g["extra"] = (g.M1_h >= M_LIM).astype(int)
+    g["host"] = -g.cg
+    g["cg"] = 1
+    g["sat"] = (g.rk > 1).astype(int)
+    g["m2"] = (g.mass - 10.5) ** 2
+    g["log_r"] = np.log10(g.r.where(g.r > 0))
+    g["bend_r"] = (g.log_r - 2.2).clip(lower=0)
+
+    main_cgs = set(reg.loc[reg.final, "cg"])
+    ext_cgs = set(gal.unit.unique())
+    sel_cgs = main_cgs | ext_cgs
+    dropped_cgs = set(h0_z[~h0_z.all_found].cg)
+    multi_cgs = set(h0_z[h0_z.all_found & h0_z.nlim.gt(1)].cg)
+    diff_bgg_cgs = set(h0_z[h0_z.all_found & h0_z.nlim.eq(1) & ~h0_z.cg.isin(sel_cgs)].cg)
+
+    ord_u = uniform[uniform.cg == 0].copy()
+    cols_kpc = ["mass", "m2", "zbg", "log_r", "bend_r", "extra"]
+    cg_sat = g[(g.rk > 1) & (g.r > 0)].dropna(subset=["Q", "E", "mass", "zbg", "log_r"])
+    out = dict(
+        n_total_clean=int(len(h0_z)),
+        n_dropped=int(len(dropped_cgs)),
+        n_multi=int(len(multi_cgs)),
+        n_diff_bgg=int(len(diff_bgg_cgs)),
+        med_sigma_selected=float(htab.loc[sorted(sel_cgs), "sig"].median()),
+        med_sigma_dropped=float(htab.loc[sorted(dropped_cgs), "sig"].median()),
+    )
+    for key, keep in [
+        ("selected_110", sel_cgs),
+        ("plus_multi", sel_cgs | multi_cgs),
+        ("plus_dropped", sel_cgs | dropped_cgs),
+        ("all_excl_diff_bgg", set(h0_z.cg) - diff_bgg_cgs),
+        ("all_257", set(h0_z.cg)),
+        ("only_multi", multi_cgs),
+        ("only_dropped", dropped_cgs),
+    ]:
+        c_sub = cg_sat[cg_sat.host.isin({-x for x in keep})]
+        comb = pd.concat(
+            [c_sub[["host", "cg", "sat", "Q", "E", *cols_kpc]], ord_u[["host", "cg", "sat", "Q", "E", *cols_kpc]]],
+            ignore_index=True,
+        )
+        out[key] = _contrasts(comb, cols_kpc)
+    # Main-volume 24 multi-host HMCGs (108 -> 84) raw counts.
+    multi24 = set(reg[reg.volume & ~reg.single].cg)
+    m24 = g[(g.host.isin({-x for x in multi24})) & (g.rk > 1) & (g.mass < 10) & g.Q.notna()]
+    m24_e = m24[m24.E.notna()]
+    out["multi_main_24"] = dict(
+        cgs=len(multi24),
+        low_n_q=int(len(m24)),
+        low_q=int(m24.Q.sum()),
+        low_n_qe=int(len(m24_e)),
+        low_q_qe=int(m24_e.Q.sum()),
+    )
+    return out
+
+
+def _radial_profile(t):
+    """Direct radial profiles f_Q(x) for CGs and ordinary satellites, plus continuous model curve."""
+    cg_edges = [0.0, 0.15, 0.30, 0.50, np.inf]
+    ord_edges = [0.0, 0.15, 0.30, 0.50, 0.80, 1.20, np.inf]
+    grid_x = np.geomspace(0.05, 1.8, 60)
+    rows_prof = []
+    dist_frames = []
+    summary = {}
+    for side, mask in [("low", t.mass < 10), ("high", t.mass >= 10)]:
+        sub = t[mask].copy()
+        sub["x"] = sub.r / sub.r200
+        a = sub[sub.cg == 1].reset_index(drop=True)
+        b = sub[sub.cg == 0].reset_index(drop=True)
+        dist_frames.append(sub[["cg", "x"]].assign(mass_bin=side))
+        summary[side] = dict(
+            cg_med_x=float(a.x.median()),
+            cg_q25_x=float(a.x.quantile(0.25)),
+            cg_q75_x=float(a.x.quantile(0.75)),
+            ord_med_x=float(b.x.median()),
+            ord_q25_x=float(b.x.quantile(0.25)),
+            ord_q75_x=float(b.x.quantile(0.75)),
+        )
+        # 1) CG radial bins (host-clustered Wilson CIs).
+        for k, (lo, hi) in enumerate(zip(cg_edges[:-1], cg_edges[1:])):
+            sc = a[(a.x >= lo) & (a.x < hi)]
+            ci_lo, ci_hi = _fraction_interval(sc.Q, sc.host)
+            rows_prof.append(
+                dict(
+                    mass_bin=side, kind="cg_bin", idx=k, x=float(sc.x.median()),
+                    n=int(len(sc)), events=int(sc.Q.sum()),
+                    frac=float(100 * sc.Q.mean()), lo=float(ci_lo), hi=float(ci_hi),
+                )
+            )
+        # 2) Ordinary radial bins standardised to the CG covariate mix (mass, m2, zbg, halo, extra).
+        bin_idx = np.clip(np.digitize(b.x, ord_edges[1:-1]), 0, len(ord_edges) - 2)
+        cov_cols = ["mass", "m2", "zbg", "halo", "extra"]
+        xm_b = b[cov_cols].to_numpy(float)
+        mu, sd = xm_b.mean(0), xm_b.std(0)
+        xb_std = (xm_b - mu) / sd
+        xa_std = (a[cov_cols].to_numpy(float) - mu) / sd
+        k_bins = len(ord_edges) - 1
+        des_b = np.column_stack([np.eye(k_bins)[bin_idx], xb_std])
+        obs_b = b.Q.to_numpy(float)
+        beta_b = M.glm(des_b, obs_b, np.ones(len(b)), True)
+        cov_b = M.robust_cov(des_b, obs_b, np.ones(len(b)), beta_b, b.host.to_numpy(), True)
+        for k, (lo, hi) in enumerate(zip(ord_edges[:-1], ord_edges[1:])):
+            so = b[bin_idx == k]
+            mat_k = np.column_stack([np.tile(np.eye(k_bins)[k], (len(xa_std), 1)), xa_std])
+            pk = expit(mat_k @ beta_b)
+            est = float(100 * pk.mean())
+            grad = 100 * (pk * (1 - pk)) @ mat_k / len(xa_std)
+            half = float(M.Z95 * np.sqrt(grad @ cov_b @ grad))
+            rows_prof.append(
+                dict(
+                    mass_bin=side, kind="ord_bin", idx=k, x=float(so.x.median()),
+                    n=int(len(so)), events=int(so.Q.sum()),
+                    frac=est, lo=max(0.0, est - half), hi=min(100.0, est + half),
+                )
+            )
+        # 3) Continuous ordinary halo-model curve evaluated across grid_x at CG covariates.
+        xc_b = b[COMBINED].to_numpy(float)
+        mu_c, sd_c = xc_b.mean(0), xc_b.std(0)
+        Xc = np.column_stack([np.ones(len(b)), (xc_b - mu_c) / sd_c])
+        beta_c = M.glm(Xc, obs_b, np.ones(len(b)), True)
+        cov_c = M.robust_cov(Xc, obs_b, np.ones(len(b)), beta_c, b.host.to_numpy(), True)
+        for k, xg in enumerate(grid_x):
+            lx = np.log10(xg)
+            bx = max(0.0, lx + 0.5)
+            ag = a.copy()
+            ag["log_x"] = lx
+            ag["bend_x"] = bx
+            ag["cross_x"] = (ag.halo - 13.2) * (lx + 0.5)
+            Xg = np.column_stack([np.ones(len(ag)), (ag[COMBINED].to_numpy(float) - mu_c) / sd_c])
+            pg = expit(Xg @ beta_c)
+            est = float(100 * pg.mean())
+            grad = 100 * (pg * (1 - pg)) @ Xg / len(ag)
+            half = float(M.Z95 * np.sqrt(grad @ cov_c @ grad))
+            rows_prof.append(
+                dict(
+                    mass_bin=side, kind="ord_curve", idx=k, x=float(xg),
+                    n=int(len(b)), events=int(obs_b.sum()),
+                    frac=est, lo=max(0.0, est - half), hi=min(100.0, est + half),
+                )
+            )
+    return summary, pd.DataFrame(rows_prof), pd.concat(dist_frames, ignore_index=True)
+
+
+def _referee_checks(P, parent, extra, b_ext, t, uniform, ts, sp_scaled, sdss):
+    """Targeted robustness checks: M_BGG, fibre aperture, close pairs, missing sSFR,
+    host M* slope, BGG conformity, richness, DR12/DR16 agreement, GZ1 attrition, bootstrap."""
     from astropy.coordinates import angular_separation
+    from .environment import neighbour_distances
 
     main_low = parent[parent.mass < 10].dropna(subset=["Q", "E", *H.SCALED]).copy()
     bgg = P.pc[P.pc.rank_M == 1].set_index("host")
@@ -377,6 +705,21 @@ def _referee_checks(P, parent, b_ext, t):
         * 3600.0
     )
     far_bgg = main_low[ang_bgg >= 55.0]
+    # Extension <55 arcsec from BGG check.
+    bgg_ext_pos = extra.sort_values(["host", "M_r", "objid"]).drop_duplicates("host").set_index("host")
+    ext_low = t[(t.extra == 1) & (t.mass < 10)].merge(extra[["objid", "RA", "Dec"]], on="objid", how="left")
+    ang_ext = (
+        np.rad2deg(
+            angular_separation(
+                np.deg2rad(ext_low.RA),
+                np.deg2rad(ext_low.Dec),
+                np.deg2rad(ext_low.host.map(bgg_ext_pos.RA)),
+                np.deg2rad(ext_low.host.map(bgg_ext_pos.Dec)),
+            )
+        )
+        * 3600.0
+    )
+    ext_far_bgg = ext_low[ang_ext >= 55.0]
     # Partial slope on logMstar_host in the main low-mass host_mass_kpc fit.
     d_hm = M.Design(main_low, "Q", H.HOST_MASS_KPC)
     b_hm = M.glm(d_hm.X, d_hm.yv, d_hm.w, True)
@@ -392,11 +735,140 @@ def _referee_checks(P, parent, b_ext, t):
             miss[f"{label}_{arm}"] = dict(
                 n=int(len(s)), missing=int(s.Q.isna().sum()), frac=float(100 * s.Q.isna().mean())
             )
+    # BGG galactic conformity and combined host richness / velocity dispersion checks.
+    bgg_main = P.pc[P.pc.rank_M == 1][["host", "objid", "mass", "Q", "E"]].copy()
+    bgg_ext = _sdss(
+        extra.sort_values(["host", "M_r", "objid"]).drop_duplicates("host")[["host", "objid"]].copy(), sdss
+    )[["host", "objid", "mass", "Q", "E"]]
+    bgg_all = pd.concat([bgg_main, bgg_ext], ignore_index=True).set_index("host", verify_integrity=True)
+    tc = t.assign(Q_bgg=t.host.map(bgg_all.Q), mass_bgg=t.host.map(bgg_all.mass))
+    bgg_hosts = (
+        tc.groupby("host")
+        .agg(cg=("cg", "first"), extra=("extra", "first"), has_low=("mass", lambda s: (s < 10).any()))
+        .join(bgg_all[["mass", "Q"]])
+    )
+    elig_all = pd.concat([P.pc[P.pc.eligible][["host", "z"]], extra[extra.eligible][["host", "z"]]])
+    host_sig = elig_all.groupby("host")[["z"]].apply(V_disp_gapper)
+    tc["log_sig_host"] = np.log10(tc.host.map(host_sig).clip(lower=20.0))
+    low_tc = tc[tc.mass < 10]
+    bh_low = bgg_hosts[bgg_hosts.has_low]
+    bgg_conf = dict(
+        low_hosts_cg_q=float(100 * bh_low.loc[bh_low.cg == 1, "Q"].mean()),
+        low_hosts_ord_q=float(100 * bh_low.loc[bh_low.cg == 0, "Q"].mean()),
+        all_hosts_cg_q=float(100 * bgg_hosts.loc[bgg_hosts.cg == 1, "Q"].mean()),
+        all_hosts_ord_q=float(100 * bgg_hosts.loc[bgg_hosts.cg == 0, "Q"].mean()),
+        low_hosts_cg_mass=float(bh_low.loc[bh_low.cg == 1, "mass"].median()),
+        low_hosts_ord_mass=float(bh_low.loc[bh_low.cg == 0, "mass"].median()),
+        with_Q_bgg=M.fit(low_tc, "Q", COMBINED + ["Q_bgg"]),
+        with_mass_bgg=M.fit(low_tc, "Q", COMBINED + ["mass_bgg"]),
+        with_both_bgg=M.fit(low_tc, "Q", COMBINED + ["Q_bgg", "mass_bgg"]),
+        only_quenched_bgg=M.fit(low_tc[low_tc.Q_bgg == 1], "Q", COMBINED),
+        with_richness_low=M.fit(low_tc, "Q", COMBINED + ["logN"]),
+        with_richness_high=M.fit(tc[tc.mass >= 10], "Q", COMBINED + ["logN"]),
+        with_richness_continuous=M.mass_interaction(ts, "Q", sp_scaled + ["logN"], split=10.0),
+        with_host_sigma=M.fit(low_tc, "Q", COMBINED + ["log_sig_host"]),
+    )
+    # DR12 vs DR16 agreement on main sample + uniform DR16 continuous interaction.
+    t_main = t[t.extra == 0]
+    t_main_u = _sdss(t_main, sdss)
+    both_q = t_main.Q.notna() & t_main_u.Q.notna()
+    cg_m = both_q & (t_main.cg == 1)
+    cg_ml = cg_m & (t_main.mass < 10)
+    dr_agree = dict(
+        all_agree=int((t_main.Q[both_q] == t_main_u.Q[both_q]).sum()),
+        all_n=int(both_q.sum()),
+        cg_agree=int((t_main.Q[cg_m] == t_main_u.Q[cg_m]).sum()),
+        cg_n=int(cg_m.sum()),
+        cg_low_agree=int((t_main.Q[cg_ml] == t_main_u.Q[cg_ml]).sum()),
+        cg_low_n=int(cg_ml.sum()),
+        uniform_continuous=M.mass_interaction(_spline_terms(uniform), "Q", sp_scaled, split=10.0),
+    )
+    # GZ1 attrition cause (no GZ1 votes vs uncertain p_E<=0.5 and p_S<=0.5).
+    gz1_attr = {}
+    for key, df in [("cg", P.cg[(P.cg.sat == 1) & P.cg.mass.notna()]), ("cores", P.cores[(P.cores.sat == 1) & P.cores.mass.notna()])]:
+        no_v = df.p_E.isna() | df.p_S.isna()
+        unc = (~no_v) & (df.p_E <= 0.5) & (df.p_S <= 0.5)
+        gz1_attr[key] = dict(total=int(len(df)), missing=int(df.E.isna().sum()), no_votes=int(no_v.sum()), uncertain=int(unc.sum()))
+    # GMM sSFR boundary numerical values.
+    f_cut = _ssfr_boundary()
+    gmm_cut = {f"{lm:.1f}": float(f_cut(lm)) for lm in (9.0, 9.5, 9.7, 10.0, 10.5, 11.0)}
+    # Distant (>= 1.5 Mpc) vs nearby (< 1.5 Mpc) CGs in the combined low-mass sample.
+    groups_dat = pd.read_csv(DATA / "SDSS(L) group.dat", sep=r"\s+", skiprows=11, header=None,
+                             usecols=[0, 2, 3, 4, 5, 6], names=["host", "ra", "dec", "z", "mh", "nt"]).set_index("host")
+    d4 = neighbour_distances(groups_dat, set(P.pc.host) | set(extra.host))
+    tf = t.assign(far15=t.host.map(d4.D4) >= 1.5)
+    distant_split = {
+        lbl: M.fit(tf[(tf.mass < 10) & ((tf.cg == 0) | (tf.far15 == fl))], "Q", COMBINED, min_arm=8)
+        for lbl, fl in [("far", True), ("near", False)]
+    }
+    # High-mass velocity check.
+    hi_v = t[t.mass >= 10].copy()
+    v200_h = 10 * COSMO.H(hi_v.zbg.to_numpy()).value / 1000 * hi_v.r200
+    hi_v["speed"] = C_KMS * (hi_v.z - hi_v.zbg).abs() / (1 + hi_v.zbg) / v200_h
+    cut_h = float(hi_v.speed[hi_v.cg == 1].median())
+    high_vel = dict(
+        cut=cut_h,
+        speed=M.fit(hi_v, "speed", COMBINED),
+        slow=M.fit(hi_v[hi_v.speed <= cut_h], "Q", COMBINED),
+        fast=M.fit(hi_v[hi_v.speed > cut_h], "Q", COMBINED),
+    )
+    # Host-cluster exponential bootstrap check for low-mass contrasts.
+    rng = np.random.default_rng(20261220)
+    boot_low = {}
+    for lbl, df, cols in [
+        ("main", t[(t.extra == 0) & (t.mass < 10)], H.SCALED),
+        ("extension", t[(t.extra == 1) & (t.mass < 10)], H.SCALED),
+        ("combined", t[t.mass < 10], COMBINED),
+    ]:
+        d = M.Design(df, "Q", cols)
+        b0 = M.glm(d.X, d.yv, d.w, True)
+        est0 = float(d.contrast(b0)[0])
+        hosts_u, h_idx = np.unique(d.hosts, return_inverse=True)
+        draws = []
+        for _ in range(999):
+            wh = rng.exponential(size=len(hosts_u))
+            try:
+                b = M.glm(d.X, d.yv, d.w * wh[h_idx], True, b=b0)
+                draws.append(float(d.contrast(b)[0]))
+            except (M.Unestimable, np.linalg.LinAlgError):
+                pass
+        draws = np.array(draws)
+        lo_b, hi_b = np.quantile(draws, [0.025, 0.975])
+        boot_low[lbl] = dict(estimate=est0, low=float(lo_b), high=float(hi_b), draws=int(len(draws)))
+    # Covariate summary (median and IQR) and Main vs Extension per Fig. 1 mass bin.
+    cov_sum = {}
+    for side, mask in [("low", t.mass < 10), ("high", t.mass >= 10)]:
+        sub = t[mask].assign(x=lambda df: df.r / df.r200)
+        cov_sum[side] = {}
+        for pop_k, pv in [("cg", 1), ("ordinary", 0)]:
+            s = sub[sub.cg == pv]
+            cov_sum[side][pop_k] = {
+                col: [float(s[col].quantile(q)) for q in (0.25, 0.5, 0.75)]
+                for col in ("mass", "x", "r", "halo", "zbg", "Nelig")
+            }
+    bin_by_cat = []
+    for b_lbl, lo, hi in zip(LABELS, EDGES[:-1], EDGES[1:]):
+        sub = t[(t.cg == 1) & (t.mass >= lo) & (t.mass < hi)]
+        m_s, e_s = sub[sub.extra == 0], sub[sub.extra == 1]
+        bin_by_cat.append(
+            dict(
+                bin=b_lbl,
+                n=int(len(sub)),
+                cg=float(100 * sub.Q.mean()),
+                main_n=int(len(m_s)),
+                main_q=int(m_s.Q.sum()),
+                main_frac=float(100 * m_s.Q.mean()) if len(m_s) else None,
+                ext_n=int(len(e_s)),
+                ext_q=int(e_s.Q.sum()),
+                ext_frac=float(100 * e_s.Q.mean()) if len(e_s) else None,
+            )
+        )
     return dict(
         main_M_BGG=M.fit(main_low, "Q", H.SCALED + ["M_BGG"]),
         combined_M_BGG=M.fit(t[t.mass < 10], "Q", COMBINED + ["M_BGG"]),
         main_aperture=M.fit(main_low, "Q", H.SCALED + ["ap"]),
         main_no_close_bgg=M.fit(far_bgg, "Q", H.SCALED),
+        extension_no_close_bgg=M.fit(ext_far_bgg, "Q", H.SCALED),
         host_mass_slope=dict(
             beta=float(b_hm[idx_hm]),
             se=se_hm,
@@ -404,6 +876,15 @@ def _referee_checks(P, parent, b_ext, t):
             high=float(b_hm[idx_hm] + M.Z95 * se_hm),
         ),
         missing_low_ssfr=miss,
+        bgg_conformity=bgg_conf,
+        dr12_dr16=dr_agree,
+        gz1_attrition=gz1_attr,
+        gmm_boundary=gmm_cut,
+        distant_split=distant_split,
+        high_velocity=high_vel,
+        bootstrap_low=boot_low,
+        covariates=cov_sum,
+        bin_by_catalogue=bin_by_cat,
     )
 
 
@@ -457,7 +938,7 @@ def _fraction_interval(y, hosts):
     return [100 * (p + z2 / 2 + s * half) / (1 + z2) for s in (-1, 1)]
 
 
-def field_bins(sample, tag, first, sing, lim):
+def field_bins(sample, tag, first, sing, lim, log_ml=0.29, log_ml_p84=0.36):
     """Keep the original two catalogues identifiable in the comparison to the field."""
     tree = cKDTree(np.column_stack([sing.mass / 0.1, sing.z / 0.004]))
     assert not sample.objid.isin(sing.objid).any()
@@ -564,6 +1045,31 @@ def field_bins(sample, tag, first, sing, lim):
             row["bin"]: row for row in out if row["outcome"] == y and row["bin"] in ["low", "high"]
         }
         summary[y]["by_catalogue"] = separate
+        # CG vs field in the 9.5-10 sub-range and in the visibility-complete subsets (Q only).
+        if y == "Q":
+            sub_f = {}
+            for skey, mask in [
+                ("mid_95_10", ((a.mass >= 9.5) & (a.mass < 10.0)).to_numpy()),
+                ("visible", ((a.mass < 10.0) & (a.mass >= (4.68 - a.M_BGG - DELTA_MAG) / 2.5 + log_ml)).to_numpy()),
+                ("visible_p84", ((a.mass < 10.0) & (a.mass >= (4.68 - a.M_BGG - DELTA_MAG) / 2.5 + log_ml_p84)).to_numpy()),
+            ]:
+                ns = int(mask.sum())
+                ws = mask.astype(float) / ns
+                obs_s = a[y].to_numpy()
+                ds_cg = pd.Series(
+                    ws[mask] * ((obs_s - matched)[mask] - ws @ (obs_s - matched)), index=a.host[mask]
+                ).groupby(level=0).sum()
+                ds_cg = ds_cg * np.sqrt(len(ds_cg) / (len(ds_cg) - 1))
+                res_s = np.bincount(
+                    idx, weights=ws[I] * (field[idx] - matched[I]) / matches[I], minlength=len(sing)
+                )
+                dl = float(100 * ws @ (obs_s - matched))
+                hl = float(100 * M.Z95 * np.sqrt(ds_cg @ ds_cg + res_s @ res_s))
+                sub_f[skey] = dict(
+                    n=ns, cg=float(100 * ws @ obs_s), field=float(100 * ws @ matched),
+                    estimate=dl, low=dl - hl, high=dl + hl,
+                )
+            summary["field_subranges"] = sub_f
         # A CG host or a field match can contribute to both mass ranges.
         upper_cg, upper_ref = field_scores["high"]
         lower_cg, lower_ref = field_scores["low"]
@@ -617,7 +1123,7 @@ def _low_subbins(t, fit):
     return out
 
 
-def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36):
+def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36, hick=None):
     sdss = pd.read_pickle(DATA / "processed_sample.pkl")["SDSS_withAGN"].set_index(
         "objid", verify_integrity=True
     )
@@ -654,16 +1160,22 @@ def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36):
         "low": M.fit(t[t.mass < 10], "Q", H.HOST_MASS_KPC + ["extra"]),
         "continuous": M.mass_interaction(ts, "Q", sp_host_mass, split=10.0),
     }
-    out["referee_checks"] = _referee_checks(P, parent, b_ext, t)
+    out["referee_checks"] = _referee_checks(P, parent, extra, b_ext, t, uniform, ts, sp_scaled, sdss)
+    out["surface_brightness"] = _surface_brightness_check(P, gal, t, available, log_ml, log_ml_p84)
+    out["multiplicity"] = _multiplicity_check(P, gal, t, ts, sp_scaled)
+    out["unselected_hmcg"] = _unselected_hmcg_check(P, reg, gal, uniform, sdss)
+    out["radial_profile"], radial_prof_df, radial_dist_df = _radial_profile(t)
     out["cuts"] = {str(cut): M.fit(t[t.mass < cut], "Q", COMBINED) for cut in (9.8, 10.2)}
     out["radius"] = _radius(t)
     out["velocity"] = _velocities(t)
-    out["isolation"], shared = _ordinary_isolation(t, quartets, parent.set_index("objid").dn4000)
+    out["isolation"], shared = _ordinary_isolation(
+        t, quartets, parent.set_index("objid").dn4000, P=P, extra=extra, hick=hick, ts=ts, sp_scaled=sp_scaled
+    )
     out["morphology"], cases = _morphology(parent)
     out["classes"] = _spirals(t[t.mass < 10])
     lim = lim_catalogue()
     sing = _singletons(sdss, lim)
-    out["field"], cells, fit = field_bins(t, "both", first, sing, lim)
+    out["field"], cells, fit = field_bins(t, "both", first, sing, lim, log_ml=log_ml, log_ml_p84=log_ml_p84)
     out["low_subbins"] = _low_subbins(t, fit)
     out["within_cg"], targets = within_cg.comparisons(*fit)
     targets["matched_isolated"] = targets.objid.isin(shared)
@@ -671,7 +1183,7 @@ def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36):
     out["membership"] = host_membership.comparison(hosts, fit)
     out["membership"]["different_bgg"] = host_membership.different_bgg(P.pc, reg)
     targets["other_members"] = targets.host.map(hosts.other_members)
-    out["field_uniform"], check, _ = field_bins(uniform, "same_SDSS", first, sing, lim)
+    out["field_uniform"], check, _ = field_bins(uniform, "same_SDSS", first, sing, lim, log_ml=log_ml, log_ml_p84=log_ml_p84)
     # Restrict the ordinary fit to hosts represented on both sides of the split.
     ordinary = t[t.cg == 0]
     mixed = ordinary.mass.ge(10).groupby(ordinary.host).transform("nunique").eq(2)
@@ -696,6 +1208,9 @@ def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36):
     # Share of the low-mass CG satellites that would have to be projected field
     # galaxies, beyond those in ordinary groups, to produce the whole deficit.
     low = out["field"]["Q"]["low"]
-    out["velocity"]["interlopers"] = (low["ordinary"] - low["cg"]) / (low["ordinary"] - low["field"])
+    denom = low["ordinary"] - low["field"]
+    out["velocity"]["interlopers"] = (low["ordinary"] - low["cg"]) / denom
+    # Illustrative lower bound when the low-mass contrast sits at its upper 95% CI edge.
+    out["velocity"]["interlopers_low"] = max(0.0, -low["ordinary_hi"] / denom)
     keep = ["unit", "host", "objid", "sat", "M_BGG", "M_r", "z", "mass", "Q", "E", "halo", "r", "r200"]
-    return out, pd.concat([cells, check], ignore_index=True), gal[keep], cases, targets
+    return out, pd.concat([cells, check], ignore_index=True), gal[keep], cases, targets, radial_prof_df, radial_dist_df

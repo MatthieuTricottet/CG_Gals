@@ -199,3 +199,66 @@ def test_continuous_interaction_and_low_mass_subbins(samples):
         assert checks[key]["high"] < 0
     assert checks["missing_low_ssfr"]["main_cg"]["missing"] == 0
     assert checks["missing_low_ssfr"]["extension_cg"]["missing"] == 0
+
+
+def test_referee_diagnostics_and_radial_profiles(samples):
+    _, _, x = samples
+    # Joint linear+quadratic curvature Wald test
+    curv = x["continuous_curvature"]
+    assert curv["chi2_joint"] > 10 and curv["p_joint"] < 0.005
+    assert curv["beta_lin_low"] > 0
+
+    # Surface-brightness flux removal at fixed geometry
+    sb = x["surface_brightness"]
+    for subset in ("all", "visible", "visible_p84"):
+        assert sb[subset]["individual"]["high"] < 0
+        assert sb[subset]["collective"]["high"] < 0
+        assert sb[subset]["collective"]["n_cg"] <= sb[subset]["individual"]["n_cg"]
+
+    # CG multiplicity partition (quartets vs quintets/sextets)
+    mult = x["multiplicity"]["combined"]["low"]
+    assert mult["quartets"]["n_cg"] + mult["richer"]["n_cg"] == x["combined"]["low"]["n"]
+    assert mult["quartets"]["high"] < 0
+
+    # Fixed virial-aperture isolation (0.72 r200c)
+    fa = x["isolation"]["fixed_aperture"]["r072"]
+    assert fa["low"]["Q"]["high"] < 0 and fa["high"]["Q"]["low"] > 0
+    assert fa["continuous"]["p"] < 0.01
+    for mass in ("low", "high"):
+        for y in ("Q", "E"):
+            assert fa["shift"][mass][y]["estimate"] == pytest.approx(
+                fa[mass][y]["estimate"] - x["combined"][mass][y]["estimate"]
+            )
+
+    # BGG conformity, DR12/DR16 agreement and host-cluster bootstraps
+    rc = x["referee_checks"]
+    bc = rc["bgg_conformity"]
+    for key in (
+        "with_Q_bgg",
+        "with_mass_bgg",
+        "with_both_bgg",
+        "only_quenched_bgg",
+        "with_richness_low",
+        "with_host_sigma",
+    ):
+        assert bc[key]["high"] < 0
+    assert rc["dr12_dr16"]["cg_low_agree"] == rc["dr12_dr16"]["cg_low_n"]
+    assert rc["dr12_dr16"]["uniform_continuous"]["p"] < 0.005
+    for key in ("main", "extension", "combined"):
+        assert rc["bootstrap_low"][key]["draws"] == 999
+        assert rc["bootstrap_low"][key]["high"] < 0
+
+    # Unselected (DR7-unmatched and multi-host) HMCGs
+    un = x["unselected_hmcg"]
+    assert un["n_total_clean"] == 257 and un["n_dropped"] == 81 and un["n_multi"] == 46
+    assert un["plus_dropped"]["low"]["Q"]["high"] < 0
+    assert un["all_excl_diff_bgg"]["low"]["Q"]["high"] < 0
+
+    # Radial profile tables for Fig. 2
+    rp = pd.read_csv(OUT / "radial_profile.csv")
+    rd = pd.read_csv(OUT / "radial_distribution.csv")
+    assert set(rp["kind"]) == {"cg_bin", "ord_bin", "ord_curve"}
+    for mass in ("low", "high"):
+        cg_bins = rp[(rp["mass_bin"] == mass) & (rp["kind"] == "cg_bin")]
+        assert int(cg_bins["n"].sum()) == x["combined"][mass]["n"]
+        assert len(rd[(rd["mass_bin"] == mass) & (rd["cg"] == 1)]) == x["combined"][mass]["n"]

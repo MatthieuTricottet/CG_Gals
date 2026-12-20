@@ -430,34 +430,114 @@ def fig_halo():
     plt.close(fig)
 
 
-def fig_mass_field():
-    """Fractions in CGs, at the same positions in ordinary groups, and in the field."""
+def fig_mass_field(res=None):
+    """Fractions in CGs, at the same positions in ordinary groups, and in the field,
+    with a compact residual sub-panel (CG minus ordinary)."""
     data = pd.read_csv(OUT / "mass_field.csv")
     data = data[(data["sample"] == "both") & ~data.bin.isin(["low", "high"])]
+    if res is None:
+        res = json.loads((OUT / "results.json").read_text())
+    m_vis = (4.68 - res["meta"]["m_lim"] - 3.0) / 2.5 + res["stellar_mass"]["log_ml"]
     red, blue, grey = STYLE["CG"]["colour"], STYLE["broad4"]["colour"], "0.33"
-    with plt.rc_context({"savefig.bbox": "standard", "axes.labelsize": 9.5,
-                         "xtick.labelsize": 8.5, "ytick.labelsize": 8.5}):
-        fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.9), sharex=True, sharey=True)
-        fig.subplots_adjust(left=.072, right=.994, bottom=.155, top=.918, wspace=.045)
-        for ax, y, title in zip(axes, "QE", ["(a) Quenched", "(b) Early type"]):
+    with plt.rc_context({"savefig.bbox": "standard", "axes.labelsize": 9.2,
+                         "xtick.labelsize": 8.2, "ytick.labelsize": 8.2}):
+        fig, axes = plt.subplots(
+            2, 2, figsize=(DOUBLE, 3.65), sharex="col", sharey="row",
+            gridspec_kw=dict(height_ratios=[2.35, 1.0], hspace=0.06, wspace=0.05),
+        )
+        fig.subplots_adjust(left=.080, right=.992, bottom=.125, top=.925)
+        for j, (y, title) in enumerate(zip("QE", ["(a) Quenched", "(b) Early type"])):
+            ax, rx = axes[0, j], axes[1, j]
             t = data[data.outcome == y].sort_values("med_mass")
             x = t.med_mass.to_numpy()
-            ax.axvline(10, color="0.6", lw=.7, ls=":", zorder=0)
+            ax.axvline(10, color="0.55", lw=.7, ls=":", zorder=0)
+            rx.axvline(10, color="0.55", lw=.7, ls=":", zorder=0)
+            if y == "Q":
+                ax.axvline(m_vis, color="0.62", lw=.75, ls="--", zorder=0)
+                rx.axvline(m_vis, color="0.62", lw=.75, ls="--", zorder=0)
+                ax.text(m_vis + 0.018, 2.5, "Main\nvis.", ha="left", va="bottom",
+                        fontsize=7.0, color="0.42", linespacing=0.95)
             ax.fill_between(x, t.ordinary_fit_lo, t.ordinary_fit_hi, color=blue, alpha=.2, lw=0, zorder=1)
             ax.plot(x, t.ordinary, color=blue, lw=1.8, zorder=2)
             ax.plot(x, t.field, color=grey, lw=1.5, ls=(0, (4, 2)), zorder=2)
-            ax.errorbar(x, t.cg, yerr=[t.cg - t.cg_lo, t.cg_hi - t.cg], fmt="o", ms=6, color=red, mec="white",
-                        mew=.7, elinewidth=1.2, capsize=2.2, zorder=3)
+            ax.errorbar(x, t.cg, yerr=[t.cg - t.cg_lo, t.cg_hi - t.cg], fmt="o", ms=5.6, color=red, mec="white",
+                        mew=.7, elinewidth=1.15, capsize=2.1, zorder=3)
             for xi, n in zip(x, t.n):
-                ax.text(xi, 105.5, str(n), ha="center", va="center", fontsize=8, color="0.3")
-            ax.set_title(title, fontsize=10, pad=5)
-            ax.set_xlabel(r"$\log(M_\star/{\rm M}_\odot)$", labelpad=3)
-        axes[0].set(xlim=(9.27, 10.91), ylim=(0, 112), yticks=range(0, 101, 20), xticks=[9.5, 10, 10.5],
-                    ylabel="Fraction of galaxies (%)")
-        axes[0].text(9.33, 84, "Compact groups", color=red, fontsize=9)
-        axes[0].text(9.33, 57, "Ordinary groups,\nsame positions", color=blue, fontsize=9)
-        axes[0].text(10.57, 43, "Field", color=grey, fontsize=9)
+                ax.text(xi, 105.5, str(n), ha="center", va="center", fontsize=7.8, color="0.3")
+            ax.set_title(title, fontsize=9.8, pad=5)
+            ax.tick_params(labelbottom=False)
+            # Bottom residual panel: CG minus ordinary (percentage points) with 95% CI.
+            rx.axhline(0, color="0.4", lw=.7, ls="--", zorder=0)
+            rx.errorbar(x, t.ordinary_d, yerr=[t.ordinary_d - t.ordinary_lo, t.ordinary_hi - t.ordinary_d],
+                        fmt="o", ms=5.0, color=red, mec="white", mew=.6, elinewidth=1.1, capsize=2.0, zorder=3)
+            rx.set(xlim=(9.27, 10.91), xticks=[9.5, 10.0, 10.5])
+            rx.set_xlabel(r"$\log(M_\star/{\rm M}_\odot)$", labelpad=3)
+        axes[0, 0].set(ylim=(0, 112), yticks=range(0, 101, 20), ylabel="Fraction of galaxies (%)")
+        axes[1, 0].set(ylim=(-34, 28), yticks=[-20, 0, 20], ylabel=r"$\Delta$ (pts)")
+        axes[0, 0].text(9.32, 87, "Compact groups", color=red, fontsize=8.6)
+        axes[0, 0].text(9.32, 65, "Ordinary groups\n(matched model)", color=blue, fontsize=8.4)
+        axes[0, 0].text(10.58, 43, "Field", color=grey, fontsize=8.6)
         fig.savefig(FIGURES / "fig_cores_mass_field.pdf")
+        plt.close(fig)
+
+
+def fig_radial():
+    """Direct radial quenching profiles f_Q(x) for CGs and ordinary satellites,
+    with marginal radial distributions along the bottom strip."""
+    prof = pd.read_csv(OUT / "radial_profile.csv")
+    dist = pd.read_csv(OUT / "radial_distribution.csv")
+    red, blue = STYLE["CG"]["colour"], STYLE["broad4"]["colour"]
+    with plt.rc_context({"savefig.bbox": "standard", "axes.labelsize": 9.2,
+                         "xtick.labelsize": 8.2, "ytick.labelsize": 8.2}):
+        fig, axes = plt.subplots(
+            2, 2, figsize=(DOUBLE, 3.45), sharex="col", sharey="row",
+            gridspec_kw=dict(height_ratios=[2.7, 0.85], hspace=0.06, wspace=0.06),
+        )
+        fig.subplots_adjust(left=.080, right=.992, bottom=.135, top=.915)
+        bins_log = np.linspace(np.log10(0.045), np.log10(2.2), 19)
+        for j, (side, title) in enumerate([
+            ("low", r"(a) $M_\star < 10^{10}\,\mathrm{M}_\odot$"),
+            ("high", r"(b) $M_\star \geq 10^{10}\,\mathrm{M}_\odot$"),
+        ]):
+            ax, hx = axes[0, j], axes[1, j]
+            p = prof[prof.mass_bin == side]
+            curve = p[p.kind == "ord_curve"].sort_values("x")
+            ob = p[p.kind == "ord_bin"].sort_values("x")
+            cb = p[p.kind == "cg_bin"].sort_values("x")
+            ax.fill_between(curve.x, curve.lo, curve.hi, color=blue, alpha=.20, lw=0, zorder=1)
+            ax.plot(curve.x, curve.frac, color=blue, lw=1.7, zorder=2, label="Ordinary model")
+            ax.errorbar(ob.x, ob.frac, yerr=[ob.frac - ob.lo, ob.hi - ob.frac],
+                        fmt="s", ms=4.8, color=blue, mfc="white", mec=blue, mew=1.0,
+                        elinewidth=1.0, capsize=1.9, zorder=3, label="Ordinary bins (standardised)")
+            ax.errorbar(cb.x, cb.frac, yerr=[cb.frac - cb.lo, cb.hi - cb.frac],
+                        fmt="o", ms=5.8, color=red, mec="white", mew=.7,
+                        elinewidth=1.2, capsize=2.2, zorder=4, label="Compact groups")
+            for row in cb.itertuples():
+                ax.text(row.x, 105.0, str(int(row.n)), ha="center", va="center", fontsize=7.6, color=red)
+            ax.set_xscale("log")
+            ax.set_title(title, fontsize=9.8, pad=5)
+            ax.tick_params(labelbottom=False)
+            # Bottom radial distribution strip (normalised density in log10 x).
+            d = dist[dist.mass_bin == side]
+            for pop_val, col, alpha_f, lw_s in [(0, blue, 0.22, 1.1), (1, red, 0.25, 1.3)]:
+                lx = np.log10(d.loc[d.cg == pop_val, "x"].to_numpy())
+                hist_y, edges = np.histogram(lx, bins=bins_log, density=True)
+                xs = 10.0 ** edges
+                hx.stairs(hist_y, xs, fill=True, color=col, alpha=alpha_f, lw=0)
+                hx.stairs(hist_y, xs, color=col, lw=lw_s)
+                med_x = float(np.median(d.loc[d.cg == pop_val, "x"]))
+                hx.axvline(med_x, color=col, lw=0.9, ls="--", zorder=3)
+            hx.set_xscale("log")
+            hx.set_xlim(0.045, 2.2)
+            hx.set_xticks([0.05, 0.1, 0.2, 0.5, 1.0, 2.0])
+            hx.set_xticklabels(["0.05", "0.1", "0.2", "0.5", "1", "2"])
+            hx.set_xlabel(r"Projected BGG distance $x = R/r_{200{\rm c}}$", labelpad=3)
+            hx.tick_params(axis="x", which="minor", length=0)
+        axes[0, 0].set(ylim=(0, 112), yticks=range(0, 101, 20), ylabel="Quenched fraction (%)")
+        axes[1, 0].set(ylim=(0, 1.98), yticks=[0, 1.0], ylabel="Density")
+        axes[0, 0].legend(loc="upper right", bbox_to_anchor=(0.99, 0.90), frameon=False,
+                          fontsize=7.6, handlelength=1.5, handletextpad=0.45)
+        fig.savefig(FIGURES / "fig_cores_radial.pdf")
         plt.close(fig)
 
 
@@ -466,86 +546,95 @@ def fig_references(res):
     from matplotlib.lines import Line2D
 
     data = res["stellar_mass"]
-    samples = ["Field", "All ordinary hosts", "Hosts with an\nisolated quartet"]
-    # Red and blue mean CGs and ordinary groups in Fig. 1, so, as in Fig. 2,
-    # the two outcomes share one ink and differ by shape and fill.
+    samples = [
+        "Field",
+        "All ordinary hosts",
+        r"Isolated within $0.72\,r_{200{\rm c}}$",
+        "Hosts with an\nisolated quartet",
+    ]
+    # Red and blue mean CGs and ordinary groups in Figs. 1-2, so the two
+    # outcomes share one ink and differ by shape and fill.
     styles = [
-        ("Q", 0.125, "s", EDGE, EDGE, "Quenched"),
-        ("E", -0.125, "o", EDGE, "white", "Early type"),
+        ("Q", 0.135, "s", EDGE, EDGE, "Quenched"),
+        ("E", -0.135, "o", EDGE, "white", "Early type"),
     ]
     with plt.rc_context(
         {
             "savefig.bbox": "standard",
-            "font.size": 8.6,
-            "axes.titlesize": 9.5,
-            "legend.fontsize": 8.6,
-            "xtick.labelsize": 8.5,
-            "ytick.labelsize": 8.5,
+            "font.size": 8.4,
+            "axes.titlesize": 9.4,
+            "legend.fontsize": 8.5,
+            "xtick.labelsize": 8.2,
+            "ytick.labelsize": 8.1,
         }
     ):
-        fig, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(DOUBLE, 2.38))
-        fig.subplots_adjust(left=0.196, right=0.983, top=0.72, bottom=0.218, wspace=0.115)
+        fig, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(DOUBLE, 2.95))
+        fig.subplots_adjust(left=0.245, right=0.985, top=0.78, bottom=0.175, wspace=0.095)
         for ax, side, sign in zip(axes, ("low", "high"), ("<", r"\geq")):
             n = data["combined"][side]["n"]
             ax.set_title(rf"$M_\star {sign} 10^{{10}}\,\mathrm{{M}}_\odot$   ({n})", pad=4)
             ax.axvline(0, color=".32", lw=0.8, zorder=1)
             ax.grid(axis="x", lw=0.42, color=".84")
             ax.tick_params(axis="x", length=2.6)
-            ax.tick_params(axis="y", length=0, pad=6)
-            ax.set_yticks([2, 1, 0], samples)
-            ax.set_ylim(-0.53, 2.52)
+            ax.tick_params(axis="y", length=0, pad=5)
+            ax.set_yticks([3, 2, 1, 0], samples)
+            ax.set_ylim(-0.55, 3.52)
             for y, dy, marker, colour, fill, _ in styles:
                 field = data["field"][y][side]
+                fa72 = data["isolation"]["fixed_aperture"]["r072"][side][y]
                 assert field["n"] == n == data["isolation"]["isolated_hosts"][side]["n"]
                 rows = (
                     dict(estimate=field["field_d"], low=field["field_lo"], high=field["field_hi"]),
                     data["combined"][side][y],
+                    fa72,
                     data["isolation"]["isolated_hosts"][side][y],
                 )
                 for i, row in enumerate(rows):
                     m = row["estimate"]
                     ax.errorbar(
                         m,
-                        2 - i + dy,
+                        3 - i + dy,
                         xerr=[[m - row["low"]], [row["high"] - m]],
                         color=colour,
                         marker=marker,
                         mfc=fill,
-                        ms=4.2,
-                        mew=0.86,
-                        capsize=1.9,
-                        lw=1.12,
+                        ms=4.1,
+                        mew=0.85,
+                        capsize=1.8,
+                        lw=1.10,
                         zorder=3,
                     )
-            if side == "low":
-                # Annotate the paired shift in Q between all ordinary hosts and isolated quartets.
-                x_all = data["combined"]["low"]["Q"]["estimate"]
-                x_iso = data["isolation"]["isolated_hosts"]["low"]["Q"]["estimate"]
-                sh = data["isolation"]["isolated_shift"]["low"]["Q"]
-                half = 0.5 * (sh["high"] - sh["low"])
-                ymid = 0.50
-                ax.plot([x_all, x_all], [1.03, ymid], color=".42", ls=":", lw=0.75, zorder=2)
-                ax.plot([x_iso, x_iso], [0.22, ymid], color=".42", ls=":", lw=0.75, zorder=2)
-                ax.annotate(
-                    "",
-                    xy=(x_iso, ymid),
-                    xytext=(x_all, ymid),
-                    arrowprops=dict(arrowstyle="-|>", color=".25", lw=0.9, mutation_scale=7.5, shrinkA=0, shrinkB=0),
-                    zorder=4,
-                )
-                ax.text(
-                    1.8,
-                    ymid,
-                    rf"shift ${sh['estimate']:+.1f}\pm{half:.1f}$",
-                    ha="left",
-                    va="center",
-                    fontsize=7.3,
-                    color=".22",
-                    bbox=dict(boxstyle="square,pad=0.14", fc="white", ec="none", alpha=0.88),
-                    zorder=4,
-                )
+            # Annotate the paired shift in Q between all ordinary hosts and isolated-quartet hosts.
+            x_all = data["combined"][side]["Q"]["estimate"]
+            x_iso = data["isolation"]["isolated_hosts"][side]["Q"]["estimate"]
+            sh = data["isolation"]["isolated_shift"][side]["Q"]
+            half = 0.5 * (sh["high"] - sh["low"])
+            ymid = 1.50 if side == "low" else 1.50
+            # Draw neat bracket/arrow between y=2+0.135 (all) and y=0+0.135 (iso) via a subtle lane at y=0.52.
+            ylane = 0.50
+            ax.plot([x_all, x_all], [2.04, ylane], color=".48", ls=":", lw=0.7, zorder=2)
+            ax.plot([x_iso, x_iso], [0.22, ylane], color=".48", ls=":", lw=0.7, zorder=2)
+            ax.annotate(
+                "",
+                xy=(x_iso, ylane),
+                xytext=(x_all, ylane),
+                arrowprops=dict(arrowstyle="-|>", color=".25", lw=0.9, mutation_scale=7.2, shrinkA=0, shrinkB=0),
+                zorder=4,
+            )
+            tx, ha_lbl = (2.0, "left") if side == "low" else (-2.0, "right")
+            ax.text(
+                tx,
+                ylane,
+                rf"shift ${sh['estimate']:+.1f}\pm{half:.1f}$",
+                ha=ha_lbl,
+                va="center",
+                fontsize=7.2,
+                color=".22",
+                bbox=dict(boxstyle="square,pad=0.14", fc="white", ec="none", alpha=0.88),
+                zorder=4,
+            )
         handles = [
-            Line2D([], [], marker=marker, color=c, mfc=fill, label=label, lw=1, ms=4.2)
+            Line2D([], [], marker=marker, color=c, mfc=fill, label=label, lw=1, ms=4.1)
             for _, _, marker, c, fill, label in styles
         ]
         fig.legend(
@@ -553,18 +642,19 @@ def fig_references(res):
             frameon=False,
             loc="upper center",
             ncol=2,
-            bbox_to_anchor=(0.58, 1.01),
+            bbox_to_anchor=(0.61, 1.00),
             handlelength=1.8,
         )
-        fig.text(0.59, 0.032, "CG minus reference fraction (percentage points)", ha="center", fontsize=8.8)
+        fig.text(0.615, 0.025, "CG minus reference fraction (percentage points)", ha="center", fontsize=8.8)
         fig.savefig(FIGURES / "fig_cores_references.pdf")
         plt.close(fig)
 
 
 PAPER_FIGURES = (
     "fig_cores_mass_field.pdf",
-    "fig_cores_halo.pdf",
+    "fig_cores_radial.pdf",
     "fig_cores_references.pdf",
+    "fig_cores_halo.pdf",
 )
 
 
@@ -572,7 +662,8 @@ def main(all_figures: bool = False):
     FIGURES.mkdir(parents=True, exist_ok=True)
     res = json.loads((OUT / "results.json").read_text())
     fig_halo()
-    fig_mass_field()
+    fig_mass_field(res)
+    fig_radial()
     fig_references(res)
     if all_figures:
         res, gal, cg, cores = _load()

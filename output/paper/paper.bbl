@@ -1,4 +1,4 @@
-\begin{thebibliography}{53}
+\begin{thebibliography}{72}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 
 \bibitem[{{Ahumada} {et~al.}(2020){Ahumada}, {Allende Prieto}, {Almeida},
@@ -10,6 +10,13 @@
   {et~al.}}]{Alam+15}
 {Alam}, S., {Albareti}, F.~D., {Allende Prieto}, C., {et~al.} 2015, \apjs, 219,
   12
+
+\bibitem[{{Alatalo} {et~al.}(2015){Alatalo}, {Appleton}, {Lisenfeld},
+  {Bitsakis}, {Lanz}, {Lacy}, {Charmandaris}, {Cluver}, {Dopita}, {Guillard},
+  {Jarrett}, {Kewley}, {Nyland}, {Ogle}, {Rasmussen}, {Rich},
+  {Verdes-Montenegro}, {Xu}, \& {Yun}}]{Alatalo+15}
+{Alatalo}, K., {Appleton}, P.~N., {Lisenfeld}, U., {et~al.} 2015, \apj, 812,
+  117
 
 \bibitem[{{Astropy Collaboration} {et~al.}(2022){Astropy Collaboration},
   {Price-Whelan}, {Lim}, {et~al.}}]{Astropy2022}
@@ -28,6 +35,15 @@
 \bibitem[{{Benjamini} \& {Hochberg}(1995)}]{BenjaminiHochberg1995}
 {Benjamini}, Y. \& {Hochberg}, Y. 1995, J. R. Stat. Soc. B, 57, 289
 
+\bibitem[{{Bitsakis} {et~al.}(2011){Bitsakis}, {Charmandaris}, {da Cunha},
+  {Diaz-Santos}, {Le Floc'h}, \& {Magdis}}]{Bitsakis+11}
+{Bitsakis}, T., {Charmandaris}, V., {da Cunha}, E., {et~al.} 2011, \aap, 533,
+  A142
+
+\bibitem[{{Borthakur} {et~al.}(2010){Borthakur}, {Yun}, \&
+  {Verdes-Montenegro}}]{Borthakur+10}
+{Borthakur}, S., {Yun}, M.~S., \& {Verdes-Montenegro}, L. 2010, \apj, 710, 385
+
 \bibitem[{{Brinchmann} {et~al.}(2004){Brinchmann}, {Charlot}, {White},
   {Tremonti}, {Kauffmann}, {Heckman}, \& {Brinkmann}}]{Brinchmann+04}
 {Brinchmann}, J., {Charlot}, S., {White}, S.~D.~M., {et~al.} 2004, \mnras, 351,
@@ -38,11 +54,21 @@
 {Callen}, A.~R., {D{\'\i}az-Gim{\'e}nez}, E., \& {Zandivarez}, A. 2026, arXiv
   e-prints, arXiv:2612.04297
 
+\bibitem[{{Cluver} {et~al.}(2013){Cluver}, {Appleton}, {Ogle}, {Jarrett},
+  {Rasmussen}, {Lisenfeld}, {Guillard}, {Verdes-Montenegro}, {Antonucci},
+  {Bitsakis}, {Charmandaris}, {Boulanger}, {Egami}, {Xu}, \& {Yun}}]{Cluver+13}
+{Cluver}, M.~E., {Appleton}, P.~N., {Ogle}, P., {et~al.} 2013, \apj, 765, 93
+
 \bibitem[{{Coenda} {et~al.}(2012){Coenda}, {Muriel}, \& {Martinez}}]{Coenda+12}
 {Coenda}, V., {Muriel}, H., \& {Martinez}, H.~J. 2012, \aap, 543, A119
 
 \bibitem[{{Coenda} {et~al.}(2015){Coenda}, {Muriel}, \& {Martinez}}]{Coenda+15}
 {Coenda}, V., {Muriel}, H., \& {Martinez}, H.~J. 2015, \aap, 573, A96
+
+\bibitem[{{De Lucia} {et~al.}(2012){De Lucia}, {Weinmann}, {Poggianti},
+  {Arag{\'o}n-Salamanca}, \& {Zaritsky}}]{DeLucia+12}
+{De Lucia}, G., {Weinmann}, S., {Poggianti}, B.~M., {Arag{\'o}n-Salamanca}, A.,
+  \& {Zaritsky}, D. 2012, \mnras, 423, 1277
 
 \bibitem[{{D{\'\i}az-Gim{\'e}nez} \& {Mamon}(2010)}]{DiazGimenez&Mamon10}
 {D{\'\i}az-Gim{\'e}nez}, E. \& {Mamon}, G.~A. 2010, \mnras, 409, 1227
@@ -67,6 +93,12 @@
 Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
   \& Fischer, J.~L. 2018, \mnras, 476, 3661
 
+\bibitem[{{Donnari} {et~al.}(2021){Donnari}, {Pillepich}, {Joshi}, {Nelson},
+  {Genel}, {Marinacci}, {Rodriguez-Gomez}, {Pakmor}, {Torrey}, {Vogelsberger},
+  \& {Hernquist}}]{Donnari+21}
+{Donnari}, M., {Pillepich}, A., {Joshi}, G.~D., {et~al.} 2021, \mnras, 500,
+  4004
+
 \bibitem[{{Hickson}(1982)}]{Hickson82}
 {Hickson}, P. 1982, \apj, 255, 382
 
@@ -78,6 +110,11 @@ Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
 \bibitem[{{Huangfu} \& {Hall}(2018)}]{Huangfu&Hall18}
 {Huangfu}, Q. \& {Hall}, J.~A.~J. 2018, Mathematical Programming Computation,
   10, 119
+
+\bibitem[{{Johnson} {et~al.}(2007){Johnson}, {Hibbard}, {Gallagher},
+  {Charlton}, {Hornschemeier}, {Jarrett}, \& {Reines}}]{Johnson+07}
+{Johnson}, K.~E., {Hibbard}, J.~E., {Gallagher}, S.~C., {et~al.} 2007, \aj,
+  134, 1522
 
 \bibitem[{{Kauffmann} {et~al.}(2003{\natexlab{a}}){Kauffmann}, {Heckman},
   {Tremonti}, {Brinchmann}, {Charlot}, {White}, {Reichard}, \&
@@ -93,10 +130,20 @@ Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
 {Kauffmann}, G., {Heckman}, T.~M., {White}, S.~D.~M., {et~al.}
   2003{\natexlab{b}}, \mnras, 341, 33
 
+\bibitem[{{Kauffmann} {et~al.}(2013){Kauffmann}, {Li}, {Zhang}, \&
+  {Weinmann}}]{Kauffmann+13}
+{Kauffmann}, G., {Li}, C., {Zhang}, W., \& {Weinmann}, S. 2013, \mnras, 430,
+  1447
+
 \bibitem[{{Kewley} {et~al.}(2001){Kewley}, {Dopita}, {Sutherland}, {Heisler},
   \& {Trevena}}]{Kewley+01}
 {Kewley}, L.~J., {Dopita}, M.~A., {Sutherland}, R.~S., {Heisler}, C.~A., \&
   {Trevena}, J. 2001, \apj, 556, 121
+
+\bibitem[{{Knobel} {et~al.}(2015){Knobel}, {Lilly}, {Woo}, \&
+  {Kova{\v{c}}}}]{Knobel+15}
+{Knobel}, C., {Lilly}, S.~J., {Woo}, J., \& {Kova{\v{c}}}, K. 2015, \apj, 800,
+  24
 
 \bibitem[{{Lim} {et~al.}(2017){Lim}, {Mo}, {Lu}, {Wang}, \& {Yang}}]{Lim+17}
 {Lim}, S.~H., {Mo}, H.~J., {Lu}, Y., {Wang}, H., \& {Yang}, X. 2017, \mnras,
@@ -112,6 +159,10 @@ Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
   {Vandenberg}}]{Lintott+08}
 {Lintott}, C.~J., {Schawinski}, K., {Slosar}, A., {et~al.} 2008, \mnras, 389,
   1179
+
+\bibitem[{{Lisenfeld} {et~al.}(2017){Lisenfeld}, {Alatalo}, {Zucker},
+  {Appleton}, {Gallagher}, {Guillard}, \& {Johnson}}]{Lisenfeld+17}
+{Lisenfeld}, U., {Alatalo}, K., {Zucker}, C., {et~al.} 2017, \aap, 607, A110
 
 \bibitem[{{Mahajan} {et~al.}(2011){Mahajan}, {Mamon}, \&
   {Raychaudhury}}]{Mahajan+11}
@@ -130,6 +181,11 @@ Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
   {Patton}}]{McConnachie+08}
 {McConnachie}, A.~W., {Ellison}, S.~L., \& {Patton}, D.~R. 2008, \mnras, 387,
   1281
+
+\bibitem[{{McGee} {et~al.}(2009){McGee}, {Balogh}, {Bower}, {Font}, \&
+  {McCarthy}}]{McGee+09}
+{McGee}, S.~L., {Balogh}, M.~L., {Bower}, R.~G., {Font}, A.~S., \& {McCarthy},
+  I.~G. 2009, \mnras, 400, 937
 
 \bibitem[{McLachlan \& Peel(2000)}]{McLachlanPeel2000}
 McLachlan, G. \& Peel, D. 2000, Finite Mixture Models (New York: Wiley)
@@ -165,6 +221,23 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
 \bibitem[{{Ochsenbein} {et~al.}(2000){Ochsenbein}, {Bauer}, \&
   {Marcout}}]{Ochsenbein+00}
 {Ochsenbein}, F., {Bauer}, P., \& {Marcout}, J. 2000, \aaps, 143, 23
+
+\bibitem[{{Peng} {et~al.}(2012){Peng}, {Lilly}, {Renzini}, \&
+  {Carollo}}]{Peng+12}
+{Peng}, Y., {Lilly}, S.~J., {Renzini}, A., \& {Carollo}, M. 2012, \apj, 757, 4
+
+\bibitem[{{Peng} {et~al.}(2010){Peng}, {Lilly}, {Kova{\v c}}, {Bolzonella},
+  {Pozzetti}, {Renzini}, {Zamorani}, {Ilbert}, {Knobel}, {Iovino}, {Maier},
+  {Cucciati}, {Tasca}, {Carollo}, {Silverman}, {Kampczyk}, {de Ravel},
+  {Sanders}, {Scoville}, {Contini}, {Mainieri}, {Scodeggio}, {Kneib}, {Le
+  F{\`e}vre}, {Bardelli}, {Bongiorno}, {Caputi}, {Coppa}, {de la Torre},
+  {Franzetti}, {Garilli}, {Lamareille}, {Le Borgne}, {Le Brun}, {Mignoli},
+  {Perez Montero}, {Pello}, {Ricciardelli}, {Tanaka}, {Tresse}, {Vergani},
+  {Welikala}, {Zucca}, {Oesch}, {Abbas}, {Barnes}, {Bordoloi}, {Bottini},
+  {Cappi}, {Cassata}, {Cimatti}, {Fumana}, {Hasinger}, {Koekemoer},
+  {Leauthaud}, {Maccagni}, {Marinoni}, {McCracken}, {Memeo}, {Meneux}, {Nair},
+  {Porciani}, {Presotto}, \& {Scaramella}}]{Peng+10}
+{Peng}, Y.-j., {Lilly}, S.~J., {Kova{\v c}}, K., {et~al.} 2010, \apj, 721, 193
 
 \bibitem[{{Planck Collaboration} {et~al.}(2016){Planck Collaboration}, {Ade},
   {Aghanim}, {Arnaud}, {Ashdown}, {Aumont}, {Baccigalupi}, {Banday},
@@ -219,6 +292,16 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
 {Simard}, L., {Mendel}, J.~T., {Patton}, D.~R., {Ellison}, S.~L., \&
   {McConnachie}, A.~W. 2011, \apjs, 196, 11
 
+\bibitem[{{Sohn} {et~al.}(2016){Sohn}, {Geller}, {Hwang}, {Zahid}, \&
+  {Lee}}]{Sohn+16}
+{Sohn}, J., {Geller}, M.~J., {Hwang}, H.~S., {Zahid}, H.~J., \& {Lee}, M.~G.
+  2016, \apjs, 225, 23
+
+\bibitem[{{Sohn} {et~al.}(2015){Sohn}, {Hwang}, {Geller}, {Diaferio}, {Rines},
+  {Lee}, \& {Lee}}]{Sohn+15}
+{Sohn}, J., {Hwang}, H.~S., {Geller}, M.~J., {et~al.} 2015, Journal of Korean
+  Astronomical Society, 48, 381
+
 \bibitem[{{Taverna} {et~al.}(2023){Taverna}, {Salerno}, {Daza-Perilla},
   {D{\'\i}az-Gim{\'e}nez}, {Zandivarez}, {Mart{\'\i}nez}, \&
   {Ruiz}}]{Taverna+23}
@@ -235,6 +318,11 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
 {Tricottet}, M., {Mamon}, G.~A., \& {D{\'\i}az-Gim{\'e}nez}, E. 2025, \aap,
   699, A329
 
+\bibitem[{{van den Bosch} {et~al.}(2008){van den Bosch}, {Aquino}, {Yang},
+  {Mo}, {Pasquali}, {McIntosh}, {Weinmann}, \& {Kang}}]{vandenBosch+08}
+{van den Bosch}, F.~C., {Aquino}, D., {Yang}, X., {et~al.} 2008, \mnras, 387,
+  79
+
 \bibitem[{{Verdes-Montenegro} {et~al.}(2001){Verdes-Montenegro}, {Yun},
   {Williams}, {Huchtmeier}, {Del Olmo}, \& {Perea}}]{VerdesMontenegro+01}
 {Verdes-Montenegro}, L., {Yun}, M.~S., {Williams}, B.~A., {et~al.} 2001, \aap,
@@ -244,6 +332,16 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
   {et~al.}}]{Virtanen2020}
 {Virtanen}, P., {Gommers}, R., {Oliphant}, T.~E., {et~al.} 2020, Nature
   Methods, 17, 261
+
+\bibitem[{{Walker} {et~al.}(2010){Walker}, {Johnson}, {Gallagher}, {Hibbard},
+  {Hornschemeier}, {Tzanavaris}, {Charlton}, \& {Jarrett}}]{Walker+10}
+{Walker}, L.~M., {Johnson}, K.~E., {Gallagher}, S.~C., {et~al.} 2010, \aj, 140,
+  1254
+
+\bibitem[{{Weinmann} {et~al.}(2006){Weinmann}, {van den Bosch}, {Yang}, \&
+  {Mo}}]{Weinmann+06}
+{Weinmann}, S.~M., {van den Bosch}, F.~C., {Yang}, X., \& {Mo}, H.~J. 2006,
+  \mnras, 366, 2
 
 \bibitem[{{Wetzel} {et~al.}(2012){Wetzel}, {Tinker}, \& {Conroy}}]{Wetzel+12}
 {Wetzel}, A.~R., {Tinker}, J.~L., \& {Conroy}, C. 2012, \mnras, 424, 232
@@ -287,5 +385,9 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
 
 \bibitem[{{Zheng} \& {Shen}(2021)}]{Zheng&Shen21}
 {Zheng}, Y.-L. \& {Shen}, S.-Y. 2021, \apj, 911, 105
+
+\bibitem[{{Zucker} {et~al.}(2016){Zucker}, {Walker}, {Johnson}, {Gallagher},
+  {Alatalo}, \& {Tzanavaris}}]{Zucker+16}
+{Zucker}, C., {Walker}, L.~M., {Johnson}, K., {et~al.} 2016, \apj, 821, 113
 
 \end{thebibliography}

@@ -128,8 +128,11 @@ def _cell_quenching_rise(low, high):
     # In both fits the CG reference comes first, then cells in halo/radius order.
     cg, *ordinary = [_difference(h, l) for h, l in zip(high, low, strict=True)]
     intervals = [_interval(_difference(cg, cell)) for cell in ordinary]
+    excluded = [i for i, ci in enumerate(intervals) if not (ci["low"] <= 0 <= ci["high"])]
     return dict(cg=cg[0], ordinary=[cell[0] for cell in ordinary],
-                n_including_zero=sum(ci["low"] <= 0 <= ci["high"] for ci in intervals))
+                n_including_zero=sum(ci["low"] <= 0 <= ci["high"] for ci in intervals),
+                excluded_cells=excluded,
+                excluded_by_radius=[sum(1 for i in excluded if i % 4 == r) for r in range(4)])
 
 
 def _match_indices(a, b):
