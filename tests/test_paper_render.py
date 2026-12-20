@@ -100,6 +100,9 @@ def test_template_renders_the_short_revision():
     assert "CDS/Zenodo" in main
     for y in ("DS", "sersic", "Q", "E"):
         assert result(K["stellar_mass"]["morphology"]["shared_change"][y]) in appendix
+    gzc = K["gz1_composition"]
+    assert f"{gzc['n_matched']} matched galaxies" in appendix
+    assert f"{gzc['s0_n']} lenticulars" in appendix
     dn = K["mass_split"]["interactions"]["dn4000"]
     assert interval(dn["beta"], dn["beta_low"], dn["beta_high"], 3) in appendix
     assert "standard error" not in tex

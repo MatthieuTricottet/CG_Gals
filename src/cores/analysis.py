@@ -1079,7 +1079,24 @@ def identification_losses(reg: pd.DataFrame) -> dict:
 
 
 def morphology_composition(P: Populations) -> dict:
-    """DS18 classes of the GZ1 E galaxies of the parent catalogue."""
+    """Two-way comparison of GZ1 and DS18 classes in the parent catalogue."""
 
-    g = P.pc[(P.pc.E == 1) & P.pc.ell.notna()]
-    return dict(n=int(len(g)), ell=float(g.ell.mean()), s0=float(g.s0.mean()), late=float(1 - g.ell.mean() - g.s0.mean()))
+    pc = P.pc
+    g = pc[(pc.E == 1) & pc.ell.notna()]
+    s0_all = pc[pc.s0 == 1]
+    s0_cls = s0_all[s0_all.E.notna()]
+    ell_cls = pc[(pc.ell == 1) & pc.E.notna()]
+    return dict(
+        n_matched=int(pc.ell.notna().sum()),
+        n=int(len(g)),
+        early=float((g.ell + g.s0).mean()),
+        ell=float(g.ell.mean()),
+        s0=float(g.s0.mean()),
+        late=float(1 - g.ell.mean() - g.s0.mean()),
+        s0_n=int(len(s0_cls)),
+        s0_early=float(s0_cls.E.mean()),
+        s0_all_n=int(len(s0_all)),
+        s0_all_early=float((s0_all.E == 1).mean()),
+        ell_n=int(len(ell_cls)),
+        ell_early=float(ell_cls.E.mean()),
+    )
