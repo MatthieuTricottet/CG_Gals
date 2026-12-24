@@ -37,8 +37,11 @@ DIFFERENCES = {
 }
 
 
-def neighbour_distances(groups, hosts, dv=H.DV_MAX):
-    """Nearest *other* Lim centre with >=4 catalogued members in the CMB cylinder."""
+def neighbour_distances(groups, hosts, dv=H.DV_MAX, own=None):
+    """Nearest *other* Lim centre with >=4 catalogued members in the CMB cylinder.
+
+    ``own`` lists further Lim groups to skip for a host, those over which its members are spread.
+    """
     centres = groups.loc[sorted(set(hosts))]
     others = groups[groups.nt >= 4].sort_values("z")
     ids = others.index.to_numpy()
@@ -49,7 +52,7 @@ def neighbour_distances(groups, hosts, dv=H.DV_MAX):
     for h, dist in zip(centres.itertuples(), da):
         lo = np.searchsorted(cz, h.z - dv / H.C_KMS)
         hi = np.searchsorted(cz, h.z + dv / H.C_KMS, side="right")
-        idx = np.arange(lo, hi)[ids[lo:hi] != h.Index]
+        idx = np.arange(lo, hi)[~np.isin(ids[lo:hi], [h.Index, *(own or {}).get(h.Index, ())])]
         if not len(idx):
             raise ValueError(f"No qualifying neighbour for Lim host {h.Index}")
         angle = angular_separation(np.deg2rad(h.ra), np.deg2rad(h.dec), ra[idx], dec[idx])

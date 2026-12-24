@@ -44,10 +44,11 @@ def glm(X, y, w, binary=True, b=None, max_iter=60):
     raise Unestimable("non-convergence")
 
 
-def robust_cov(X, y, w, b, clusters, binary):
+def robust_cov(X, y, w, b, clusters, binary, *, offset=0.0):
     """Cluster-robust sandwich covariance with the usual small-sample factor."""
 
-    p = expit(X @ b) if binary else X @ b
+    eta = X @ b + offset
+    p = expit(eta) if binary else eta
     bread = np.linalg.inv(X.T @ (((w * p * (1 - p)) if binary else w)[:, None] * X))
     scores = (w * (y - p))[:, None] * X
     labels, k = np.unique(clusters, return_inverse=True)

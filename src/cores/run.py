@@ -15,6 +15,7 @@ from . import models as M
 from .environment import environment
 from .halo import halo_comparison
 from .stellar_mass import mass_comparison
+from .completed import completed_comparison
 from . import registry as R
 from .common import OUT, ROOT, SEED, Z_MAX, M_LIM, parent_catalogue
 
@@ -96,6 +97,14 @@ def main(argv=None):
     inspection.to_csv(OUT / "visual_check.csv", index=False, float_format="%.12g")
     radial_prof.to_csv(OUT / "radial_profile.csv", index=False, float_format="%.9g")
     radial_dist.to_csv(OUT / "radial_distribution.csv", index=False, float_format="%.9g")
+    # Halo analysis after recovering CGs with incomplete Lim–Tempel matches.
+    res["completed"], tables, _ = completed_comparison(
+        P, reg, extra, quartets, res["stellar_mass"]["log_ml"], res["stellar_mass"]["log_ml_p84"], hick,
+        rebuild=args.rebuild_registry,
+    )
+    for name, table in tables.items():
+        table.to_csv(OUT / f"completed_{name}.csv", index=False, float_format="%.9g")
+    print("completed", round(time.time() - t0, 1), flush=True)
     res["mass_split"] = A.mass_split(P, boot)
     res["bpt"] = A.bpt_checks(P)
     res["identification"] = A.identification_losses(reg)

@@ -17,6 +17,9 @@ import pandas as pd  # noqa: E402
 
 from .common import FIGURES, OUT, SEED, SIZE_BINS  # noqa: E402
 
+# The paper draws the CG sample with the restored groups. An empty prefix selects the CGs matched in full.
+SAMPLE = "completed_"
+
 STYLE = {
     "CG": dict(colour="#B2182B", marker="o", label="Compact groups"),
     "core": dict(colour="#C88A00", marker="^", label="Cores"),
@@ -400,7 +403,7 @@ def fig_environment(res):
 
 def fig_halo():
     """Compare one fixed CG target per row to each of the 12 ordinary cells."""
-    cells = pd.read_csv(OUT / "halo_cells.csv")
+    cells = pd.read_csv(OUT / f"{SAMPLE}halo_cells.csv")
     cells = cells[cells.radius == "scaled"]
     fig, axes = plt.subplots(2, 3, figsize=(DOUBLE, 3.55), sharey=True,
                              gridspec_kw={"hspace": .46, "wspace": .08})
@@ -433,7 +436,7 @@ def fig_halo():
 def fig_mass_field(res=None):
     """Fractions in CGs, at the same positions in ordinary groups, and in the field,
     with a compact residual sub-panel (CG minus ordinary)."""
-    data = pd.read_csv(OUT / "mass_field.csv")
+    data = pd.read_csv(OUT / f"{SAMPLE}mass_field.csv")
     data = data[(data["sample"] == "both") & ~data.bin.isin(["low", "high"])]
     if res is None:
         res = json.loads((OUT / "results.json").read_text())
@@ -481,11 +484,42 @@ def fig_mass_field(res=None):
         plt.close(fig)
 
 
+def fig_recovered():
+    """Quenched fractions in the CGs matched in full and in those recovered, on the ordinary curve of Fig. 1."""
+    data = pd.read_csv(OUT / "completed_mass_field.csv")
+    data = data[(data.outcome == "Q") & ~data.bin.isin(["low", "high"])]
+    red, blue = STYLE["CG"]["colour"], STYLE["broad4"]["colour"]
+    panels = [("matched", "(a) CGs matched in full"), ("recovered", "(b) Recovered CGs")]
+    with plt.rc_context({"savefig.bbox": "standard", "axes.labelsize": 8.6,
+                         "xtick.labelsize": 7.8, "ytick.labelsize": 7.8}):
+        fig, axes = plt.subplots(1, 2, figsize=(SINGLE, 2.25), sharex=True, sharey=True,
+                                 gridspec_kw=dict(wspace=0.06))
+        fig.subplots_adjust(left=.135, right=.985, bottom=.175, top=.905)
+        for ax, (tag, title) in zip(axes, panels):
+            t = data[data["sample"] == tag].sort_values("med_mass")
+            x = t.med_mass.to_numpy()
+            ax.axvline(10, color="0.55", lw=.7, ls=":", zorder=0)
+            ax.fill_between(x, t.ordinary_fit_lo, t.ordinary_fit_hi, color=blue, alpha=.2, lw=0, zorder=1)
+            ax.plot(x, t.ordinary, color=blue, lw=1.6, zorder=2)
+            ax.errorbar(x, t.cg, yerr=[t.cg - t.cg_lo, t.cg_hi - t.cg], fmt="o", ms=4.8, color=red, mec="white",
+                        mew=.6, elinewidth=1.05, capsize=1.8, zorder=3)
+            for xi, n in zip(x, t.n):
+                ax.text(xi, 105.5, str(n), ha="center", va="center", fontsize=6.9, color="0.3")
+            ax.set_title(title, fontsize=8.6, pad=4)
+            ax.set(xlim=(9.2, 10.98), xticks=[9.5, 10.0, 10.5], ylim=(0, 112), yticks=range(0, 101, 20))
+        axes[0].set_ylabel("Quenched fraction (%)")
+        axes[0].text(9.26, 86, "Compact\ngroups", color=red, fontsize=7.6, linespacing=1.0)
+        axes[0].text(9.26, 62, "Ordinary\ngroups", color=blue, fontsize=7.6, linespacing=1.0)
+        fig.supxlabel(r"$\log(M_\star/{\rm M}_\odot)$", fontsize=8.6, x=.56, y=.01)
+        fig.savefig(FIGURES / "fig_cores_recovered.pdf")
+        plt.close(fig)
+
+
 def fig_radial():
     """Direct radial quenching profiles f_Q(x) for CGs and ordinary satellites,
     with marginal radial distributions along the bottom strip."""
-    prof = pd.read_csv(OUT / "radial_profile.csv")
-    dist = pd.read_csv(OUT / "radial_distribution.csv")
+    prof = pd.read_csv(OUT / f"{SAMPLE}radial_profile.csv")
+    dist = pd.read_csv(OUT / f"{SAMPLE}radial_distribution.csv")
     red, blue = STYLE["CG"]["colour"], STYLE["broad4"]["colour"]
     with plt.rc_context({"savefig.bbox": "standard", "axes.labelsize": 9.2,
                          "xtick.labelsize": 8.2, "ytick.labelsize": 8.2}):
@@ -545,12 +579,12 @@ def fig_references(res):
     """Hold the CG targets fixed and vary the reference for Q and E."""
     from matplotlib.lines import Line2D
 
-    data = res["stellar_mass"]
+    data = res["completed"]
     samples = [
         "Field",
         "All ordinary hosts",
-        r"Isolated within $0.72\,r_{200{\rm c}}$",
-        "Hosts with an\nisolated quartet",
+        "Same distance to the\nnearest bright neighbour",
+        "Hosts with an isolated\nquartet ($3\\theta_G$)",
     ]
     # Red and blue mean CGs and ordinary groups in Figs. 1-2, so the two
     # outcomes share one ink and differ by shape and fill.
@@ -581,13 +615,14 @@ def fig_references(res):
             ax.set_ylim(-0.55, 3.52)
             for y, dy, marker, colour, fill, _ in styles:
                 field = data["field"][y][side]
-                fa72 = data["isolation"]["fixed_aperture"]["r072"][side][y]
-                assert field["n"] == n == data["isolation"]["isolated_hosts"][side]["n"]
+                fixed = data["neighbours"]["fixed"][side]
+                isolated = data["isolation"]["isolated_hosts"][side]
+                assert field["n"] == n == fixed["n"] == isolated["n"]
                 rows = (
                     dict(estimate=field["field_d"], low=field["field_lo"], high=field["field_hi"]),
                     data["combined"][side][y],
-                    fa72,
-                    data["isolation"]["isolated_hosts"][side][y],
+                    fixed[y],
+                    isolated[y],
                 )
                 for i, row in enumerate(rows):
                     m = row["estimate"]
@@ -604,35 +639,6 @@ def fig_references(res):
                         lw=1.10,
                         zorder=3,
                     )
-            # Annotate the paired shift in Q between all ordinary hosts and isolated-quartet hosts.
-            x_all = data["combined"][side]["Q"]["estimate"]
-            x_iso = data["isolation"]["isolated_hosts"][side]["Q"]["estimate"]
-            sh = data["isolation"]["isolated_shift"][side]["Q"]
-            half = 0.5 * (sh["high"] - sh["low"])
-            ymid = 1.50 if side == "low" else 1.50
-            # Draw neat bracket/arrow between y=2+0.135 (all) and y=0+0.135 (iso) via a subtle lane at y=0.52.
-            ylane = 0.50
-            ax.plot([x_all, x_all], [2.04, ylane], color=".48", ls=":", lw=0.7, zorder=2)
-            ax.plot([x_iso, x_iso], [0.22, ylane], color=".48", ls=":", lw=0.7, zorder=2)
-            ax.annotate(
-                "",
-                xy=(x_iso, ylane),
-                xytext=(x_all, ylane),
-                arrowprops=dict(arrowstyle="-|>", color=".25", lw=0.9, mutation_scale=7.2, shrinkA=0, shrinkB=0),
-                zorder=4,
-            )
-            tx, ha_lbl = (2.0, "left") if side == "low" else (-2.0, "right")
-            ax.text(
-                tx,
-                ylane,
-                rf"shift ${sh['estimate']:+.1f}\pm{half:.1f}$",
-                ha=ha_lbl,
-                va="center",
-                fontsize=7.2,
-                color=".22",
-                bbox=dict(boxstyle="square,pad=0.14", fc="white", ec="none", alpha=0.88),
-                zorder=4,
-            )
         handles = [
             Line2D([], [], marker=marker, color=c, mfc=fill, label=label, lw=1, ms=4.1)
             for _, _, marker, c, fill, label in styles
@@ -653,6 +659,7 @@ def fig_references(res):
 PAPER_FIGURES = (
     "fig_cores_mass_field.pdf",
     "fig_cores_radial.pdf",
+    "fig_cores_recovered.pdf",
     "fig_cores_references.pdf",
     "fig_cores_halo.pdf",
 )
@@ -664,6 +671,7 @@ def main(all_figures: bool = False):
     fig_halo()
     fig_mass_field(res)
     fig_radial()
+    fig_recovered()
     fig_references(res)
     if all_figures:
         res, gal, cg, cores = _load()

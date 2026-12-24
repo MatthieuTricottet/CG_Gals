@@ -13,7 +13,11 @@ The package replaces the fixed-quartet comparison of the first Paper II draft
 * standardised galaxy-level contrasts with host-clustered errors and common
   host-bootstrap differences (``models``);
 * an isolation study comparing whole compact groups, other compact groups,
-  whole ordinary groups and disjoint cores (``analysis``).
+  whole ordinary groups and disjoint cores (``analysis``);
+* the halo analysis after reconstructing CGs with incomplete Lim–Tempel
+  matches and cleaning the ordinary reference
+  (``completed``). The manuscript takes every halo result from this block and
+  keeps the compact groups matched in full for the matched cores only.
 
 Run ``python -m src.cores.run`` from the repository root.  The run writes
 ``output/cores/results.json`` and the figures under ``output/cores/figures``;

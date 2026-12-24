@@ -219,6 +219,12 @@ def test_referee_diagnostics_and_radial_profiles(samples):
     mult = x["multiplicity"]["combined"]["low"]
     assert mult["quartets"]["n_cg"] + mult["richer"]["n_cg"] == x["combined"]["low"]["n"]
     assert mult["quartets"]["high"] < 0
+    # Their difference refers to CG positions, so it matches the separate contrasts and is no better known.
+    for sample in ("stellar_mass", "completed"):
+        mult = json.loads((OUT / "results.json").read_text())[sample]["multiplicity"]
+        a, b, gap = mult["combined"]["low"]["quartets"], mult["combined"]["low"]["richer"], mult["combined_low_diff"]
+        assert gap["estimate"] == pytest.approx(a["estimate"] - b["estimate"], abs=2)
+        assert gap["high"] - gap["low"] > 0.95 * (b["high"] - b["low"])
 
     # Fixed virial-aperture isolation (0.72 r200c)
     fa = x["isolation"]["fixed_aperture"]["r072"]

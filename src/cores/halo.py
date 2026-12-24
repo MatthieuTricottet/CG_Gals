@@ -38,10 +38,11 @@ def satellites(P):
         P.pc[P.pc.eligible].dropna(subset=["mass"]).groupby("host").mass
         .apply(lambda s: np.log10(np.sum(10.0 ** s)))
     )
-    t["logMstar_host"] = t.host.map(mstar_host)
+    t["logMstar_host"] = t.host.map(mstar_host[mstar_host.index > 0])  # see stellar_mass._catalogues
     t["scaled"] = t.r / t.r200
     centres = pd.read_csv(DATA / "SDSS(L) group.dat", sep=r"\s+", skiprows=11, header=None,
                           usecols=[0, 2, 3], names=["host", "ra", "dec"]).set_index("host")
+    centres = pd.concat([centres, *getattr(P, "centres", [])])
     offset = projected_kpc(t.RA, t.Dec, t.host.map(centres.ra), t.host.map(centres.dec),
                            t.Yang_z_CMB_group)
     for key, radius, pivot in [("x", t.scaled, -.5), ("r", t.r, 2.2), ("c", offset / t.r200, -.5)]:
