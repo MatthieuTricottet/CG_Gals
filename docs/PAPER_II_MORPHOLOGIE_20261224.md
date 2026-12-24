@@ -1,6 +1,6 @@
 # Paper II · Morphologie et formation stellaire dans les mêmes galaxies
 
-Complément à la [relecture du 24 décembre](PAPER_II_BGG_ISOLEMENT_20261224.md). Le manuscrit de 13 h 12 est inchangé. Tous les contrôles ajoutés ici sont exploratoires. Les intervalles à 95 % sont nominaux, sans correction pour la multiplicité des comparaisons.
+Complément à la [relecture du 24 décembre](PAPER_II_BGG_ISOLEMENT_20261224.md). L’audit initial portait sur la [version de 13 h 12](https://github.com/MatthieuTricottet/CG_Gals/blob/1b9122c0c4b3c5e3c77b123a931014914f60a24a/output/paper/paper.pdf). Le [manuscrit révisé](../output/paper/paper.pdf) reprend les résultats en figure 4 et en section 3.7. Tous les contrôles ajoutés ici sont exploratoires. Les intervalles à 95 % sont nominaux, sans correction pour la multiplicité des comparaisons.
 
 ## Résultat à conserver
 

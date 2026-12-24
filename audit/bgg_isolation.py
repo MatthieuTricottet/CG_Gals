@@ -9,7 +9,7 @@ manuscript. All reported intervals are nominal and conditional on selection.
 import os
 import numpy as np
 import pandas as pd
-from scipy.spatial import cKDTree
+from src.cores.neighbourhood import distances, pairs, paired_ci
 
 from src.cores import analysis, completed, halo, registry
 from src.cores import hickson as hk
@@ -114,62 +114,6 @@ def samples():
     bgg["edge"] = bgg.index.map(groups.edge)
     bgg["measured"] = bgg.index.isin(t.host)
     return bgg, core, t, ordinary, reg, s
-
-
-def distances(bgg, core, sky):
-    """First and second non-core galaxies in proper projected kpc. Expand search until complete."""
-    da = COSMO.angular_diameter_distance(bgg.z.to_numpy()).to_value("kpc")
-    centre = hk._unit(bgg.RA.to_numpy(), bgg.Dec.to_numpy()).T
-    unit = hk._unit(sky.raj2000.to_numpy(), sky.dej2000.to_numpy()).T
-    tree = cKDTree(unit)
-    z, mag, ids = (sky[k].to_numpy() for k in ("zcmb", "absmag_r", "objid"))
-    lim = hk.lim_catalogue().set_index("objid")
-    lim_id = sky.objid.map(lim.limgroup).fillna(-1).to_numpy(int)
-    rows = []
-    for b, d, u in zip(bgg.itertuples(), da, centre):
-        radius = 4000.0
-        while True:
-            angle = min(radius / d, np.pi)
-            i = np.asarray(tree.query_ball_point(u, 2 * np.sin(angle / 2)), int)
-            dv = abs(z[i] - b.z) * hk.C_KMS / (1 + b.z)
-            i = i[(mag[i] <= b.M_BGG + 3) & (dv <= 1000)]
-            i = i[~np.isin(ids[i], list(core[b.Index]))]
-            dist = 2 * np.arcsin(np.linalg.norm(unit[i] - u, axis=1) / 2) * d
-            order = np.argsort(dist)
-            dist, i = dist[order], i[order]
-            outside = lim_id[i] != b.Index
-            if len(i) >= 2 and outside.any():
-                break
-            if angle == np.pi:
-                raise RuntimeError(f"No neighbours for host {b.Index}")
-            radius *= 2
-        rows.append(
-            (
-                b.Index,
-                dist[0],
-                ids[i[0]],
-                dist[1],
-                dist[outside][0],
-                not outside[0],
-                lim_id[i[0]],
-                float(mag[i[0]] - b.M_BGG),
-                float((z[i[0]] - b.z) * hk.C_KMS / (1 + b.z)),
-            )
-        )
-    return pd.DataFrame(
-        rows,
-        columns=[
-            "host",
-            "d",
-            "near",
-            "second",
-            "other",
-            "internal",
-            "near_group",
-            "gap",
-            "dv",
-        ],
-    ).set_index("host")
 
 
 def enrich(bgg, core, t, ordinary):
@@ -396,61 +340,6 @@ def diagnostics(v):
             )
         )
     return pd.DataFrame(rows)
-
-
-def pairs(u, width, within=False):
-    """Match 3 to 10 distinct hosts. Use the existing four calipers and optionally one on D."""
-    a, b = u[u.cg == 1], u[u.cg == 0]
-    cuts = dict(halo.CALIPERS)
-    if width:
-        cuts["ld"] = width
-    if within:
-        # A binary change of catalogue must fall outside the unit search box.
-        cuts["extra"] = 0.5
-    x, z = [f[list(cuts)].to_numpy() / list(cuts.values()) for f in (a, b)]
-    choices = cKDTree(z).query_ball_point(x, 1, p=np.inf)
-    result = np.zeros((len(a), len(b)))
-    hosts = b.host.to_numpy()
-    for i, ids in enumerate(choices):
-        chosen = {}
-        for j in sorted(ids, key=lambda j: np.sum((x[i] - z[j]) ** 2)):
-            chosen.setdefault(hosts[j], j)
-            if len(chosen) == 10:
-                break
-        if len(chosen) >= 3:
-            result[i, list(chosen.values())] = 1 / len(chosen)
-    return result
-
-
-def paired_ci(a, b, base, adjusted, draws=3999, *, outcome="Q"):
-    """Common host draws for targets and controls, paired between the two matching rules."""
-    use = ((base + adjusted) > 0).any(axis=0)
-    b = b[use]
-    ha, ia = np.unique(a.host, return_inverse=True)
-    hb, ib = np.unique(b.host, return_inverse=True)
-    rng = np.random.default_rng(20261224)
-    w = rng.exponential(size=(draws, len(ha)))[:, ia]
-    w = w / w.sum(1, keepdims=True)
-    z = rng.exponential(size=(draws, len(hb)))[:, ib]
-
-    def delta(m):
-        m = m[:, use]
-        num = (z * b[outcome].to_numpy()) @ m.T
-        den = z @ m.T
-        boot = 100 * np.sum(w * (a[outcome].to_numpy() - num / den), axis=1)
-        return 100 * (a[outcome].to_numpy() - m @ b[outcome].to_numpy()).mean(), boot
-
-    val, boot = delta(base)
-    val2, boot2 = delta(adjusted)
-    row = {}
-    for tag, d, s in [
-        ("matched_before", val, boot),
-        ("matched_after", val2, boot2),
-        ("paired_shift", val2 - val, boot2 - boot),
-    ]:
-        row[tag] = d
-        row[tag + "_lo"], row[tag + "_hi"] = np.quantile(s, [0.025, 0.975])
-    return row
 
 
 def support(v, metric="d"):

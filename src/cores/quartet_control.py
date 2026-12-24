@@ -3,7 +3,7 @@
 Use Tempel positions, magnitudes and redshifts on both sides, including for the
 neighbours. No measurement of star formation enters these searches.
 
-``fixed_distance`` compares groups with the same physical distance to their nearest
+``fixed_distance`` adjusts for projected distance from each BGG to the nearest
 bright neighbour. ``compare`` applies one isolation cut to compact and ordinary
 central quartets, where only the three satellites of each quartet can contribute.
 """
@@ -13,7 +13,7 @@ import pandas as pd
 from scipy.spatial import cKDTree
 
 from . import hickson as hk
-from . import halo
+from . import halo, neighbourhood
 from . import stellar_mass as sm
 from .common import COSMO, INPUTS
 
@@ -53,7 +53,7 @@ def _with_distance(t, distance):
     return t.assign(log_d=x, log_d2=x**2)
 
 
-def fixed_distance(cg_members, quartets, first, t):
+def fixed_distance(cg_members, quartets, first, t, sdss):
     """CG minus ordinary contrasts at the same distance to the nearest bright neighbour.
 
     The core of an ordinary group is its BGG with the three nearest eligible satellites. That of a CG
@@ -61,14 +61,18 @@ def fixed_distance(cg_members, quartets, first, t):
     """
     ordinary = pd.concat(quartets, ignore_index=True)
     ordinary = ordinary[ordinary.host.isin(t.loc[t.cg == 0, "host"])]
-    cols = ["objid", "RA", "Dec", "z", "M_BGG", "r200"]
+    cols = ["objid", "RA", "Dec", "z", "M_BGG", "r200", "halo"]
     bgg = pd.concat([cg_members[cg_members.sat == 0].set_index("host")[cols],
                      first.loc[ordinary.host.unique(), cols]]).rename_axis("host")
     assert bgg.index.is_unique
     core = pd.concat([u[["host", "objid"]] for u in (cg_members, ordinary, bgg.reset_index())])
     core = core.groupby("host").objid.agg(set)
     sky = _sky()
+    proper, measured = neighbourhood.physical(t, bgg, core, ordinary, sky, sdss)
+    # Retain the former capped, halo-scaled metric for the sensitivity checks.
     distance = nearest_neighbour(bgg, core, sky)
+    np.testing.assert_allclose((measured.distance_kpc / bgg.r200.reindex(measured.index)).clip(upper=SEARCH),
+                               distance.reindex(measured.index).clip(upper=SEARCH),rtol=1.e-7)
     sides = {"low": t.mass < 10, "high": t.mass >= 10}
 
     def quenching(frame, extra=DISTANCE):
@@ -104,7 +108,7 @@ def fixed_distance(cg_members, quartets, first, t):
     }
     out["satellites"] = {k: u[m].assign(d=u.host.map(distance)).groupby("cg").d.median().rename({0: "ordinary", 1: "cg"}).to_dict()
                          for k, m in sides.items()}
-    return out, groups.rename_axis("host").reset_index()
+    return out, groups.join(measured).rename_axis("host").reset_index(), proper
 
 
 def neighbour_table(members, sky):

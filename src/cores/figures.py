@@ -576,82 +576,45 @@ def fig_radial():
 
 
 def fig_references(res):
-    """Hold the CG targets fixed and vary the reference for Q and E."""
+    """Plot marginal and joint outcomes on identical targets, by catalogue origin."""
     from matplotlib.lines import Line2D
 
-    data = res["completed"]
-    samples = [
-        "Field",
-        "All ordinary hosts",
-        "Same distance to the\nnearest bright neighbour",
-        "Hosts with an isolated\nquartet ($3\\theta_G$)",
-    ]
-    # Red and blue mean CGs and ordinary groups in Figs. 1-2, so the two
-    # outcomes share one ink and differ by shape and fill.
+    data = res["completed"]["physical"]
     styles = [
-        ("Q", 0.135, "s", EDGE, EDGE, "Quenched"),
-        ("E", -0.135, "o", EDGE, "white", "Early type"),
+        ("Q", 0.225, "s", EDGE, EDGE, "Quenched"),
+        ("E", 0., "o", "#155781", "white", "Early type"),
+        ("joint", -0.225, "D", "#9d3e0c", "#9d3e0c", "Quenched early type"),
     ]
-    with plt.rc_context(
-        {
-            "savefig.bbox": "standard",
-            "font.size": 8.4,
-            "axes.titlesize": 9.4,
-            "legend.fontsize": 8.5,
-            "xtick.labelsize": 8.2,
-            "ytick.labelsize": 8.1,
-        }
-    ):
-        fig, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(DOUBLE, 2.95))
-        fig.subplots_adjust(left=0.245, right=0.985, top=0.78, bottom=0.175, wspace=0.095)
+    labels = ["Fully matched", "Recovered", "Combined", "Fully matched,\ndirect match"]
+    with plt.rc_context({"savefig.bbox": "standard", "font.size": 8.5, "axes.titlesize": 9.5}):
+        fig, axes = plt.subplots(1, 2, sharex=True, figsize=(DOUBLE, 3.08))
+        fig.subplots_adjust(left=.197, right=.985, top=.79, bottom=.16, wspace=.23)
         for ax, side, sign in zip(axes, ("low", "high"), ("<", r"\geq")):
-            n = data["combined"][side]["n"]
-            ax.set_title(rf"$M_\star {sign} 10^{{10}}\,\mathrm{{M}}_\odot$   ({n})", pad=4)
-            ax.axvline(0, color=".32", lw=0.8, zorder=1)
-            ax.grid(axis="x", lw=0.42, color=".84")
-            ax.tick_params(axis="x", length=2.6)
-            ax.tick_params(axis="y", length=0, pad=5)
-            ax.set_yticks([3, 2, 1, 0], samples)
-            ax.set_ylim(-0.55, 3.52)
-            for y, dy, marker, colour, fill, _ in styles:
-                field = data["field"][y][side]
-                fixed = data["neighbours"]["fixed"][side]
-                isolated = data["isolation"]["isolated_hosts"][side]
-                assert field["n"] == n == fixed["n"] == isolated["n"]
-                rows = (
-                    dict(estimate=field["field_d"], low=field["field_lo"], high=field["field_hi"]),
-                    data["combined"][side][y],
-                    fixed[y],
-                    isolated[y],
-                )
-                for i, row in enumerate(rows):
+            ax.set_title(rf"$M_\star {sign} 10^{{10}}\,\mathrm{{M}}_\odot$", pad=4)
+            ax.axvline(0, color=".32", lw=.85, zorder=1)
+            ax.axhline(.5, color=".72", lw=.55)
+            ax.grid(axis="x", lw=.42, color=".88")
+            ax.tick_params(axis="x", length=2.6, labelsize=8, pad=4)
+            ax.tick_params(axis="y", length=0, pad=4, labelsize=8)
+            ax.set(xlim=(-21, 26), ylim=(-.52, 3.50), xticks=[-20, -10, 0, 10, 20])
+            rows = [data[k][side] for k in ("catalogue", "recovered", "pooled")]
+            rows.append(rows[0]["direct"])
+            ylabels = [f"{lab}  ({r['n']})" if side=="low" else f"({r['n']})"
+                       for lab, r in zip(labels, rows)]
+            ax.set_yticks([3, 2, 1, 0], ylabels)
+            for i, sample in enumerate(rows):
+                for outcome, dy, marker, colour, fill, _ in styles:
+                    row = sample[outcome]["after"] if i == 3 else sample[outcome]
                     m = row["estimate"]
-                    ax.errorbar(
-                        m,
-                        3 - i + dy,
-                        xerr=[[m - row["low"]], [row["high"] - m]],
-                        color=colour,
-                        marker=marker,
-                        mfc=fill,
-                        ms=4.1,
-                        mew=0.85,
-                        capsize=1.8,
-                        lw=1.10,
-                        zorder=3,
-                    )
-        handles = [
-            Line2D([], [], marker=marker, color=c, mfc=fill, label=label, lw=1, ms=4.1)
-            for _, _, marker, c, fill, label in styles
-        ]
-        fig.legend(
-            handles=handles,
-            frameon=False,
-            loc="upper center",
-            ncol=2,
-            bbox_to_anchor=(0.61, 1.00),
-            handlelength=1.8,
-        )
-        fig.text(0.615, 0.025, "CG minus reference fraction (percentage points)", ha="center", fontsize=8.8)
+                    ax.errorbar(m, 3 - i + dy,
+                                xerr=[[m - row["low"]], [row["high"] - m]],
+                                color=colour, marker=marker, mfc=fill, ms=4, mew=.9,
+                                capsize=1.75, lw=1.05, zorder=3)
+        handles = [Line2D([], [], marker=marker, color=c, mfc=fill, label=label, lw=1.1, ms=4)
+                   for _, _, marker, c, fill, label in styles]
+        fig.legend(handles=handles, frameon=False, loc="upper center", ncol=3, fontsize=8.5,
+                   bbox_to_anchor=(.56, 1.01), handlelength=1.8)
+        fig.text(.58,.018,"CG minus ordinary fraction (percentage points)",ha="center",fontsize=8.8)
         fig.savefig(FIGURES / "fig_cores_references.pdf")
         plt.close(fig)
 

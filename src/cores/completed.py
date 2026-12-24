@@ -600,7 +600,11 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     out["active_low"] = M.fit(t[(t.mass < 10) & (t.Q == 0)], "lssfr", SM.COMBINED)
     out["inner_low"] = M.fit(t[(t.mass < 10) & (t.r < 0.5 * t.r200)], "Q", SM.COMBINED)
     cg_members = pd.concat([Q.cg, gal2], ignore_index=True)
-    out["neighbours"], distances = quartet_control.fixed_distance(cg_members, quartets, first2, t)
+    out["neighbours"], distances, out["physical"] = quartet_control.fixed_distance(cg_members, quartets, first2, t, sdss)
+    # Among the 97 exclusions, distinguish a different BGG from photometric cuts.
+    excluded = reg[reg.cg.isin(s.index.difference(units).difference(published.index)) & reg.nlim.eq(1)]
+    out["selection"]["different_bgg"] = int(excluded.bgg_is_host_bgg.eq(False).sum())
+    out["selection"]["same_bgg_excluded"] = int(excluded.bgg_is_host_bgg.eq(True).sum())
     out["common_quartets"], vetoes = quartet_control.compare(cg_members, quartets, first2, t)
     for key, v in [("main", t[t.extra == 0]), ("extension", t[t.extra == 1]), ("combined", t)]:
         out[key]["hosts"] = int(v[v.cg == 0].host.nunique())

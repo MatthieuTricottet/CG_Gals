@@ -85,26 +85,31 @@ def test_template_renders_the_short_revision():
     assert f"{X['selection']['hosts']} additional CGs" in main
     abstract = tex.split(r"\abstract", 1)[1].split(r"\keywords", 1)[0]
     assert abstract.count("\n  {") == 5
-    for phrase in ("exploratory", "locally isolated", "projected radii", "specific star-formation rate"):
+    physical = X["physical"]
+    cat, pooled = physical["catalogue"], physical["pooled"]
+    for phrase in ("exploratory", "projected radii", "outside each core in kpc", "early type"):
         assert phrase in abstract
-    assert f"{X['continuous']['n_cg']} satellites in {X['membership']['measured']} of {X['selection']['total']}" in abstract
+    assert f"{X['continuous']['n_cg']} satellites in {X['membership']['measured']} of the {X['selection']['total']}" in abstract
     assert f"{X['combined']['hosts']} ordinary groups" in abstract
     for key in ("main", "extension", "combined"):
         assert result(X[key]["low"]["Q"]) in main
-    assert result(X["combined"]["low"]["Q"]) in abstract
-    assert result(X["neighbours"]["fixed"]["low"]["Q"]) in abstract
-    assert result(X["isolation"]["isolated_hosts"]["low"]["Q"]) in abstract
-    assert "not established for CGs in general" in abstract
-    assert result(X["unselected_hmcg"]["all_257"]["low"]["Q"]) in abstract
+    for row in (cat, pooled):
+        assert result(row["low"]["Q"]) in abstract
+        assert result(row["high"]["joint"]) in abstract
+    assert result(cat["low"]["direct"]["Q"]["after"]) in abstract
+    assert f"{cat['high']['joint_count']} are both quenched and early type" in abstract
+    assert "account for about a quarter" not in tex
+    assert "disappears only with the angular rule" not in tex
     # The class counts a formula as one word. The limit of the journal is 300.
     words = re.sub(r"[{}~]", " ", re.sub(r"\\\(.*?\\\)", "X", abstract))
     assert len(re.sub(r"\\[a-zA-Z,%]+", "", words).split()) <= 300
-    assert result(X["active_low"], 3) in abstract
-    assert f"{X['selection']['recovered']} CGs recovered" in abstract
-    assert f"{X['selection']['published']} fully matched CGs" in abstract
-    assert "but not in the recovered ones, for a reason we have not identified" in abstract
-    assert "log odds" not in abstract and "coexist" in abstract
-    assert r"\subtitle{" in main and "projected radii" in main.split(r"\maketitle")[0]
+    assert result(X["active_low"], 3) in main
+    assert result(cat["active"], 3) in main
+    assert f"for {X['selection']['recovered']} more" in abstract
+    assert f"{X['selection']['published']} nearby CGs" in abstract
+    assert "reconstructed groups alone show neither contrast clearly" in abstract
+    assert "log odds" not in abstract
+    assert r"\subtitle{Star formation and morphology" in main
     cont = X["continuous"]
     assert interval(cont["beta"], cont["beta_low"], cont["beta_high"], 2) in tex
     assert "95\\% confidence intervals throughout" in abstract
@@ -182,7 +187,7 @@ def test_samples_and_sensitivity_rows():
             assert f"{z[mass]['events']}/{z[mass]['n']} & {z[mass]['observed']:.1f} & {z[mass]['expected']:.1f}" in table
         for mass in ("low", "high", "change"):
             assert result(z[mass]["Q"]) in table and result(z[mass]["E"]) in table
-    for ref in (x["neighbours"]["fixed"], x["isolation"]["isolated_hosts"]):
+    for ref in (x["physical"]["pooled"], x["isolation"]["isolated_hosts"]):
         for mass in ("low", "high", "change"):
             assert result(ref[mass]["Q"]) in table
             assert result(ref[mass]["E"]) in table
@@ -212,20 +217,29 @@ def test_surroundings_lead_with_the_physical_distance():
     x = K["completed"]
     section = tex.split(r"\label{sec:isolation}")[1].split(r"\section{Discussion}")[0]
     n, u = x["neighbours"], x["unselected_hmcg"]
-    for value in (n["fixed"]["low"]["Q"], n["shift"]["low"]["Q"], n["beyond_r200"]["low"]["Q"],
-                  n["fixed"]["high"]["Q"], n["fixed"]["high"]["E"], x["isolation"]["isolated_hosts"]["low"]["Q"]):
+    env = x["physical"]
+    cat, pooled = env["catalogue"], env["pooled"]
+    for value in (pooled["low"]["Q"], pooled["low"]["shift"], n["beyond_r200"]["low"]["Q"],
+                  pooled["high"]["Q"], pooled["high"]["E"], x["isolation"]["isolated_hosts"]["low"]["Q"],
+                  cat["low"]["Q"], cat["low"]["direct"]["Q"]["after"]):
         assert result(value) in section
-    for key in ("cg", "ordinary", "isolated_quartet"):
-        assert rf"\({n['groups'][key]['median']:.2f}\,r_{{200{{\rm c}}}}\)" in section
-    # The angular criterion comes second.
-    assert section.index("held fixed") < section.index("Hickson's isolation criterion is angular")
-    assert section.index(result(n["fixed"]["low"]["Q"])) < section.index(result(x["isolation"]["isolated_hosts"]["low"]["Q"]))
+    for key in ("cg", "ordinary", "isolated"):
+        assert rf"\({env['groups'][key]['median']:.0f}\)~kpc" in section
+    assert section.index(result(pooled["low"]["Q"])) < section.index("Hickson's isolation criterion is angular")
+    joint = section.split(r"\label{sec:joint}")[1]
+    for fit in ("all", "shared"):
+        assert result(env["roles"]["catalogue"][fit]["difference"]) in joint
+    for term in (cat["high"]["joint"], cat["high"]["direct"]["joint"]["after"],
+                 cat["change"]["E"], env["recovered"]["high"]["joint"]):
+        assert result(term) in joint
     conclusions = tex.split(r"\label{sec:conclusion}")[1].split(r"\section*{Data availability}")[0]
-    assert result(n["fixed"]["low"]["Q"]) in conclusions and "no more isolated than ordinary groups" in conclusions
+    assert f"{cat['high']['joint_count']} of {cat['high']['n']} massive satellites" in conclusions
+    assert "time" in conclusions or "how long" in conclusions
+    assert result(n["fixed"]["low"]["Q"]) in tex.split(r"\label{app:models}")[1]
     # The CGs left out of the sample.
     scope = tex.split(r"\label{sec:visibility}")[1].split(r"\subsection{")[0]
     row = u["left_out"]["low"]
-    assert f"Of their {row['n']} low-mass satellites, {row['events']} are quenched" in scope
+    assert f"Of their {row['n']} low-mass companions, {row['events']} are quenched" in scope
     for value in (row["Q"], row["E"], u["selected"]["low"]["Q"], u["all_257"]["low"]["Q"],
                   u["selected_minus_left_out"]["low"]["Q"], u["selected_minus_left_out"]["high"]["Q"],
                   *u["same_dispersion"].values()):

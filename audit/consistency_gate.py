@@ -340,14 +340,25 @@ def check_headline_traceability(tex: str) -> None:
     abstract = tex.partition(r"\abstract")[2].partition(r"\keywords")[0]
     neighbours, outside = stellar["neighbours"], stellar["unselected_hmcg"]
     surroundings = tex.partition(r"\label{sec:isolation}")[2].partition(r"\section{Discussion}")[0]
-    expect_signed(neighbours["fixed"]["low"]["Q"], "same neighbour distance, abstract", section=abstract)
-    expect_signed(neighbours["shift"]["low"]["Q"], "shift at the same neighbour distance", section=surroundings)
+    physical = stellar["physical"]
+    full, pooled = physical["catalogue"], physical["pooled"]
+    for key in ("catalogue", "pooled"):
+        expect_signed(physical[key]["low"]["Q"], f"{key} low-mass contrast in kpc", section=abstract)
+        expect_signed(physical[key]["high"]["joint"], f"{key} massive quenched early types", section=abstract)
+    expect_signed(full["low"]["direct"]["Q"]["after"], "low-mass neighbour match", section=abstract)
+    expect_signed(pooled["low"]["shift"], "shift with neighbour distance in kpc", section=surroundings)
     expect_signed(neighbours["beyond_r200"]["low"]["Q"], "no neighbour inside r200c on both sides", section=surroundings)
+    expect_signed(neighbours["fixed"]["low"]["Q"], "scaled neighbour distance check", section=models)
     for term in ("low", "high", "change"):
         for y in ("Q", "E"):
-            expect_signed(neighbours["fixed"][term][y], f"same neighbour distance, {term}, {y}", section=contrasts)
+            expect_signed(pooled[term][y], f"neighbour adjustment in kpc, {term}, {y}", section=contrasts)
+    joint = surroundings.partition(r"\label{sec:joint}")[2]
+    for key in ("all", "shared", "shared_dr16"):
+        expect_signed(physical["roles"]["catalogue"][key]["difference"], f"satellite minus BGG, {key}",
+                      section=models if key == "shared_dr16" else joint)
+    expect_signed(full["high"]["direct"]["joint"]["after"], "massive passive early types, direct", section=joint)
+    expect_signed(full["change"]["E"], "mass dependence of morphology", section=joint)
     scope = tex.partition(r"\label{sec:visibility}")[2].partition(r"\subsection{")[0]
-    expect_signed(outside["all_257"]["low"]["Q"], "every unflagged HMCG, abstract", section=abstract)
     for key in ("selected", "left_out", "all_257"):
         expect_signed(outside[key]["low"]["Q"], f"HMCGs at fixed radius in kpc, {key}", section=scope)
     for arm in ("low", "high"):

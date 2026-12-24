@@ -109,7 +109,8 @@ def build_registry(lt_path: Path | str | None = None) -> pd.DataFrame:
         reg.loc[k, "same_luminosity"] = set(q.objid) == set(pool.objid.iloc[:n])
     bools = ["all_found", "identified", "volume", "single", "aligned", "centred", "final", "isolated"]
     reg[bools] = reg[bools].fillna(False).astype(bool)
-    reg = reg.drop(columns="bgg_is_host_bgg")
+    # Retain this rank check also outside the volume cut, where "aligned" is always False.
+    reg["bgg_is_host_bgg"] = reg.bgg_is_host_bgg.astype("boolean").where(reg.nlim.eq(1))
     return reg.reset_index()
 
 
@@ -119,7 +120,7 @@ def load_registry(rebuild: bool = False) -> pd.DataFrame:
     if rebuild or not REGISTRY.exists():
         reg = build_registry()
         reg.to_csv(REGISTRY, index=False, float_format="%.12g")
-    return pd.read_csv(REGISTRY, dtype={"bgg": "Int64", "host": "Int64"})
+    return pd.read_csv(REGISTRY, dtype={"bgg": "Int64", "host": "Int64", "bgg_is_host_bgg": "boolean"})
 
 
 def funnel(reg: pd.DataFrame) -> dict:

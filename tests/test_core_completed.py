@@ -332,18 +332,19 @@ def test_groups_with_the_same_neighbour_distance(results, satellites):
             assert fixed[key] == free[key]
         for y in ("Q", "E"):
             assert n["shift"][side][y]["estimate"] == pytest.approx(fixed[y]["estimate"] - free[y]["estimate"])
-    # CGs are no more isolated than ordinary groups. Those passing the angular rule are nearly twice as isolated.
+    # Legacy distance in halo radii. Compare medians and the selected angular subsample.
     groups = {key: row["median"] for key, row in n["groups"].items()}
     assert abs(groups["cg"] - groups["ordinary"]) < 0.05
     assert mannwhitneyu(cg.distance, ordinary.distance).pvalue > 0.1
     assert 1.7 < groups["isolated_quartet"] / groups["cg"] < 2
-    # The surroundings account for about a quarter of the deficit, and the choices of the fit hardly matter.
+    # Regression check for the original scaled-distance fit. This ratio is descriptive.
     deficit = x["combined"]["low"]["Q"]["estimate"]
     assert 0.2 < -n["shift"]["low"]["Q"]["estimate"] / deficit < 0.3
     assert n["fixed"]["low"]["Q"]["high"] < 0
     assert all(0.6 < row["low"]["estimate"] / deficit < 0.9 for row in n["variants"].values())
-    # Only the angular rule removes the deficit.
+    # Point estimates for the three apertures. All intervals include zero.
     quartets = x["common_quartets"]["strict"]
+    assert all(v["low"]["Q"]["low"] < 0 < v["low"]["Q"]["high"] for v in quartets.values())
     assert quartets["angular"]["low"]["Q"]["estimate"] > 0
     assert max(row["low"]["Q"]["estimate"] for row in (quartets["r072"], quartets["r100"], n["beyond_r200"])) < -4
 
@@ -380,3 +381,48 @@ def test_restricting_recovery_and_fixing_the_quartet_sample(results, restored, s
     assert (len(targets), targets.Q.sum()) == (pair["n"], pair["events"])
     assert pair["angular"]["direct"]["n"] == pair["r072"]["direct"]["n"] == pair["direct_targets"]
     assert pair["shift"]["estimate"] == pytest.approx(pair["angular"]["fit"]["estimate"] - pair["r072"]["fit"]["estimate"])
+
+
+def test_physical_isolation_and_galaxy_roles(results, satellites):
+    """Check distances and categories directly from galaxy/host rows."""
+    x = results["completed"]
+    env = x["physical"]
+    d = pd.read_csv(OUT / "completed_neighbours.csv", dtype={"neighbour_objid": "int64"}).set_index("host")
+    assert d.distance_kpc.gt(0).all() and np.isfinite(d.distance_kpc).all()
+    assert d.loc[d.index < 0, "internal"].isna().all()
+    cg = d[(d.cg == 1) & (d.index > 0)]
+    assert cg.internal.sum() == env["groups"]["catalogue"]["internal"]
+    assert cg.distance_kpc.median() == pytest.approx(env["groups"]["catalogue"]["median"])
+    assert not satellites.objid.eq(satellites.host.map(d.neighbour_objid)).any()
+    scaled = satellites.host.map(d.distance_kpc) / satellites.r200
+    assert np.minimum(scaled.values, 6.) == pytest.approx(np.minimum(satellites.host.map(d.distance), 6.).values)
+    for name, mask in (("catalogue", satellites.host > 0), ("recovered", satellites.host < 0),
+                       ("pooled", satellites.host.notna())):
+        for mass, side in (("low", satellites.mass < 10), ("high", satellites.mass >= 10)):
+            ref, sub = env[name][mass], satellites[mask & side]
+            assert (ref["n"], ref["early"], ref["joint_count"]) == (len(sub), sub.E.sum(), (sub.E * sub.Q).sum())
+            assert ref["direct"]["n"] <= ref["direct"]["n_base"] <= ref["n"]
+            assert ref["direct"]["joint"]["events"] <= ref["direct"]["E"]["events"]
+            for y in ("Q", "E", "joint"):
+                r = ref["direct"][y]
+                assert r["after"]["estimate"] - r["before"]["estimate"] == pytest.approx(r["shift"]["estimate"])
+    assert x["selection"]["different_bgg"] + x["selection"]["same_bgg_excluded"] == x["unselected_hmcg"]["n_diff_bgg"]
+
+
+def test_galaxy_role_interaction_uses_paired_host_variance(results):
+    from src.cores import models
+
+    data = results["completed"]["physical"]
+    for name in ("catalogue", "pooled"):
+        arms = data["roles"][name]
+        assert arms["all"]["satellite"] == data[name]["high"]["E"]
+        for key, row in arms.items():
+            s, b, d = (row[k] for k in ("satellite", "bgg", "difference"))
+            assert d["estimate"] == pytest.approx(s["estimate"] - b["estimate"])
+            def variance(r):
+                return ((r["high"] - r["estimate"]) / models.Z95) ** 2
+            assert variance(d) == pytest.approx(variance(s) + variance(b) - 2*row["covariance"])
+            if key != "all":
+                for sample in ("cg", "ordinary"):
+                    a = row[sample]
+                    assert a["common_hosts"] == a["satellite_hosts"] == a["bggs"]

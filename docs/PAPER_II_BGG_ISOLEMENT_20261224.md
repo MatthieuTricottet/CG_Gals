@@ -1,6 +1,6 @@
 # Paper II · Les satellites proches de la BGG forment-ils encore des étoiles ?
 
-Relecture du [manuscrit du 24 décembre 2026 à 13 h 12](../output/paper/paper.pdf) · [Figure de contrôle](../output/bgg_isolation/bgg_isolation.pdf) · [Calculs](../audit/bgg_isolation.py)
+Relecture du [manuscrit du 24 décembre 2026 à 13 h 12](https://github.com/MatthieuTricottet/CG_Gals/blob/1b9122c0c4b3c5e3c77b123a931014914f60a24a/output/paper/paper.pdf) · [Figure de contrôle](../output/bgg_isolation/bgg_isolation.pdf) · [Calculs](../audit/bgg_isolation.py)
 
 ## Décision proposée
 
