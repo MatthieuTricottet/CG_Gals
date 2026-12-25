@@ -133,6 +133,11 @@ def direct(t):
         n_base=int((before.sum(axis=1) > 0).sum()),
         median_r=a[kept].r.median(),
         median_r_lost=a[~kept].r.median(),
+        # The regression on the matched satellites alone and on the others.
+        **{
+            k: halo._interval(sm._diff(pd.concat([v, b]), "Q", COLUMNS))
+            for k, v in [("model", a[kept]), ("model_unmatched", a[~kept])]
+        },
     )
     for y in ("Q", "E", "joint"):
         p = paired_ci(a[kept], b, before[kept], after[kept], outcome=y)
@@ -165,6 +170,12 @@ def summarize(v):
             shift=halo._interval(halo._difference(q, sm._diff(p, "Q", sm.COMBINED))),
         )
         row["direct"] = direct(p)
+        inner = p[p.r < 0.5 * p.r200]
+        row["inner"] = dict(
+            n=int(inner.cg.sum()),
+            controls=int((inner.cg == 0).sum()),
+            **halo._interval(sm._diff(inner, "Q", COLUMNS)),
+        )
     return summary
 
 

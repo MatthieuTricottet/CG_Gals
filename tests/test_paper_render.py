@@ -96,15 +96,22 @@ def test_template_renders_the_short_revision():
     for row in (cat, pooled):
         assert result(row["low"]["Q"]) in abstract
         assert result(row["high"]["joint"]) in abstract
-    assert result(cat["low"]["direct"]["Q"]["after"]) in abstract
-    assert f"{cat['high']['joint_count']} are both quenched and early type" in abstract
+    assert result(pooled["low"]["direct"]["Q"]["after"]) in abstract
+    assert f"{pooled['high']['joint_count']} are both quenched and early type" in abstract
+    # The combined sample leads, and the whole parent catalogue gives the scope of the result.
+    assert f"Our main results use all {X['selection']['total']}." in abstract
+    for y, side in (("Q", "low"), ("joint", "high")):
+        assert abstract.index(result(pooled[side][y])) < abstract.index(result(cat[side][y]))
+    for key in ("selected", "all_257"):
+        assert result(X["unselected_hmcg"][key]["low"]["Q"]) in abstract
+    assert f"all {X['unselected_hmcg']['n_total_clean']} unflagged CGs" in abstract
     assert "account for about a quarter" not in tex
     assert "disappears only with the angular rule" not in tex
     # The class counts a formula as one word. The limit of the journal is 300.
     words = re.sub(r"[{}~]", " ", re.sub(r"\\\(.*?\\\)", "X", abstract))
     assert len(re.sub(r"\\[a-zA-Z,%]+", "", words).split()) <= 300
     assert result(X["active_low"], 3) in main
-    assert result(cat["active"], 3) in main
+    assert result(pooled["active"], 3) in main
     assert f"for {X['selection']['recovered']} more" in abstract
     assert f"{X['selection']['published']} nearby CGs" in abstract
     assert "reconstructed groups alone show neither contrast clearly" in abstract
@@ -181,6 +188,7 @@ def test_samples_and_sensitivity_rows():
             assert f"{row['events']}/{row['n']} & {row['observed']:.1f} & {row['expected']:.1f}" in table
             assert result(row["Q"]) in table
             assert result(row["E"]) in table
+    assert table.index("Combined (") < table.index("Main (") < table.index("Matched in full (")
     for origin in ("published_clean", "recovered"):
         z = x["samples"][origin]
         for mass in ("low", "high"):
@@ -221,19 +229,28 @@ def test_surroundings_lead_with_the_physical_distance():
     cat, pooled = env["catalogue"], env["pooled"]
     for value in (pooled["low"]["Q"], pooled["low"]["shift"], n["beyond_r200"]["low"]["Q"],
                   pooled["high"]["Q"], pooled["high"]["E"], x["isolation"]["isolated_hosts"]["low"]["Q"],
+                  pooled["low"]["inner"], pooled["low"]["direct"]["Q"]["before"], pooled["low"]["direct"]["Q"]["after"],
+                  pooled["low"]["direct"]["model"], pooled["low"]["direct"]["model_unmatched"],
                   cat["low"]["Q"], cat["low"]["direct"]["Q"]["after"]):
         assert result(value) in section
+    assert section.index(result(pooled["low"]["Q"])) < section.index(result(cat["low"]["Q"]))
     for key in ("cg", "ordinary", "isolated"):
         assert rf"\({env['groups'][key]['median']:.0f}\)~kpc" in section
     assert section.index(result(pooled["low"]["Q"])) < section.index("Hickson's isolation criterion is angular")
     joint = section.split(r"\label{sec:joint}")[1]
     for fit in ("all", "shared"):
         assert result(env["roles"]["catalogue"][fit]["difference"]) in joint
-    for term in (cat["high"]["joint"], cat["high"]["direct"]["joint"]["after"],
-                 cat["change"]["E"], env["recovered"]["high"]["joint"]):
+    for term in (pooled["high"]["joint"], pooled["high"]["direct"]["joint"]["after"], pooled["change"]["E"],
+                 cat["high"]["joint"], cat["high"]["direct"]["joint"]["after"], env["recovered"]["high"]["joint"]):
         assert result(term) in joint
+    assert joint.index(result(pooled["high"]["joint"])) < joint.index(result(cat["high"]["joint"]))
+    # The BGG test stays with the CGs matched in full, because few recovered BGGs have a class.
+    extra = env["roles"]["pooled"]["all"]["cg"]["bggs"] - env["roles"]["catalogue"]["all"]["cg"]["bggs"]
+    assert f"Only {extra} recovered CGs have a classified BGG" in joint
     conclusions = tex.split(r"\label{sec:conclusion}")[1].split(r"\section*{Data availability}")[0]
-    assert f"{cat['high']['joint_count']} of {cat['high']['n']} massive satellites" in conclusions
+    assert f"{pooled['high']['joint_count']} of {pooled['high']['n']} massive satellites" in conclusions
+    formed = pooled["low"]["n"] - pooled["low"]["events"]
+    assert f"{formed} of {pooled['low']['n']} low-mass satellites are forming stars" in conclusions
     assert "time" in conclusions or "how long" in conclusions
     assert result(n["fixed"]["low"]["Q"]) in tex.split(r"\label{app:models}")[1]
     # The CGs left out of the sample.
@@ -245,6 +262,17 @@ def test_surroundings_lead_with_the_physical_distance():
                   *u["same_dispersion"].values()):
         assert result(value) in scope
     assert "We have not established why the two sets differ" in scope
+    for key in ("only_multi", "not_multi"):
+        assert f"{u[key]['low']['events']} of {u[key]['low']['n']}" in scope and result(u[key]["low"]["Q"]) in scope
+    # CGs dropped whole at the magnitude limit.
+    limit = x["magnitude_limit"]
+    assert f"We drop {limit['cgs']} of these CGs only because one member" in scope
+    paragraph = tex.split(r"\paragraph{Magnitude limit.}")[1].split(r"\paragraph{")[0]
+    for name, row in limit["completed"].items():
+        for value in (row["low"]["radial"], row["low"]["distance"], row["high"]["joint"]):
+            assert result(value) in paragraph
+        assert name != "3.0" or all(result(row["low"][k]) in scope for k in ("radial", "distance"))
+    assert re.findall(r"\d+", paragraph.split("HMCG~")[1].split(")")[0]) == [str(n) for n in limit["units"]]
 
 
 def test_physical_discussion_and_projected_velocity_limits():
@@ -327,6 +355,11 @@ def test_disagreement_of_the_recovered_groups_is_reported():
         key = "matched" if origin == "published_clean" else "recovered"
         assert result(x["heterogeneity"]["slope"][key], 2) in section
     assert result(x["heterogeneity"]["slope"], 2) in section
+    colour = x["colour"]
+    for key in ("spectra", "slope"):
+        assert result(colour[key], 2) in section
+    for key in ("matched", "recovered"):
+        assert f"{colour[key]['unmeasured']} of {colour[key]['n']}" in section
     models = tex.split(r"\label{app:models}")[1].split(r"\label{app:open}")[0]
     assert f"p={x['heterogeneity']['slope']['p_permutation']:.3f}" in models
     assert result(x["heterogeneity"]["incomplete_hosts"], 2) in models

@@ -355,6 +355,7 @@ def test_left_out_groups_complete_the_catalogue(results, restored):
     for side in ("low", "high"):
         for key in ("n", "events", "hosts"):
             assert u["selected"][side][key] + u["left_out"][side][key] == u["all_257"][side][key]
+            assert u["only_multi"][side][key] + u["not_multi"][side][key] == u["left_out"][side][key]
     # The two sets differ at low mass only, and the velocity dispersion does not explain it.
     gap = u["selected_minus_left_out"]
     assert u["left_out"]["low"]["Q"]["estimate"] > 0 and gap["low"]["Q"]["high"] < 0

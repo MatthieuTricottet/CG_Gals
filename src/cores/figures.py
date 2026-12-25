@@ -585,28 +585,30 @@ def fig_references(res):
         ("E", 0., "o", "#155781", "white", "Early type"),
         ("joint", -0.225, "D", "#9d3e0c", "#9d3e0c", "Quenched early type"),
     ]
-    labels = ["Fully matched", "Recovered", "Combined", "Fully matched,\ndirect match"]
+    samples = [("pooled", "Combined"), ("catalogue", "Fully matched"), ("recovered", "Recovered")]
+    labels = [name for _, name in samples] + [f"{name},\ndirect match" for _, name in samples[:2]]
+    top = len(labels) - 1
     with plt.rc_context({"savefig.bbox": "standard", "font.size": 8.5, "axes.titlesize": 9.5}):
-        fig, axes = plt.subplots(1, 2, sharex=True, figsize=(DOUBLE, 3.08))
-        fig.subplots_adjust(left=.197, right=.985, top=.79, bottom=.16, wspace=.23)
+        fig, axes = plt.subplots(1, 2, sharex=True, figsize=(DOUBLE, 3.6))
+        fig.subplots_adjust(left=.197, right=.985, top=.82, bottom=.137, wspace=.23)
         for ax, side, sign in zip(axes, ("low", "high"), ("<", r"\geq")):
             ax.set_title(rf"$M_\star {sign} 10^{{10}}\,\mathrm{{M}}_\odot$", pad=4)
             ax.axvline(0, color=".32", lw=.85, zorder=1)
-            ax.axhline(.5, color=".72", lw=.55)
+            ax.axhline(1.5, color=".72", lw=.55)
             ax.grid(axis="x", lw=.42, color=".88")
             ax.tick_params(axis="x", length=2.6, labelsize=8, pad=4)
             ax.tick_params(axis="y", length=0, pad=4, labelsize=8)
-            ax.set(xlim=(-21, 26), ylim=(-.52, 3.50), xticks=[-20, -10, 0, 10, 20])
-            rows = [data[k][side] for k in ("catalogue", "recovered", "pooled")]
-            rows.append(rows[0]["direct"])
+            ax.set(xlim=(-21, 26), ylim=(-.52, top + .5), xticks=[-20, -10, 0, 10, 20])
+            rows = [data[k][side] for k, _ in samples]
+            rows += [row["direct"] for row in rows[:2]]
             ylabels = [f"{lab}  ({r['n']})" if side=="low" else f"({r['n']})"
                        for lab, r in zip(labels, rows)]
-            ax.set_yticks([3, 2, 1, 0], ylabels)
+            ax.set_yticks(range(top, -1, -1), ylabels)
             for i, sample in enumerate(rows):
                 for outcome, dy, marker, colour, fill, _ in styles:
-                    row = sample[outcome]["after"] if i == 3 else sample[outcome]
+                    row = sample[outcome]["after"] if i >= len(samples) else sample[outcome]
                     m = row["estimate"]
-                    ax.errorbar(m, 3 - i + dy,
+                    ax.errorbar(m, top - i + dy,
                                 xerr=[[m - row["low"]], [row["high"] - m]],
                                 color=colour, marker=marker, mfc=fill, ms=4, mew=.9,
                                 capsize=1.75, lw=1.05, zorder=3)

@@ -345,7 +345,14 @@ def check_headline_traceability(tex: str) -> None:
     for key in ("catalogue", "pooled"):
         expect_signed(physical[key]["low"]["Q"], f"{key} low-mass contrast in kpc", section=abstract)
         expect_signed(physical[key]["high"]["joint"], f"{key} massive quenched early types", section=abstract)
-    expect_signed(full["low"]["direct"]["Q"]["after"], "low-mass neighbour match", section=abstract)
+    expect_signed(pooled["low"]["direct"]["Q"]["after"], "low-mass neighbour match", section=abstract)
+    for key in ("selected", "all_257"):
+        expect_signed(outside[key]["low"]["Q"], f"scope of the low-mass contrast, {key}", section=abstract)
+    expect_signed(full["low"]["direct"]["Q"]["after"], "low-mass neighbour match, CGs matched in full", section=surroundings)
+    expect_signed(pooled["low"]["inner"], "low-mass contrast at x < 0.5 with neighbour distance", section=surroundings)
+    for key in ("model", "model_unmatched"):
+        expect_signed(pooled["low"]["direct"][key], f"regression on the targets of the direct match, {key}",
+                      section=surroundings)
     expect_signed(pooled["low"]["shift"], "shift with neighbour distance in kpc", section=surroundings)
     expect_signed(neighbours["beyond_r200"]["low"]["Q"], "no neighbour inside r200c on both sides", section=surroundings)
     expect_signed(neighbours["fixed"]["low"]["Q"], "scaled neighbour distance check", section=models)
@@ -356,11 +363,20 @@ def check_headline_traceability(tex: str) -> None:
     for key in ("all", "shared", "shared_dr16"):
         expect_signed(physical["roles"]["catalogue"][key]["difference"], f"satellite minus BGG, {key}",
                       section=models if key == "shared_dr16" else joint)
-    expect_signed(full["high"]["direct"]["joint"]["after"], "massive passive early types, direct", section=joint)
-    expect_signed(full["change"]["E"], "mass dependence of morphology", section=joint)
+    for key in ("catalogue", "pooled"):
+        expect_signed(physical[key]["high"]["direct"]["joint"]["after"],
+                      f"{key} massive passive early types, direct", section=joint)
+    expect_signed(pooled["change"]["E"], "mass dependence of morphology", section=joint)
     scope = tex.partition(r"\label{sec:visibility}")[2].partition(r"\subsection{")[0]
-    for key in ("selected", "left_out", "all_257"):
+    for key in ("selected", "left_out", "only_multi", "not_multi", "all_257"):
         expect_signed(outside[key]["low"]["Q"], f"HMCGs at fixed radius in kpc, {key}", section=scope)
+    for limit, row in stellar["magnitude_limit"]["completed"].items():
+        for key in ("radial", "distance"):
+            for section in (selection, scope)[: 2 if limit == "3.0" else 1]:
+                expect_signed(row["low"][key], f"low-mass contrast within {limit} mag, {key}", section=section)
+        expect_signed(row["high"]["joint"], f"massive quenched early types within {limit} mag", section=selection)
+    for key in ("spectra", "slope"):
+        expect_signed(stellar["colour"][key], f"slope difference of the recovered CGs, all satellites, {key}", 2, recovered)
     for arm in ("low", "high"):
         expect_signed(outside["selected_minus_left_out"][arm]["Q"], f"our CGs minus those left out, {arm}", section=scope)
     for arm, y in (("low", "Q"), ("high", "Q"), ("high", "E")):

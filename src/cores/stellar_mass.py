@@ -24,6 +24,7 @@ EDGES = [-np.inf, 9.7, 10.0, 10.3, 10.6, np.inf]
 LABELS = ["<9.7", "9.7–10.0", "10.0–10.3", "10.3–10.6", "≥10.6"]
 KNOTS = [0.05, 0.275, 0.5, 0.725, 0.95]
 N_FIELD, CANDIDATES = 60, 600
+SATELLITE = ["objid", "host", "M_BGG", "r", "r200", "halo", "mass", "Q", "E", "Nelig", "cg", "sat", "z", "zbg", "lssfr"]
 # Mass ranges of published comparisons, made without matching projected radius.
 PUBLISHED = {"below_10": (-np.inf, 10.0), "10_to_10.5": (10.0, 10.5), "below_10.5": (-np.inf, 10.5)}
 
@@ -79,13 +80,20 @@ def halo_terms(t):
     return t
 
 
+def eligible_satellites(main, fainter):
+    """Satellites of both luminosity ranges with the regressors of the halo models, measured or not."""
+    t = pd.concat([main[SATELLITE].assign(extra=0), fainter[SATELLITE].assign(extra=1)], ignore_index=True)
+    assert t.objid.is_unique and t.groupby("host").cg.nunique().max() == 1
+    assert (t.r > 0).all() and (t.r200 > 0).all()
+    return halo_terms(t)
+
+
 def _catalogues(P, reg, extra, sdss):
     selected, gal = extension_members(reg, extra)
     first = pd.concat(
         [P.pc[P.pc.rank_M == 1], extra.sort_values(["host", "M_r", "objid"]).drop_duplicates("host")],
         ignore_index=True,
     ).set_index("host", verify_integrity=True)
-    spec = ["objid", "host", "M_BGG", "r", "r200", "halo", "mass", "Q", "E", "Nelig", "cg", "sat", "z", "zbg", "lssfr"]
     b = extra[
         extra.eligible
         & (extra.objid != extra.host.map(first.objid))
@@ -96,10 +104,7 @@ def _catalogues(P, reg, extra, sdss):
     b["zbg"] = b.host.map(first.z)
     b = _sdss(b, sdss)
     a = H.satellites(P)
-    all_sat = pd.concat([a[spec].assign(extra=0), b[spec].assign(extra=1)], ignore_index=True)
-    assert all_sat.objid.is_unique and all_sat.groupby("host").cg.nunique().max() == 1
-    assert (all_sat.r > 0).all() and (all_sat.r200 > 0).all()
-    all_sat = halo_terms(all_sat)
+    all_sat = eligible_satellites(a, b)
     extra_m = extra.assign(mass=extra.objid.map(sdss.lgm.where(sdss.lgm.between(8, 12.5))))
     elig_m = pd.concat([P.pc[P.pc.eligible][["host", "mass"]], extra_m[extra_m.eligible][["host", "mass"]]])
     mstar_host = elig_m.dropna(subset=["mass"]).groupby("host").mass.apply(lambda s: np.log10(np.sum(10.0 ** s)))
@@ -606,6 +611,7 @@ def _unselected_hmcg_check(P, reg, gal, uniform, sdss, hmcgs=None):
         ("all_257", set(h0_z.cg)),
         ("left_out", left_out),
         ("only_multi", multi_cgs),
+        ("not_multi", left_out - multi_cgs),
         ("only_dropped", dropped_cgs),
     ]:
         c_sub = cg_sat[cg_sat.host.isin({-x for x in keep})]

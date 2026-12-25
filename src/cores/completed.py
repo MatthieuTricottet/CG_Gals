@@ -35,7 +35,7 @@ from . import halo as H
 from . import hickson as HK
 from . import models as M
 from . import stellar_mass as SM
-from . import quartet_control
+from . import completeness, neighbourhood, quartet_control
 from .within_cg import ordinary_prediction
 from .host_membership import classify_hosts
 from .common import (
@@ -425,6 +425,15 @@ def _shared_slopes(a: pd.DataFrame, recovered, t) -> dict:
     return dict(**interval(0, 0, 0, 1), matched=interval(0, 1, 0, 0), recovered=interval(0, 1, 0, 1))
 
 
+def _slopes(t: pd.DataFrame, recovered) -> dict:
+    """The same slopes for another table of satellites, with its own ordinary prediction."""
+
+    a, ordinary = t[t.cg == 1], t[t.cg == 0]
+    mat = SM._design(pd.concat([a, ordinary], ignore_index=True), ordinary)
+    pred, _ = ordinary_prediction(mat[len(a):], mat[:len(a)], ordinary, "Q")
+    return _shared_slopes(a.assign(pQ=pred), recovered, t)
+
+
 def _heterogeneity(a: pd.DataFrame, recovered, t) -> dict:
     """Do recovered CGs follow the same trend as the CGs matched in full?
 
@@ -492,6 +501,48 @@ def _unmeasured(cg: pd.DataFrame, row: dict) -> dict:
     return dict(satellites=int((~known).sum()), missing_mass=int(cg.mass.isna().sum()),
                 to_close=int(np.ceil((rate * row["n"] - row["events"]) / (1 - rate))),
                 low_mass=n, scatter=float((cg.mass - np.polyval(b, cg.M_r))[known].std()), **edge)
+
+
+def beyond_limit(s: pd.DataFrame, reg: pd.DataFrame) -> pd.Index:
+    """Unflagged HMCGs dropped only because a member is more than three magnitudes fainter than the BGG."""
+
+    r = reg.set_index("cg").reindex(s.index)
+    lost = s.lost & (s.contrast >= BACKGROUND) & (s.brighter == 0)
+    whole = ~s.lost & r.nlim.eq(1) & r.bgg_is_host_bgg.eq(True) & r.all_eligible.eq(False)
+    return s.index[(s.dmag > DELTA_MAG) & (lost | whole)]
+
+
+def _magnitude_limit(t, kpc, magnitudes, s, reg, sdss) -> dict:
+    """Effect of dropping a CG whole when one member lies just beyond the magnitude limit.
+
+    The CGs put back get the halo masses and measurements of the recovered CGs.
+    """
+
+    cut = beyond_limit(s, reg)
+    d = members()
+    d = d[d.cg.isin(cut)].assign(host=lambda x: -x.cg)
+    bgg = d[d.sat == 0].set_index("host").rename(columns=dict(ra="RA", dec="Dec", M="M_BGG"))
+    near = neighbourhood.distances(bgg, d.groupby("host").objid.agg(set), quartet_control._sky())
+    new = restored_satellites(cut, s, sdss).dropna(subset=["Q", "E", *SM.COMBINED])
+    # The satellites of CGs have the photometry of the selection, the ordinary ones that of the catalogue.
+    gap = members().set_index("objid").gap
+    ordinary = t[t.cg == 0].set_index("objid")
+    gap = pd.concat([gap, magnitudes.reindex(ordinary.index) - ordinary.M_BGG])
+    out = completeness.magnitude_limit(t, new, pd.concat([kpc, near.d]), gap)
+    excess = s.dmag[cut] - DELTA_MAG
+    return dict(cgs=len(cut), units=sorted(cut), recovered_type=int(s.lost[cut].sum()), smallest_host=int(s.Nelig[cut].min()),
+                excess=[float(excess.min()), float(excess.max())], **out)
+
+
+def _colour(satellites, recovered) -> dict:
+    """The slopes of both CG sets when satellites without spectra get a class from their colour."""
+
+    table, summary = completeness.with_colour_classes(satellites, quartet_control._sky())
+    known = SM.halo_terms(satellites.dropna(subset=["mass", "Q"]))
+    high = table[table.mass >= 10]
+    contrast = {k: H._interval(SM._diff(high[(high.cg == 0) | m], "Q", SM.COMBINED))
+                for k, m in [("matched", high.host > 0), ("recovered", high.host < 0)]}
+    return dict(summary, spectra=_slopes(known, recovered), slope=_slopes(table, recovered), high=contrast)
 
 
 def _reference(P, extra, first, published):
@@ -586,7 +637,7 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     out, cells, _, _, targets, profile, distribution = SM.mass_comparison(
         Q, reg2, extra2, quartets, log_ml, log_ml_p84, hick, **setup)
     out["halo"], grid = H.halo_comparison(Q)
-    _, gal2, t, _, first2, *_ = SM._catalogues(Q, reg2, extra2, sdss)
+    _, gal2, t, _, first2, parent2, _, fainter2 = SM._catalogues(Q, reg2, extra2, sdss)
     new = restored_satellites(units, s, sdss)
     out["selection"].update(
         _selection(s, units, published, ordinary, bad, paper, classify_hosts(P.cg, gal).set_index("unit")),
@@ -605,6 +656,10 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     excluded = reg[reg.cg.isin(s.index.difference(units).difference(published.index)) & reg.nlim.eq(1)]
     out["selection"]["different_bgg"] = int(excluded.bgg_is_host_bgg.eq(False).sum())
     out["selection"]["same_bgg_excluded"] = int(excluded.bgg_is_host_bgg.eq(True).sum())
+    magnitudes = pd.concat([Q.pc, extra2]).drop_duplicates("objid").set_index("objid").M_r
+    out["magnitude_limit"] = _magnitude_limit(
+        t, distances.set_index("host").distance_kpc, magnitudes, s, reg, sdss)
+    out["colour"] = _colour(SM.eligible_satellites(parent2, fainter2), set(-units))
     out["common_quartets"], vetoes = quartet_control.compare(cg_members, quartets, first2, t)
     for key, v in [("main", t[t.extra == 0]), ("extension", t[t.extra == 1]), ("combined", t)]:
         out[key]["hosts"] = int(v[v.cg == 0].host.nunique())
