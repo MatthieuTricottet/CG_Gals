@@ -27,16 +27,17 @@ def ordinary_prediction(x, z, controls, y):
     return expit(z @ beta), influence
 
 
-def coexistence_reference(target):
+def coexistence_reference(target, high_class="Q"):
     """Exact mean and variance of the count under random reassignment.
 
-    Within this catalogue, independently permute Q in each mass bin, keeping
-    group sizes fixed. A miss is an all-quenched low bin or an all-active high
-    bin in a given CG. For pairs of CGs account for sampling without replacement.
+    Within one BGG luminosity range, permute Q among low-mass satellites and
+    the chosen high-mass indicator (Q or Q and E together) among massive ones.
+    This keeps each group's multiplicities and the two marginal counts fixed.
+    For pairs of CGs account for sampling without replacement.
     """
     counts = target.groupby(["host", "upper"]).size().unstack()
     assert counts.notna().all().all()
-    arms = [target.loc[target.upper.eq(side), "Q"] for side in (False, True)]
+    arms = [target.loc[~target.upper, "Q"], target.loc[target.upper, high_class]]
     misses = [int(arms[0].sum()), int((1 - arms[1]).sum())]
 
     def miss(k, m):
@@ -63,10 +64,6 @@ def _contrasts(a, z, influences, paired):
     else:
         weight = 1 / a.groupby("upper").mass.transform("size")
     result = dict(hosts=n, low=int((~a.upper).sum()), high=int(a.upper.sum()))
-    if paired:
-        result["coexist"] = int(
-            ((by.Q.min().unstack()[False] == 0) & (by.Q.max().unstack()[True] == 1)).sum()
-        )
     scores = {}
     for y in ("Q", "E"):
         pred = a["p" + y]
@@ -94,10 +91,20 @@ def _subtract(a, b):
     return a[0] - b[0], a[1] - b[1]
 
 
+def _pooled_counts(main, extension):
+    """Each host belongs to one luminosity range, so the two variances add."""
+    return dict(
+        coexist=main["coexist"] + extension["coexist"],
+        expected=main["expected"] + extension["expected"],
+        sd=np.sqrt(main["variance"] + extension["variance"]),
+    )
+
+
 def comparisons(targets, design, influences):
     """Return equal-host and satellite-weighted comparisons, plus audit rows."""
     a = targets.reset_index(drop=True).copy()
     a["upper"] = a.mass.ge(10)
+    a["joint"] = a.Q * a.E
     a["mixed"] = a.groupby("host").upper.transform("nunique").eq(2)
     assert a.groupby("host").extra.nunique().max() == 1
     mixed = a[a.mixed]
@@ -108,11 +115,16 @@ def comparisons(targets, design, influences):
     for key, flag in [("main", 0), ("extension", 1)]:
         sub = mixed[mixed.extra == flag]
         row = _contrasts(sub, design, influences, True)
-        row["expected"], row["variance"] = coexistence_reference(sub)
+        active = sub.loc[~sub.upper & sub.Q.eq(0), "host"]
+        row["joint"] = {}
+        for high_class, counts in [("Q", row), ("joint", row["joint"])]:
+            massive = sub.loc[sub.upper & sub[high_class].eq(1), "host"]
+            counts["coexist"] = int(massive[massive.isin(active)].nunique())
+            counts["expected"], counts["variance"] = coexistence_reference(sub, high_class)
         row["measured_hosts"] = a[a.extra == flag].host.nunique()
         out[key] = row
-    out["paired"]["expected"] = sum(out[k]["expected"] for k in ("main", "extension"))
-    out["paired"]["sd"] = np.sqrt(sum(out[k]["variance"] for k in ("main", "extension")))
+    out["paired"].update(_pooled_counts(out["main"], out["extension"]))
+    out["paired"]["joint"] = _pooled_counts(out["main"]["joint"], out["extension"]["joint"])
     return out, a[["objid", "host", "extra", "mass", "upper", "mixed", "Q", "E", "pQ", "pE"]].sort_values(
         ["extra", "host", "mass"]
     )

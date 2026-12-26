@@ -35,7 +35,7 @@ from . import halo as H
 from . import hickson as HK
 from . import models as M
 from . import stellar_mass as SM
-from . import completeness, neighbourhood, quartet_control
+from . import completeness, joint, neighbourhood, parent_sample, quartet_control
 from .within_cg import ordinary_prediction
 from .host_membership import classify_hosts
 from .common import (
@@ -51,6 +51,7 @@ LIM_OFFSET = 0.32  # log10 L_r of Tempel minus Lim (h^-2 units), as in hickson.m
 PERMUTATIONS = 9999
 TWIN_ARCSEC = 1.0
 BRIGHT, FIBRE = 14.5, 55.0  # r magnitude above which SDSS rarely takes a spectrum, fibre collision limit (arcsec)
+CLOSE_KPC = 60.0
 
 
 # ---------------------------------------------------------------------------
@@ -485,6 +486,24 @@ def _incomplete_hosts(t: pd.DataFrame, first: pd.DataFrame) -> dict:
                 high=x["beta_high"], p=x["p"])
 
 
+def _to_close(row: dict) -> int:
+    """Additional quenched satellites that would erase a low-mass deficit at a fixed ordinary expectation."""
+
+    rate = row["expected"] / 100
+    return int(np.ceil((rate * row["n"] - row["events"]) / (1 - rate)))
+
+
+def _interlopers(row: dict, field: float) -> dict:
+    """Shares of projected field galaxies that would produce a low-mass deficit at a fixed ordinary expectation.
+
+    They come in addition to those among ordinary satellites. ``field`` is the quenched fraction of field galaxies
+    in per cent. ``none_quenched`` is the share needed if none of the interlopers were quenched.
+    """
+
+    gap = row["expected"] - row["observed"]
+    return dict(field=gap / (row["expected"] - field), none_quenched=gap / row["expected"])
+
+
 def _unmeasured(cg: pd.DataFrame, row: dict) -> dict:
     """Low-mass contrast if the CG satellites without an sSFR were all star-forming or all quenched.
 
@@ -497,9 +516,7 @@ def _unmeasured(cg: pd.DataFrame, row: dict) -> dict:
     masses = cg.mass.where(cg.mass.notna(), np.polyval(b, cg.M_r))
     n = int((masses[~known] < 10).sum())
     edge = {k: 100 * (row["events"] + q * n) / (row["n"] + n) - row["expected"] for k, q in [("active", 0), ("quenched", 1)]}
-    rate = row["expected"] / 100
-    return dict(satellites=int((~known).sum()), missing_mass=int(cg.mass.isna().sum()),
-                to_close=int(np.ceil((rate * row["n"] - row["events"]) / (1 - rate))),
+    return dict(satellites=int((~known).sum()), missing_mass=int(cg.mass.isna().sum()), to_close=_to_close(row),
                 low_mass=n, scatter=float((cg.mass - np.polyval(b, cg.M_r))[known].std()), **edge)
 
 
@@ -525,19 +542,66 @@ def _magnitude_limit(t, kpc, magnitudes, s, reg, sdss) -> dict:
     near = neighbourhood.distances(bgg, d.groupby("host").objid.agg(set), quartet_control._sky())
     new = restored_satellites(cut, s, sdss).dropna(subset=["Q", "E", *SM.COMBINED])
     # The satellites of CGs have the photometry of the selection, the ordinary ones that of the catalogue.
-    gap = members().set_index("objid").gap
+    m = members().set_index("objid", verify_integrity=True)
     ordinary = t[t.cg == 0].set_index("objid")
-    gap = pd.concat([gap, magnitudes.reindex(ordinary.index) - ordinary.M_BGG])
-    out = completeness.magnitude_limit(t, new, pd.concat([kpc, near.d]), gap)
+    gap = pd.concat([m.gap, magnitudes.reindex(ordinary.index) - ordinary.M_BGG])
+    out = completeness.magnitude_limit(t, new, pd.concat([kpc, near.d]), gap, m.r0 - m.groupby("cg").r0.transform("min"))
     excess = s.dmag[cut] - DELTA_MAG
     return dict(cgs=len(cut), units=sorted(cut), recovered_type=int(s.lost[cut].sum()), smallest_host=int(s.Nelig[cut].min()),
                 excess=[float(excess.min()), float(excess.max())], **out)
 
 
-def _colour(satellites, recovered) -> dict:
-    """The slopes of both CG sets when satellites without spectra get a class from their colour."""
+def _parent_sample(reg, s, sdss, eligible, near, selected):
+    """Keep the census before any mass or classification cut for the parent comparison.
+
+    ``near`` gives the two nearest bright galaxies outside the core of each ordinary host.
+    """
+    galaxies, _ = SM.unflagged_hmcgs(reg, sdss, s.index)
+    d = members()
+    d = d[d.cg.isin(s.index)]
+    sky = quartet_control._sky()
+    sky_ids = sky.set_index("objid", verify_integrity=True)
+    m = d.set_index("objid", verify_integrity=True)
+    # Keep both IDs of the duplicate HMCG 181 source out of the neighbour search.
+    # The second entry has no measurements and is excluded from the census.
+    raw = parent_sample.satellites(galaxies, SM._sdss(eligible, sdss), near.distance_kpc, m.M, sky, include_missing=True)
+    raw = raw[(raw.cg == 0) | raw.objid.isin(m.index)].copy()
+    first = galaxies[galaxies.rk == 1].set_index("host", verify_integrity=True).objid
+    assert first.isin(m.index).all() and raw.objid.is_unique
+    assert raw.cg.sum() == len(d) - len(s)
+    sep = nearest_member(d).groupby(-d.cg).min()
+    # Compare 64-bit identifiers as integers. Neighbours of a CG are never its own members.
+    own = raw.cg.eq(0) & raw.objid.eq(raw.host.map(near.neighbour_objid.astype("Int64"))).fillna(False).astype(bool)
+    halpha, mu = sdss.h_alpha_eqw.where(sdss.h_alpha_eqw > -9000), hmcg_table().mu
+    raw = raw.assign(
+        centre_objid=raw.host.map(first.astype("Int64")), log_ssfr=raw.objid.map(sdss.sSFR.where(sdss.sSFR.between(-25, -5))),
+        radius_kpc=10**raw.log_r, distance_kpc=10**raw.ld,
+        selected=raw.host.isin(selected), complete=raw.host.isin(-s.index[~s.lost]),
+        in_lim=raw.objid.isin(HK.lim_catalogue().objid), central=raw.objid.isin(neighbourhood.central_galaxies().dropna()),
+        centre_in_lim=raw.host.isin(first.index[first.map(m.in_lim)]),
+        same_centre=raw.host.isin(first.index[first.map(m.sat) == 0]),
+        nlim=(-raw.host).map(s.nlim).astype("Int64"), sep_arcsec=raw.host.map(sep),
+        M_r=raw.objid.map(sky_ids.absmag_r), colour=raw.objid.map(sky_ids.mag_g - sky_ids.mag_r),
+        ew_halpha=raw.objid.map(halpha), mu=(-raw.host).map(mu).where(raw.cg == 1),
+        next_kpc=(10**raw.ld).where(~own, raw.host.map(near.second_kpc)),
+    )
+    assert raw.host[raw.cg == 1].nunique() == len(s)
+    return parent_sample.compare(raw), raw
+
+
+def _colour(satellites, recovered, whole) -> dict:
+    """The slopes of both CG sets when satellites without spectra get a class from their colour.
+
+    ``whole`` holds the recovered CGs with every satellite in Lim. Some of these satellites lack an sSFR too.
+    """
 
     table, summary = completeness.with_colour_classes(satellites, quartet_control._sky())
+    without = satellites[satellites.host.isin(recovered) & ~satellites.objid.isin(table.objid)]
+    part = satellites[satellites.host.isin(whole)]
+    summary["no_colour"] = dict(n=len(without), close=int((without.r < CLOSE_KPC).sum()))
+    summary["satellites_in_lim"] = dict(
+        n=len(part), unmeasured=int((part.mass.isna() | part.Q.isna()).sum()),
+        slope=_slopes(table[~table.host.isin(recovered - whole)], whole))
     known = SM.halo_terms(satellites.dropna(subset=["mass", "Q"]))
     high = table[table.mass >= 10]
     contrast = {k: H._interval(SM._diff(high[(high.cg == 0) | m], "Q", SM.COMBINED))
@@ -611,11 +675,49 @@ def _selection(s, units, published, ordinary, bad, paper, hosts):
 
 
 def _matched_cores(cg, cores):
-    """The matched-core comparison of Sect. 3.1 for other sets of CGs or cores."""
+    """Repeat the matched-core comparison with other sets of CGs or cores."""
 
     u = M.panel(cg, cores)
     return {side: {y: M.fit(u[m], y, BASE) for y in ("E", "Q")}
             for side, m in [("all", u.mass.notna()), ("low", u.mass < 10), ("high", u.mass >= 10)]}
+
+
+def _distance_checks(t, kpc, cg_members, quartets, reconstructed, overlap):
+    """Keep the original distances fixed when restricting the populations or changing the radial law.
+
+    ``overlap`` lists the reconstructed hosts whose members once shared a Lim host with another CG.
+    """
+    ld = np.log10(t.host.map(kpc))
+    assert np.isfinite(ld).all()
+    u = t.assign(ld=ld, ld2=ld**2, joint=t.Q * t.E)
+    terms = neighbourhood.COLUMNS
+
+    def contrasts(frame, cols=terms):
+        return {key: dict(n=int(v.cg.sum()), controls=int((v.cg == 0).sum()),
+                          **H._interval(SM._diff(v, y, cols)))
+                for key, v, y in (("low", frame[frame.mass < 10], "Q"),
+                                  ("high", frame[frame.mass >= 10], "joint"))}
+
+    # Define a quartet before the satellite measurement cuts. Keep the three nearest
+    # eligible ordinary companions of the BGG, irrespective of the angular veto.
+    fours = cg_members.groupby("host").size()
+    central = pd.concat(quartets, ignore_index=True).objid
+    keep = np.where(u.cg == 1, u.host.isin(fours.index[fours == 4]), u.objid.isin(central))
+    # The extension uses the Tempel bright limit for catalogue hosts. Check the
+    # reconstructed BGGs against it wherever the same photometry is available.
+    sky = quartet_control._sky().set_index("objid")
+    fainter = reconstructed[reconstructed.M1 >= M_LIM]
+    r = fainter.bgg.map(sky.mag_r)
+    excluded = r.index[r > HK.RB_MAX]
+    straight = [name for name in terms if name != "bend_x"]
+    return dict(
+        quartets=contrasts(u[keep]),
+        linear_radius=contrasts(u, straight),
+        quadratic_radius=contrasts(u.assign(log_x2=u.log_x**2), straight + ["log_x2"]),
+        no_overlap=contrasts(u[~u.host.isin(overlap)]),
+        flux=dict(units=sorted(excluded), available=int(r.notna().sum()), n=len(r),
+                  limit=HK.RB_MAX, **contrasts(u[~u.host.isin(-excluded)])),
+    )
 
 
 def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None, rebuild=False):
@@ -637,7 +739,7 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     out, cells, _, _, targets, profile, distribution = SM.mass_comparison(
         Q, reg2, extra2, quartets, log_ml, log_ml_p84, hick, **setup)
     out["halo"], grid = H.halo_comparison(Q)
-    _, gal2, t, _, first2, parent2, _, fainter2 = SM._catalogues(Q, reg2, extra2, sdss)
+    _, gal2, t, uniform, first2, parent2, ssfr, fainter2 = SM._catalogues(Q, reg2, extra2, sdss)
     new = restored_satellites(units, s, sdss)
     out["selection"].update(
         _selection(s, units, published, ordinary, bad, paper, classify_hosts(P.cg, gal).set_index("unit")),
@@ -652,15 +754,27 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     out["inner_low"] = M.fit(t[(t.mass < 10) & (t.r < 0.5 * t.r200)], "Q", SM.COMBINED)
     cg_members = pd.concat([Q.cg, gal2], ignore_index=True)
     out["neighbours"], distances, out["physical"] = quartet_control.fixed_distance(cg_members, quartets, first2, t, sdss)
+    near = distances.set_index("host")
+    kpc = near.distance_kpc
+    low = out["physical"]["pooled"]["low"]
+    out["unmeasured"]["to_close_distance"] = _to_close(low)
+    out["velocity"]["interlopers"] = _interlopers(low, out["field"]["Q"]["low"]["field"])
+    eligible = SM.eligible_satellites(parent2, fainter2)
+    out["parent_sample"], parent_rows = _parent_sample(reg2, s, sdss, eligible, near, set(-units) | set(-published.index))
+    out["selection"]["audit"] = completeness.selection_audit(s, published, meets_criteria(s))
+    # A recovered system can still share an original Lim assignment with
+    # another CG. Check the effect of excluding all such recovered systems.
+    overlap = [h for h, ids in Q.own_groups.items() if not ids.isdisjoint(published.host)]
+    out["distance_checks"] = _distance_checks(t, kpc, cg_members, quartets, s.loc[units], overlap)
     # Among the 97 exclusions, distinguish a different BGG from photometric cuts.
     excluded = reg[reg.cg.isin(s.index.difference(units).difference(published.index)) & reg.nlim.eq(1)]
     out["selection"]["different_bgg"] = int(excluded.bgg_is_host_bgg.eq(False).sum())
     out["selection"]["same_bgg_excluded"] = int(excluded.bgg_is_host_bgg.eq(True).sum())
     magnitudes = pd.concat([Q.pc, extra2]).drop_duplicates("objid").set_index("objid").M_r
-    out["magnitude_limit"] = _magnitude_limit(
-        t, distances.set_index("host").distance_kpc, magnitudes, s, reg, sdss)
-    out["colour"] = _colour(SM.eligible_satellites(parent2, fainter2), set(-units))
-    out["common_quartets"], vetoes = quartet_control.compare(cg_members, quartets, first2, t)
+    out["magnitude_limit"] = _magnitude_limit(t, kpc, magnitudes, s, reg, sdss)
+    whole = s.index[s.recovered & (s.missing == s.bgg_missing)]
+    out["colour"] = _colour(eligible, set(-units), set(-whole))
+    out["common_quartets"], vetoes = quartet_control.compare(cg_members, quartets, first2, t, kpc)
     for key, v in [("main", t[t.extra == 0]), ("extension", t[t.extra == 1]), ("combined", t)]:
         out[key]["hosts"] = int(v[v.cg == 0].host.nunique())
     ha = t.objid.map(sdss.h_alpha_eqw)
@@ -677,14 +791,12 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     for label, mask in (("matched", ~recovered), ("recovered", recovered)):
         spirals = t[mask & (t.cg == 1) & (t.mass < 10) & (t.E == 0)]
         out["low_spirals"][label] = dict(n=len(spirals), events=int(spirals.Q.sum()))
-    # A recovered system can still share an original Lim assignment with
-    # another CG. Check the effect of excluding all such recovered systems.
-    overlap = [h for h, ids in Q.own_groups.items() if not ids.isdisjoint(published.host)]
     out["original_host_overlap"] = dict(omitted=sorted(-h for h in overlap),
                                         **headline(t[~t.host.isin(overlap)]))
     # Retain only recoveries with a genuinely absent member and no
     # disagreement between the host IDs of the members that Lim does list.
     ambiguous = s.index[s.recovered & ((s.nlim > 1) | (s.missing == 0))]
+    out["joint"] = joint.diagnostics(t, uniform, ssfr, kpc, ambiguous)
     out["conservative_recovery"] = dict(omitted=sorted(ambiguous),
                                         **headline(t[~t.host.isin(-ambiguous)]))
     window = t.host.isin(published.host[published.index.isin(s.index[s.group_window])])
@@ -698,13 +810,12 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
         k: H._interval(H._difference(*H._predictions(t[m], "Q", SM.COMBINED, codes[m])[:2]))
         for k, m in [("low", t.mass < 10), ("high", t.mass >= 10)]})
     # The same slopes for the recovered CGs that lost no satellite, and for those of the stricter check.
-    whole = s.index[s.recovered & (s.missing == s.bgg_missing)]
     for key, kept in [("satellites_in_lim", whole), ("conservative", units.difference(ambiguous))]:
         left_out = -units.difference(kept)
         out["heterogeneity"][key] = dict(
             cgs=len(kept), bgg_missing=int(s.bgg_missing[kept].sum()),
             **_shared_slopes(targets[~targets.host.isin(left_out)], set(-kept), t[~t.host.isin(left_out)]))
-    # Both sets in the bins of Fig. 1, against the same ordinary-only prediction.
+    # Both sets in the stellar-mass bins, against the same ordinary-only prediction.
     out["origin"] = {}
     for tag, v in [("matched", t[~recovered]), ("recovered", t[(t.cg == 0) | recovered])]:
         summary, rows, _ = SM.field_bins(v, tag, first2, clean, lum, candidates=1200)
@@ -719,7 +830,8 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     keep = ["unit", "host", "objid", "extra", "mass", "Q", "E", "lssfr", "halo", "r", "r200", "zbg", "M_BGG"]
     sat = t[t.cg == 1].assign(unit=lambda x: x.host.map(unit))[keep].merge(
         targets[["objid", "pQ", "pE", "mixed", "matched_isolated", "other_members"]], on="objid", validate="1:1")
-    tables = dict(groups=info.rename_axis("cg").reset_index(), satellites=sat, mass_field=cells, neighbours=distances,
+    tables = dict(groups=info.rename_axis("cg").reset_index(), satellites=sat, parent=parent_rows,
+                  mass_field=cells, neighbours=distances,
                   quartet_vetoes=vetoes, radial_profile=profile, radial_distribution=distribution, halo_cells=grid)
     return out, tables, t
 

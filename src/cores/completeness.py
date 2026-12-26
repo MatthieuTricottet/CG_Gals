@@ -1,8 +1,9 @@
 """What the CG sample leaves out: groups lost at the magnitude limit and satellites without spectra.
 
 A CG with one member more than three magnitudes fainter than its BGG is dropped whole, whereas an
-ordinary group loses only that satellite. ``magnitude_limit`` puts these CGs back and counts the
-satellites within the same range on both sides.
+ordinary group loses only that satellite. The members of a CG must also pass the limit of the HMCG in
+its own photometry. ``magnitude_limit`` puts the dropped CGs back and counts the satellites within the
+same range on both sides, for several limits.
 
 Galaxies without an SDSS spectrum have no measured sSFR. ``with_colour_classes`` gives them the
 quenched probability of measured ordinary satellites with the same colour and luminosity.
@@ -17,20 +18,48 @@ from .common import DELTA_MAG
 from .host_contrasts import SAT_TERMS
 
 LIMITS = {"3.0": DELTA_MAG, "2.7": DELTA_MAG - HK.TOLERANCE}
+SCAN = tuple(round(DELTA_MAG - 0.05 * k, 2) for k in range(11))  # common limits from 3.0 to 2.5 mag
 EDGE = 0.15  # width of the last magnitude bin, where CG satellites are scarce
 COLOURS = (0.0, 1.3)  # g - r of plausible galaxies
 
 
-def magnitude_limit(t, added, kpc, gap):
+def selection_audit(s, published, passes):
+    """Compare the full reconstruction rule to catalogue selection on complete matches.
+
+    ``passes`` gives the rule's outcome for all unflagged systems in the window.
+    Count failures with members in several known Lim hosts separately when
+    the catalogue match is incomplete.
+    """
+    full = s[~s.lost]
+    assert full.index.is_unique and published.index.is_unique and published.index.isin(full.index).all()
+    accepted = passes.loc[full.index]
+    selected = full.index.isin(published.index)
+    failed = s[s.lost & ~passes]
+
+    def counts(passed):
+        return dict(n=len(passed), accepted=int(passed.sum()), rejected=int((~passed).sum()))
+
+    return dict(
+        n=len(full),
+        matched=counts(accepted[selected]),
+        excluded=counts(accepted[~selected]),
+        failed=dict(n=len(failed), split=int(failed.nlim.gt(1).sum())),
+    )
+
+
+def magnitude_limit(t, added, kpc, gap, own_gap):
     """Low- and high-mass contrasts within each range of ``LIMITS``, without and with the CGs ``added``.
 
     ``t`` and ``added`` hold satellites. ``kpc`` gives the distance of each host to its nearest bright
-    neighbour and ``gap`` the magnitude of each satellite relative to its BGG.
+    neighbour and ``gap`` the magnitude of each satellite relative to its BGG. ``own_gap`` is the same
+    difference in the HMCG photometry, for the CGs only. ``scan`` varies the common limit after the CGs
+    are put back.
     """
 
     def complete(frame):
         ld = np.log10(frame.host.map(kpc))
-        frame = frame.assign(gap=frame.objid.map(gap), ld=ld, ld2=ld**2, joint=frame.Q * frame.E)
+        frame = frame.assign(gap=frame.objid.map(gap), ld=ld, ld2=ld**2, joint=frame.Q * frame.E,
+                             spiral=frame.Q * (1 - frame.E))
         assert frame[["gap", "ld", "joint"]].notna().all().all()
         return frame
 
@@ -38,19 +67,40 @@ def magnitude_limit(t, added, kpc, gap):
         radial, distance = (SM._contrasts(frame, cols) for cols in (SM.COMBINED, SAT_TERMS))
         out = {side: dict(n=radial[side]["n"], events=radial[side]["events"], radial=radial[side]["Q"],
                           distance=distance[side]["Q"]) for side in ("low", "high")}
-        out["high"]["joint"] = H._interval(SM._diff(frame[frame.mass >= 10], "joint", SAT_TERMS))
+        for side, v in (("low", frame[frame.mass < 10]), ("high", frame[frame.mass >= 10])):
+            for y in ("joint", "spiral") if side == "low" else ("joint",):
+                out[side][y] = H._interval(SM._diff(v, y, SAT_TERMS))
         return out
+
+    def scan(limit):
+        frame = both[both.gap <= limit]
+        low, high = frame[frame.mass < 10], frame[frame.mass >= 10]
+        return dict(limit=limit, n=int(low.cg.sum()), events=int(low.Q[low.cg == 1].sum()),
+                    low=H._interval(SM._diff(low, "Q", SAT_TERMS)), high=H._interval(SM._diff(high, "joint", SAT_TERMS)))
+
+    def counts(frame):
+        return dict(n=len(frame), events=int(frame.Q.sum()), hosts=int(frame.host.nunique()))
 
     t, added = complete(t), complete(added[t.columns])
     both = pd.concat([t, added], ignore_index=True)
     assert both.objid.is_unique and (t.gap <= DELTA_MAG).all()
-    low = {name: v[v.mass < 10] for name, v in [("cg", t[t.cg == 1]), ("ordinary", t[t.cg == 0]), ("added", added)]}
+    low, all_low = t[t.mass < 10], both[(both.mass < 10) & (both.gap <= DELTA_MAG)]
+    new = added[added.mass < 10]
+    own = low[low.cg == 1].objid.map(own_gap)
+
+    def edge(gaps):
+        """Share of the low-mass satellites in the last bin before the limit."""
+        return float(100 * (gaps > DELTA_MAG - EDGE).mean())
+
     return dict(
-        added=dict(n=len(low["added"]), events=int(low["added"].Q.sum()), hosts=int(low["added"].host.nunique())),
-        # Share of the low-mass satellites in the last bin before the limit.
-        edge={k: float(100 * (low[k].gap > DELTA_MAG - EDGE).mean()) for k in ("cg", "ordinary")},
+        added=counts(new),
+        retained={k: counts(new[new.gap <= limit]) for k, limit in LIMITS.items()},
+        edge=dict(cg=edge(low.gap[low.cg == 1]), ordinary=edge(low.gap[low.cg == 0]), own=edge(own),
+                  completed=edge(all_low.gap[all_low.cg == 1]),
+                  scatter=float((low.gap[low.cg == 1] - own).std())),
         sample={k: contrasts(t[t.gap <= limit]) for k, limit in LIMITS.items()},
         completed={k: contrasts(both[both.gap <= limit]) for k, limit in LIMITS.items()},
+        scan=[scan(limit) for limit in SCAN],
     )
 
 

@@ -145,8 +145,21 @@ def neighbour_table(members, sky):
     return pd.DataFrame(rows).set_index("host")
 
 
-def compare(cg_members, quartets, first, t):
-    """Refit the paper's two mass ranges for each common aperture."""
+def _massive_early_types(selected):
+    """Quenched early types above the mass division, without and with the neighbour distance, then matched directly."""
+    v = selected[selected.mass >= 10]
+    v = v.assign(joint=v.Q * v.E)
+    fits = {key: halo._interval(sm._diff(v, "joint", cols))
+            for key, cols in (("radial", sm.COMBINED), ("distance", neighbourhood.COLUMNS))}
+    # The matching compares E and Q. Let the joint class take the place of E.
+    return dict(events=int(v.joint[v.cg == 1].sum()), **fits, direct=halo._matching(v.assign(E=v.joint))["E"])
+
+
+def compare(cg_members, quartets, first, t, kpc):
+    """Refit the paper's two mass ranges for each common aperture.
+
+    ``kpc`` holds the distance from each BGG to the nearest bright galaxy outside the core.
+    """
     cg = cg_members[cg_members.groupby("host").objid.transform("size") == 4]
     ordinary = pd.concat(quartets, ignore_index=True)
     ordinary = ordinary[ordinary.host.isin(t.loc[t.cg == 0, "host"])]
@@ -154,6 +167,7 @@ def compare(cg_members, quartets, first, t):
     members = pd.concat([u[["host", "objid", "r200"]] for u in (cg, bg, ordinary)], ignore_index=True)
     flags = neighbour_table(members, _sky())
     sample = t[t.objid.isin(members.objid) & t.host.isin(flags.index)].join(flags, on="host")
+    sample = sample.assign(ld=np.log10(sample.host.map(kpc)), ld2=lambda x: x.ld**2)
     result = {}
     for veto in ("strict", "relaxed"):
         result[veto] = {}
@@ -171,6 +185,7 @@ def compare(cg_members, quartets, first, t):
                 row[side]["shift"] = halo._interval(halo._difference(
                     sm._diff(a, "Q", sm.COMBINED), sm._diff(b, "Q", sm.COMBINED)))
                 row[side]["direct_targets"] = len(halo._match_indices(a[a.cg == 1], a[a.cg == 0])[0])
+            row["high"]["joint"] = _massive_early_types(selected)
             row["cg_hosts"] = selected.loc[selected.cg == 1, "host"].nunique()
             row["ordinary_hosts"] = selected.loc[selected.cg == 0, "host"].nunique()
             for label, code in (("cg", 1), ("ordinary", 0)):

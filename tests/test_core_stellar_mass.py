@@ -93,16 +93,65 @@ def test_field_and_ordinary_comparisons(samples):
             assert summary[key]["low"] < summary[key]["estimate"] < summary[key]["high"]
 
 
-def test_published_mass_ranges_with_and_without_projected_radius(samples):
+@pytest.mark.parametrize("combined", [False, True])
+def test_published_mass_ranges_with_and_without_projected_radius(samples, combined):
     main, extra, x = samples
-    a = pd.concat([main, extra])
-    a = a[a.sat == 1].dropna(subset=["mass", "E", "Q"])
+    if combined:
+        x = json.loads((OUT / "results.json").read_text())["completed"]
+        a = pd.read_csv(OUT / "completed_satellites.csv")
+    else:
+        a = pd.concat([main, extra])
+        a = a[a.sat == 1].dropna(subset=["mass", "E", "Q"])
     for key, (low, high) in PUBLISHED.items():
         b = a[(a.mass >= low) & (a.mass < high)]
-        for row in x["radius"][key].values():
+        fit = x["radius"][key]
+        for row in (fit["with"], fit["without"]):
             assert (row["n_cg"], row["pos_cg"]) == (len(b), b.Q.sum())
+        assert fit["with"]["n_ctrl"] == fit["without"]["n_ctrl"]
+        shift = fit["shift"]
+        assert shift["estimate"] == pytest.approx(fit["with"]["estimate"] - fit["without"]["estimate"])
+        # Host pairing makes the uncertainty smaller than treating these fits as independent.
+        independent = np.hypot(*(fit[k]["high"] - fit[k]["estimate"] for k in ("with", "without")))
+        assert 0 < shift["high"] - shift["estimate"] < independent
     pooled = x["combined"]["low"]["Q"]["estimate"]
     assert x["radius"]["below_10"]["with"]["estimate"] == pytest.approx(pooled)
+    if combined:
+        broad = x["radius"]["below_10.5"]
+        assert broad["with"]["estimate"] < 0 < broad["without"]["estimate"]
+        assert broad["shift"]["high"] < 0
+
+
+def test_local_radial_prediction_uses_each_bins_actual_satellites():
+    """Compare the predicted means and intervals to a separate unscaled GLM."""
+    import statsmodels.api as sm
+    from src.cores import halo, stellar_mass as stellar
+
+    rng = np.random.default_rng(126)
+    host = np.repeat(np.arange(600), 4)
+    n = len(host)
+    frame = stellar.halo_terms(pd.DataFrame(dict(
+        host=host, cg=(host < 150).astype(int), extra=host % 2, Nelig=5,
+        mass=rng.uniform(9, 11, n), r=10 ** rng.uniform(1, 3, n), r200=450,
+        halo=rng.normal(13, 0.3, 600).repeat(4), zbg=rng.uniform(0.01, 0.045, 600).repeat(4),
+        Q=rng.integers(2, size=n),
+    )))
+    _, profile, _ = stellar._radial_profile(frame)
+    for side, sub in frame.groupby(frame.mass.ge(10).map({False: "low", True: "high"})):
+        ordinary, cg = sub[sub.cg == 0], sub[sub.cg == 1]
+        design = sm.add_constant(sub[stellar.COMBINED])
+        fit = sm.GLM(ordinary.Q, design.loc[ordinary.index], family=sm.families.Binomial()).fit(
+            cov_type="cluster", cov_kwds={"groups": ordinary.host}
+        )
+        rows = profile[(profile.kind == "cg_bin") & (profile.mass_bin == side)].set_index("idx")
+        for idx, part in cg.groupby(np.digitize(cg.r / cg.r200, halo.CG_RADIAL_EDGES)):
+            z = design.loc[part.index]
+            p = fit.predict(z)
+            grad = 100 * (p * (1 - p)) @ z / len(z)
+            half = 1.959963984540054 * np.sqrt(grad @ fit.cov_params() @ grad)
+            mean = 100 * p.mean()
+            assert rows.at[idx, "n"] == len(part)
+            np.testing.assert_allclose(rows.loc[idx, ["local", "local_lo", "local_hi"]].to_numpy(float),
+                                       [mean, mean - half, mean + half])
 
 
 def test_velocity_halves_partition_the_low_mass_satellites(samples):
@@ -114,10 +163,6 @@ def test_velocity_halves_partition_the_low_mass_satellites(samples):
     assert v["speed_main"]["n_cg"] + v["speed_extension"]["n_cg"] == low["n"]
     difference = v["slow"]["estimate"] - v["fast"]["estimate"]
     assert v["slow_minus_fast"]["estimate"] == pytest.approx(difference)
-    # This share of field galaxies among ordinary satellites gives the CG fraction.
-    field, share = x["field"]["Q"]["low"], v["interlopers"]
-    assert 0 < share < 1
-    assert (1 - share) * field["ordinary"] + share * field["field"] == pytest.approx(field["cg"])
 
 
 def test_distant_interlopers_would_raise_the_velocity_offsets():
@@ -153,10 +198,6 @@ def test_contrasts_with_isolated_hosts_use_the_same_cg_satellites(samples):
         for y in ("Q", "E"):
             difference = iso["isolated_hosts"][mass][y]["estimate"] - x["combined"][mass][y]["estimate"]
             assert iso["isolated_shift"][mass][y]["estimate"] == pytest.approx(difference)
-    quenched = main[(main.sat == 1) & (main.mass >= 10) & (main.Q == 1) & main.E.notna()]
-    spectra = iso["dn4000"]
-    assert spectra["isolated"]["n_cg"] == spectra["all"]["n_cg"] <= len(quenched)
-    assert spectra["isolated"]["n_ctrl"] < spectra["all"]["n_ctrl"]
 
 
 def test_inspection_is_exactly_the_low_mass_star_forming_gz1_e_subset(samples):

@@ -133,6 +133,13 @@ def ds18_subset(objids=None) -> pd.DataFrame:
     return out
 
 
+def spectral_break(name: str) -> pd.Series:
+    """D_n4000 of a galSpecIndx extract by spectrum identifier, missing where SDSS gives no uncertainty."""
+
+    index = pd.read_csv(DATA / name, dtype={"specobjid": "int64"}).set_index("specobjid", verify_integrity=True)
+    return index.d4000_n.where((index.d4000_n > -9000) & (index.d4000_n_err > 0))
+
+
 @lru_cache(maxsize=1)
 def parent_catalogue() -> pd.DataFrame:
     """Paper I parent catalogue (764 hosts) with every galaxy property used here."""
@@ -180,13 +187,11 @@ def parent_catalogue() -> pd.DataFrame:
 
     # Spectra: galSpecLine and galSpecIndx are joined on the stored spectrum.
     lines = pd.read_csv(DATA / "galspecline_dr16.csv", dtype={"specobjid": "int64"}).set_index("specobjid")
-    index = pd.read_csv(DATA / "galspecindx_dr12.csv", dtype={"specobjid": "int64"}).set_index("specobjid")
     spec = pc.specobjid
     ew = spec.map(lines.h_alpha_eqw)
     pc["ew_ha"] = ew
     pc["ha"] = _binary(ew <= -3, ew > -9000)
-    dn = spec.map(index.d4000_n.where((index.d4000_n > -9000) & (index.d4000_n_err > 0)))
-    pc["dn4000"] = pd.to_numeric(dn, errors="coerce")
+    pc["dn4000"] = pd.to_numeric(spec.map(spectral_break("galspecindx_dr12.csv")), errors="coerce")
 
     def flux(name):
         f = pd.to_numeric(spec.map(lines[name + "_flux"]), errors="coerce")

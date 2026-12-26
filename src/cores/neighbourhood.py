@@ -3,11 +3,17 @@
 import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
+from scipy.special import expit
 
-from . import halo, hickson as hk, host_contrasts, stellar_mass as sm
-from .common import COSMO, DATA, parent_catalogue
+from . import group_weights, halo, hickson as hk, host_contrasts, stellar_mass as sm
+from .common import COSMO, DATA, parent_catalogue, spectral_break
 
 COLUMNS = host_contrasts.SAT_TERMS
+TOLERANCE = 0.20  # largest difference in log D of a direct match
+TOLERANCES = (0.15, 0.20, 0.25, 0.30, 0.40, 0.50)
+INNER, OUTER = halo.CG_RADIAL_EDGES[0], halo.CG_RADIAL_EDGES[-1]
+FAR = 500.0  # kpc
+ADDED_INDEX = "galspecindx_dr12_quenched_early.csv"
 
 
 def distances(bgg, core, sky):
@@ -68,16 +74,29 @@ def distances(bgg, core, sky):
 
 def pairs(u, width, within=False):
     """Match 3 to 10 distinct hosts. Use the existing four calipers and optionally one on D."""
-    a, b = u[u.cg == 1], u[u.cg == 0]
+    return _match(u, width, within)[0]
+
+
+def _match(u, width, within):
+    """Return match weights and counts of distinct admissible hosts, capped at ten."""
     cuts = dict(halo.CALIPERS)
     if width:
         cuts["ld"] = width
     if within:
         # A binary change of catalogue must fall outside the unit search box.
         cuts["extra"] = 0.5
+    return nearest_hosts(u[u.cg == 1], u[u.cg == 0], cuts)
+
+
+def nearest_hosts(a, b, cuts):
+    """Match each row of ``a`` to the nearest satellite of up to ten hosts of ``b`` within the tolerances ``cuts``.
+
+    Targets with fewer than three admissible hosts have zero weights. Also return the number of hosts.
+    """
     x, z = [f[list(cuts)].to_numpy() / list(cuts.values()) for f in (a, b)]
     choices = cKDTree(z).query_ball_point(x, 1, p=np.inf)
     result = np.zeros((len(a), len(b)))
+    counts = np.zeros(len(a), dtype=int)
     hosts = b.host.to_numpy()
     for i, ids in enumerate(choices):
         chosen = {}
@@ -85,9 +104,10 @@ def pairs(u, width, within=False):
             chosen.setdefault(hosts[j], j)
             if len(chosen) == 10:
                 break
-        if len(chosen) >= 3:
+        counts[i] = len(chosen)
+        if counts[i] >= 3:
             result[i, list(chosen.values())] = 1 / len(chosen)
-    return result
+    return result, counts
 
 
 def paired_ci(a, b, base, adjusted, draws=3999, *, outcome="Q"):
@@ -121,11 +141,113 @@ def paired_ci(a, b, base, adjusted, draws=3999, *, outcome="Q"):
     return row
 
 
-def direct(t):
+def _tolerances(t, base):
+    """Repeat the direct match with other tolerances on log D. The set of matched targets changes with them.
+
+    The weights ``base`` of the match without D give the adopted tolerance the same host draws as ``direct``.
+    """
+    a, b = t[t.cg == 1], t[t.cg == 0]
+    rows = []
+    for width in TOLERANCES:
+        weights, counts = _match(t, width, within=True)
+        kept = counts >= 3
+        row = dict(width=width, n=int(kept.sum()),
+                   offset=float(a.ld[kept].mean() - weights[kept].mean(axis=0) @ b.ld.to_numpy()))
+        for y in ("Q", "joint"):
+            p = paired_ci(a[kept], b, base[kept], weights[kept], outcome=y)
+            row[y] = dict(estimate=p["matched_after"], low=p["matched_after_lo"], high=p["matched_after_hi"])
+        rows.append(row)
+    return rows
+
+
+def _unmatched_by_radius(a, b, kept):
+    """Targets without a direct match inside and outside x = 0.15, with the ordinary prediction including D."""
+    x = a.r / a.r200
+    out = {}
+    for name, zone in (("inner", x < INNER), ("outer", x >= INNER)):
+        lost = a[zone & ~kept]
+        score = sm._diff(pd.concat([lost, b]), "Q", COLUMNS)
+        out[name] = dict(n=len(lost), events=int(lost.Q.sum()), expected=float(lost.Q.sum() - len(lost) * score[0] / 100),
+                         contrast=halo._interval(score), median_d=float((10**lost.ld).median()),
+                         median_d_matched=float((10**a.ld[zone & kept]).median()))
+    return out
+
+
+def _far_ordinary(b):
+    """Does the ordinary model hold at intermediate radii when the nearest bright neighbour is distant?
+
+    Residuals of a fit to all ordinary satellites, with host-clustered errors at fixed coefficients.
+    """
+    x = b[COLUMNS].to_numpy(float)
+    x = np.column_stack([np.ones(len(b)), (x - x.mean(0)) / x.std(0)])
+    p = expit(x @ halo.M.glm(x, b.Q.to_numpy(float), np.ones(len(b))))
+    ratio = b.r / b.r200
+    here = (ratio >= INNER) & (ratio < OUTER) & (b.ld > np.log10(FAR))
+    residual = (b.Q - p)[here]
+    half = halo.M.Z95 * np.sqrt((residual.groupby(b.host[here]).sum() ** 2).sum()) / len(residual)
+    return dict(n=int(here.sum()), hosts=int(b.host[here].nunique()), observed=float(100 * b.Q[here].mean()),
+                predicted=float(100 * p[here.to_numpy()].mean()), half_width=float(100 * half))
+
+
+def _support(a, b, weights, counts):
+    """Coverage and mean balance for the five-caliper match in the combined sample.
+
+    Controls share each target's unit weight in the balance calculation. In
+    the restricted *regression* each distinct control satellite enters once,
+    irrespective of the number of targets for which it served as a match.
+    """
+    kept = counts >= 3
+    used = (weights > 0).any(axis=0)
+    chosen = b[used]
+    # Use the same half-open radial bins as stellar_mass._radial_profile.
+    bins = np.digitize(a.r / a.r200, halo.CG_RADIAL_EDGES)
+    radial = [
+        dict(n=int((bins == i).sum()), matched=int(((bins == i) & kept).sum()))
+        for i in range(len(halo.CG_RADIAL_EDGES) + 1)
+    ]
+    columns = [*halo.CALIPERS, "ld", "r"]
+    target = a.loc[kept, columns].mean()
+    control = weights[kept].mean(axis=0) @ b[columns]
+    difference = target - control
+    # Fix the scale at the pooled pre-match standard deviation.
+    scale = np.sqrt((a[columns].var() + b[columns].var()) / 2)
+    balance = {
+        c: dict(
+            target=target[c], control=control[c], difference=difference[c],
+            standardized=difference[c] / scale[c] if scale[c] > 0 else None,
+        )
+        for c in columns
+    }
+
+    def models(targets, controls):
+        frame = pd.concat([targets, controls])
+        return {
+            outcome: {
+                name: halo._interval(sm._diff(frame, outcome, cols))
+                for name, cols in (("radial", sm.COMBINED), ("distance", COLUMNS))
+            }
+            for outcome in ("Q", "E", "joint")
+        }
+
+    return dict(
+        host_counts=np.bincount(np.minimum(counts, 3), minlength=4).tolist(),
+        radial=radial,
+        controls=len(chosen),
+        control_hosts=chosen.host.nunique(),
+        balance=balance,
+        matched=models(a[kept], b),
+        unmatched=models(a[~kept], b),
+        restricted=models(a[kept], chosen),
+        unmatched_by_radius=_unmatched_by_radius(a, b, kept),
+        far_ordinary=_far_ordinary(b),
+    )
+
+
+def direct(t, *, support=False):
     """Hold the targets fixed and require the same BGG luminosity range."""
     before = pairs(t, None, within=True)
-    after = pairs(t, 0.20, within=True)
-    kept = after.sum(axis=1) > 0
+    after, counts = _match(t, TOLERANCE, within=True)
+    kept = counts >= 3
     a, b = t[t.cg == 1], t[t.cg == 0]
     assert (before[kept].sum(axis=1) > 0).all()
     result = dict(
@@ -133,12 +255,15 @@ def direct(t):
         n_base=int((before.sum(axis=1) > 0).sum()),
         median_r=a[kept].r.median(),
         median_r_lost=a[~kept].r.median(),
-        # The regression on the matched satellites alone and on the others.
-        **{
-            k: halo._interval(sm._diff(pd.concat([v, b]), "Q", COLUMNS))
-            for k, v in [("model", a[kept]), ("model_unmatched", a[~kept])]
-        },
     )
+    if support:
+        result["support"] = _support(a, b, after, counts)
+        result["model"] = result["support"]["matched"]["Q"]["distance"]
+        result["model_unmatched"] = result["support"]["unmatched"]["Q"]["distance"]
+        result["tolerances"] = _tolerances(t, before)
+    else:
+        for k, v in [("model", a[kept]), ("model_unmatched", a[~kept])]:
+            result[k] = halo._interval(sm._diff(pd.concat([v, b]), "Q", COLUMNS))
     for y in ("Q", "E", "joint"):
         p = paired_ci(a[kept], b, before[kept], after[kept], outcome=y)
         result[y] = dict(events=int(a[kept][y].sum()))
@@ -153,7 +278,7 @@ def direct(t):
     return result
 
 
-def summarize(v):
+def summarize(v, *, support=False):
     summary = sm._contrasts(v, COLUMNS)
     summary["hosts"] = v[v.cg == 1].host.nunique()
     summary["active"] = halo.M.fit(v[(v.mass < 10) & (v.Q == 0)], "lssfr", COLUMNS)
@@ -169,7 +294,7 @@ def summarize(v):
             e_minus_q=halo._interval(halo._difference(e, q)),
             shift=halo._interval(halo._difference(q, sm._diff(p, "Q", sm.COMBINED))),
         )
-        row["direct"] = direct(p)
+        row["direct"] = direct(p, support=support)
         inner = p[p.r < 0.5 * p.r200]
         row["inner"] = dict(
             n=int(inner.cg.sum()),
@@ -200,6 +325,40 @@ def central_galaxies():
     return groups.id.map(galaxies.objid.astype("Int64"))
 
 
+def _quenched_early_types(high):
+    """Excess of massive quenched early types in the main volume with other morphologies.
+
+    The automated classes cover the CGs matched in full only.
+    """
+    known = parent_catalogue().set_index("objid")
+    terms = halo.SCALED + ["ld", "ld2"]
+    names = ["DS", "sersic", "ell", "s0"]
+    v = high[high.host > 0].join(known[names], on="objid").dropna(subset=names)
+    scores = {y: sm._diff(v.assign(**{y: v[y] * v.Q}), y, terms) for y in ["E", *names]}
+    return dict(n=int(v.cg.sum()), controls=int((v.cg == 0).sum()),
+                **{y: halo._interval(score) for y, score in scores.items()},
+                s0_minus_ell=halo._interval(halo._difference(scores["s0"], scores["ell"])))
+
+
+def _spectral_ages(high, sdss):
+    """4000 A break of massive quenched early types, defined by a low sSFR and then by weak Halpha (``halpha``).
+
+    The second definition matters because the MPA-JHU rates of galaxies with weak lines rely on this break.
+    The index of the Paper I quartets comes first. ``ADDED_INDEX`` holds the other quenched early types of the
+    primary sample and nothing else, so it cannot serve to compare classes of galaxies.
+    """
+    early = high[high.E == 1]
+    spectrum = early.objid.map(sdss.specObjID.astype("Int64"))
+    index = early.objid.map(parent_catalogue().set_index("objid").dn4000)
+    early = early.assign(dn4000=index.fillna(spectrum.map(spectral_break(ADDED_INDEX)).astype(float)))
+    weak = early.objid.map(sdss.h_alpha_eqw.where(sdss.h_alpha_eqw > -9000)) > -3
+
+    def fit(v):
+        return dict(halo.M.fit(v, "dn4000", COLUMNS), of_cg=int(v.cg.sum()), of_ordinary=int((v.cg == 0).sum()))
+
+    return dict(fit(early[early.Q == 1]), halpha=fit(early[weak]))
+
+
 def physical(t, bgg, core, ordinary, sky, sdss):
     """Measure D outside the core and distinguish a common host from a reconstructed one."""
     hosts = bgg.loc[bgg.index.isin(t.host)].copy()
@@ -218,7 +377,7 @@ def physical(t, bgg, core, ordinary, sky, sdss):
     roles, _ = host_contrasts.compare_samples(v, h, sdss)
     catalogue = v[v.host > 0]
     arms = dict(catalogue=catalogue, recovered=v[(v.cg == 0) | (v.host < 0)], pooled=v)
-    out = {k: summarize(p) for k, p in arms.items()}
+    out = {k: summarize(p, support=k == "pooled") for k, p in arms.items()}
     out["roles"] = roles
     out["groups"] = {}
     for key, frame in [
@@ -241,32 +400,30 @@ def physical(t, bgg, core, ordinary, sky, sdss):
         k: float((10**p.ld).median())
         for k, p in [("cg", low[low.cg == 1]), ("ordinary", low[low.cg == 0])]
     }
-    is_target = low.objid.eq(low.near)
-    assert not is_target[low.cg == 1].any()
-    leave = low.ld.where(~is_target, np.log10(low.second))
-    out["self_count"] = int(is_target.sum())
-    out["leave"] = halo._interval(
-        sm._diff(low.assign(ld=leave, ld2=leave**2), "Q", COLUMNS)
-    )
+    # An ordinary satellite can be the nearest bright galaxy itself. Use the next one for those.
+    is_target = v.objid.eq(v.near)
+    assert not is_target[v.cg == 1].any()
+    leave = v.ld.where(~is_target, np.log10(v.second))
+    others = v.assign(ld=leave, ld2=leave**2)
+    for key, side, outcome in (("", v.mass < 10, "Q"), ("_high", v.mass >= 10, "joint")):
+        out["self_count" + key] = int(is_target[side].sum())
+        out["leave" + key] = halo._interval(sm._diff(others[side], outcome, COLUMNS))
     external = catalogue[catalogue.mass < 10]
     ld = np.log10(external.other)
     out["outside"] = halo._interval(
         sm._diff(external.assign(ld=ld, ld2=ld**2), "Q", COLUMNS)
     )
     out["central"] = sm._contrasts(catalogue[catalogue.agrees], COLUMNS)
-    high = catalogue[(catalogue.mass >= 10) & (catalogue.extra == 0)]
-    auto = high.join(
-        parent_catalogue().set_index("objid")[["DS", "sersic", "ell", "s0"]], on="objid"
-    ).dropna(subset=["DS", "sersic", "ell", "s0"])
-    scores = {
-        y: sm._diff(auto, y, halo.SCALED + ["ld", "ld2"])
-        for y in ["E", "DS", "sersic", "ell", "s0"]
-    }
-    out["auto"] = dict(
-        n=int(auto.cg.sum()),
-        **{k: halo._interval(s) for k, s in scores.items()},
-        s0_minus_ell=halo._interval(halo._difference(scores["s0"], scores["ell"])),
-    )
-    return out, h[["d", "near", "internal"]].rename(
-        columns={"d": "distance_kpc", "near": "neighbour_objid"}
+    high = v[v.mass >= 10]
+    out["auto"] = _quenched_early_types(high[high.extra == 0])
+    out["dn4000"] = _spectral_ages(high, sdss)
+    # Rich groups weigh more when each satellite counts once. Hold the host richness fixed, then weigh groups equally.
+    out["richness"] = {key: halo._interval(sm._diff(high, "joint", cols + ["logN"]))
+                       for key, cols in (("radial", sm.COMBINED), ("distance", COLUMNS))}
+    out["weights"] = group_weights.compare(v, sm.COMBINED, COLUMNS)
+    # The models of the parent sample have no halo mass. See what that changes here when groups count equally.
+    out["weights_kpc"] = halo._interval(
+        sm._diff(high, "joint", sm.KPC + ["ld", "ld2"], weights=group_weights.per_group(high)))
+    return out, h[["d", "near", "internal", "second"]].rename(
+        columns={"d": "distance_kpc", "near": "neighbour_objid", "second": "second_kpc"}
     )

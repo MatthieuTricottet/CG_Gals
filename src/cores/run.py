@@ -103,7 +103,8 @@ def main(argv=None):
         rebuild=args.rebuild_registry,
     )
     for name, table in tables.items():
-        table.to_csv(OUT / f"completed_{name}.csv", index=False, float_format="%.9g")
+        # Preserve the matching coordinates of the parent sample at full precision.
+        table.to_csv(OUT / f"completed_{name}.csv", index=False, float_format=None if name == "parent" else "%.9g")
     print("completed", round(time.time() - t0, 1), flush=True)
     res["mass_split"] = A.mass_split(P, boot)
     res["bpt"] = A.bpt_checks(P)

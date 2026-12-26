@@ -312,6 +312,7 @@ def test_ds18_split_adds_up_to_the_early_types():
     from src.cores.common import parent_catalogue
 
     pc = parent_catalogue()
+    assert parent_catalogue() is pc  # built once per run
     d = pc[pc.ell.notna()]
     assert ((d.ell + d.s0) == d.DS).all()
     rows = json.load(open(RESULTS))["properties"]

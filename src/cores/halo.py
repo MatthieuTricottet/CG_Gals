@@ -17,6 +17,7 @@ from . import models as M
 from .common import DATA, projected_kpc
 
 LOG_HALO_EDGES = (13., 13.4)
+CG_RADIAL_EDGES = (0.15, 0.30, 0.50)
 RADIUS_EDGES = {"scaled": (.2, .4, .8), "kpc": (100., 200., 400.)}
 MASS_Z = ["mass", "m2", "zbg"]
 HALO = MASS_Z + ["halo"]
@@ -54,12 +55,13 @@ def satellites(P):
     return t
 
 
-def _predictions(t, y, cols, codes, *, full_reference=False):
+def _predictions(t, y, cols, codes, *, full_reference=False, weights=None):
     """Standardised percentages and host influence vectors, fixed reference rows.
 
     The ordinary sandwich marginal variances agree with models.fit. Retain
     individual host contributions to take paired differences across outcomes
     and mass bins, even when only some hosts contribute to both fits.
+    Satellites count once unless ``weights`` says otherwise, in the fit and in the reference rows.
     """
     codes = np.asarray(codes, dtype=int)
     k = codes.max() + 1
@@ -69,20 +71,22 @@ def _predictions(t, y, cols, codes, *, full_reference=False):
     x = (x - x.mean(0)) / x.std(0)
     design = np.column_stack([np.eye(k)[codes], x])
     obs = t[y].to_numpy(float)
-    beta = M.glm(design, obs, np.ones(len(t)))
+    w = np.ones(len(t)) if weights is None else np.asarray(weights, dtype=float)
+    beta = M.glm(design, obs, w)
     p = expit(design @ beta)
-    bread = np.linalg.inv((design.T * (p * (1 - p))) @ design)
-    scores = pd.DataFrame(design * (obs - p)[:, None]).groupby(t.host.values).sum()
+    bread = np.linalg.inv((design.T * (w * p * (1 - p))) @ design)
+    scores = pd.DataFrame(design * (w * (obs - p))[:, None]).groupby(t.host.values).sum()
     n, h = len(t), len(scores)
     influence = scores.to_numpy() @ bread.T * np.sqrt(h / (h - 1) * (n - 1) / (n - design.shape[1]))
     # For isolation within ordinary groups, standardise to all quartets.
-    ref = x if full_reference else x[codes == 0]
+    keep = np.full(len(t), True) if full_reference else codes == 0
+    ref, share = x[keep], w[keep] / w[keep].mean()
     predictions = []
     for j in range(k):
         a = np.column_stack([np.tile(np.eye(k)[j], (len(ref), 1)), ref])
         pred = expit(a @ beta)
-        grad = 100 * (pred * (1 - pred)) @ a / len(ref)
-        predictions.append((100 * pred.mean(), pd.Series(influence @ grad, index=scores.index)))
+        grad = 100 * (share * pred * (1 - pred)) @ a / len(ref)
+        predictions.append((100 * (share * pred).mean(), pd.Series(influence @ grad, index=scores.index)))
     return predictions
 
 

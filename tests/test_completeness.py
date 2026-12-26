@@ -62,9 +62,19 @@ def test_both_populations_use_the_same_magnitude_range(monkeypatch):
                           Q=[0.0, 1, 1, 0], E=[0.0, 1, 1, 0]))
     added = pd.DataFrame(dict(host=-3, objid=[31, 32], cg=1, mass=[9.9, 9.8], Q=1.0, E=1.0))
     gap = pd.Series({11: 1.0, 12: 2.8, 21: 2.9, 22: 2.0, 31: 2.5, 32: 3.1})
-    x = K.magnitude_limit(t, added, pd.Series({1: 300.0, 2: 500.0, -3: 400.0}), gap)
+    own = pd.Series({11: 2.9, 12: 2.7, 31: 2.4, 32: 2.95})
+    scanned = []
+    monkeypatch.setattr(K.SM, "_diff", lambda frame, y, cols: scanned.append((y, set(frame.objid))))
+    x = K.magnitude_limit(t, added, pd.Series({1: 300.0, 2: 500.0, -3: 400.0}), gap, own)
     assert x["added"] == dict(n=2, events=2, hosts=1)
-    assert x["edge"] == dict(cg=0.0, ordinary=50.0)
+    # Satellite 11 lies near the limit in the HMCG photometry only.
+    assert np.isnan(x["edge"].pop("scatter")) and x["edge"] == dict(cg=0.0, ordinary=50.0, own=100.0, completed=0.0)
+    # The common limit then goes from 3.0 to 2.5 mag, with the CG put back.
+    assert [row["limit"] for row in x["scan"]] == list(K.SCAN) and K.SCAN[0] == 3.0 and K.SCAN[-1] == 2.5
+    assert [row["n"] for row in x["scan"]] == [2] * len(K.SCAN)
+    last = scanned[-2 * len(K.SCAN):]
+    assert last[0] == ("Q", {11, 21, 22, 31}) and last[1] == ("joint", {12})
+    assert last[-2] == ("Q", {11, 22, 31}) and last[-1] == ("joint", set())
     assert [x["sample"][k]["low"]["n"] for k in K.LIMITS] == [1, 1]
     assert [x["completed"][k]["low"]["n"] for k in K.LIMITS] == [2, 2]
     assert [x["completed"][k]["high"]["n"] for k in K.LIMITS] == [1, 0]
@@ -83,8 +93,31 @@ def test_magnitude_limit_results_extend_the_main_ones(results, satellites):
     # Every CG put back lies within the counts quoted in the text.
     added, full = limit["added"], limit["completed"]["3.0"]["low"]
     assert full["n"] - same["low"]["n"] < added["n"] and full["events"] - same["low"]["events"] < added["events"]
-    assert limit["edge"]["cg"] < limit["edge"]["ordinary"] / 3
     assert all(row["low"]["radial"]["high"] < 0 for row in limit["completed"].values())
+
+
+def test_few_satellites_near_the_magnitude_limit(results, satellites):
+    limit = results["magnitude_limit"]
+    edge, scan = limit["edge"], limit["scan"]
+    # Putting the CGs back hardly changes the share of satellites near the limit, unlike the HMCG photometry.
+    assert edge["cg"] < edge["completed"] < edge["ordinary"] / 3
+    assert edge["own"] > 3 * edge["cg"] and abs(edge["own"] - edge["ordinary"]) < 3
+    low = satellites[satellites.mass < 10].objid
+    members = C.members().set_index("objid")
+    own = hmcg_members().groupby("cg").r0.transform("min")
+    own = (hmcg_members().r0 - own).set_axis(hmcg_members().objid)
+    assert edge["cg"] == pytest.approx(100 * (members.gap[low] > DELTA_MAG - K.EDGE).mean())
+    assert edge["own"] == pytest.approx(100 * (own[low] > DELTA_MAG - K.EDGE).mean())
+    assert edge["scatter"] == pytest.approx((members.gap[low] - own[low]).std())
+    # No limit is preferred: the contrast has no trend and stays within the range quoted in the text.
+    assert [row["limit"] for row in scan] == list(K.SCAN)
+    first = limit["completed"]["3.0"]
+    assert scan[0]["n"] == first["low"]["n"] and scan[0]["low"]["estimate"] == pytest.approx(first["low"]["distance"]["estimate"])
+    assert scan[0]["high"]["estimate"] == pytest.approx(first["high"]["joint"]["estimate"])
+    assert all(a["n"] >= b["n"] for a, b in zip(scan, scan[1:]))
+    estimates = [row["low"]["estimate"] for row in scan]
+    assert -8.1 < min(estimates) and max(estimates) < -4.6
+    assert all(8 < row["high"]["estimate"] < 10.5 and row["high"]["low"] > 0 for row in scan)
 
 
 def test_colour_classes_fill_only_the_missing_measurements():
@@ -124,6 +157,21 @@ def test_colour_block_matches_the_rest_of_the_paper(results):
         assert row["high"] < 0  # the two sets still differ, as the text says
     assert x["slope"]["estimate"] > x["spectra"]["estimate"]
     assert x["recovered"]["quenched"]["unmeasured"] > x["recovered"]["quenched"]["measured"]
+    assert x["no_colour"]["n"] == x["recovered"]["unmeasured"] - x["recovered"]["added"] >= x["no_colour"]["close"]
+
+
+def test_satellites_in_lim_can_lack_a_measurement(results):
+    """The recovered CGs without any satellite absent from Lim still have some without an sSFR."""
+    s = C.load_restored(load_registry())
+    whole = s.index[s.recovered & (s.missing == s.bgg_missing)]
+    members = C.members()
+    x = results["colour"]["satellites_in_lim"]
+    assert len(whole) == results["heterogeneity"]["satellites_in_lim"]["cgs"]
+    inside = members[members.cg.isin(whole) & (members.sat == 1)]
+    assert x["n"] == len(inside) and inside.in_lim.all()
+    measured = pd.read_csv(OUT / "completed_satellites.csv").objid.isin(inside.objid).sum()
+    assert 0 < x["unmeasured"] <= x["n"] - measured
+    assert x["slope"]["high"] < 0
 
 
 def test_regression_on_matched_targets_uses_the_same_ordinary_satellites(monkeypatch):

@@ -15,9 +15,10 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from . import parent_figure  # noqa: E402
 from .common import FIGURES, OUT, SEED, SIZE_BINS  # noqa: E402
 
-# The paper draws the CG sample with the restored groups. An empty prefix selects the CGs matched in full.
+# The manuscript and the matching diagnostics use the CG sample with reconstructed groups.
 SAMPLE = "completed_"
 
 STYLE = {
@@ -429,18 +430,19 @@ def fig_halo():
                bbox_to_anchor=(.512, .948), ncol=2, frameon=False, handletextpad=.4)
     fig.text(.512, -.022, r"Projected BGG distance $R/r_{200{\rm c}}$  (ordinary satellite counts in parentheses)",
              ha="center", fontsize=7.7)
-    fig.savefig(FIGURES / "fig_cores_halo.pdf")
+    fig.savefig(FIGURES / "fig_cores_halo.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
-def fig_mass_field(res=None):
-    """Fractions in CGs, at the same positions in ordinary groups, and in the field,
-    with a compact residual sub-panel (CG minus ordinary)."""
+def fig_mass_field(res, *, by_selection=False):
+    """Use the same mass bins and residuals for the full sample and its two selection routes."""
     data = pd.read_csv(OUT / f"{SAMPLE}mass_field.csv")
-    data = data[(data["sample"] == "both") & ~data.bin.isin(["low", "high"])]
-    if res is None:
-        res = json.loads((OUT / "results.json").read_text())
-    m_vis = (4.68 - res["meta"]["m_lim"] - 3.0) / 2.5 + res["stellar_mass"]["log_ml"]
+    data = data[~data.bin.isin(["low", "high"])]
+    if by_selection:
+        panels = [("matched", "Q", "(a) Matched in full"), ("recovered", "Q", "(b) Recovered")]
+    else:
+        panels = [("both", "Q", "(a) Quenched"), ("both", "E", "(b) Early type")]
+    m_vis = (4.68 - res["meta"]["m_lim"] - 3.0) / 2.5 + res["completed"]["log_ml"]
     red, blue, grey = STYLE["CG"]["colour"], STYLE["broad4"]["colour"], "0.33"
     with plt.rc_context({"savefig.bbox": "standard", "axes.labelsize": 9.2,
                          "xtick.labelsize": 8.2, "ytick.labelsize": 8.2}):
@@ -449,20 +451,19 @@ def fig_mass_field(res=None):
             gridspec_kw=dict(height_ratios=[2.35, 1.0], hspace=0.06, wspace=0.05),
         )
         fig.subplots_adjust(left=.080, right=.992, bottom=.125, top=.925)
-        for j, (y, title) in enumerate(zip("QE", ["(a) Quenched", "(b) Early type"])):
+        for j, (sample, y, title) in enumerate(panels):
             ax, rx = axes[0, j], axes[1, j]
-            t = data[data.outcome == y].sort_values("med_mass")
+            t = data[(data["sample"] == sample) & (data.outcome == y)].sort_values("med_mass")
             x = t.med_mass.to_numpy()
             ax.axvline(10, color="0.55", lw=.7, ls=":", zorder=0)
             rx.axvline(10, color="0.55", lw=.7, ls=":", zorder=0)
-            if y == "Q":
+            if y == "Q" and not by_selection:
                 ax.axvline(m_vis, color="0.62", lw=.75, ls="--", zorder=0)
                 rx.axvline(m_vis, color="0.62", lw=.75, ls="--", zorder=0)
-                ax.text(m_vis + 0.018, 2.5, "Main\nvis.", ha="left", va="bottom",
-                        fontsize=7.0, color="0.42", linespacing=0.95)
             ax.fill_between(x, t.ordinary_fit_lo, t.ordinary_fit_hi, color=blue, alpha=.2, lw=0, zorder=1)
             ax.plot(x, t.ordinary, color=blue, lw=1.8, zorder=2)
-            ax.plot(x, t.field, color=grey, lw=1.5, ls=(0, (4, 2)), zorder=2)
+            if not by_selection:
+                ax.plot(x, t.field, color=grey, lw=1.5, ls=(0, (4, 2)), zorder=2)
             ax.errorbar(x, t.cg, yerr=[t.cg - t.cg_lo, t.cg_hi - t.cg], fmt="o", ms=5.6, color=red, mec="white",
                         mew=.7, elinewidth=1.15, capsize=2.1, zorder=3)
             for xi, n in zip(x, t.n):
@@ -473,81 +474,63 @@ def fig_mass_field(res=None):
             rx.axhline(0, color="0.4", lw=.7, ls="--", zorder=0)
             rx.errorbar(x, t.ordinary_d, yerr=[t.ordinary_d - t.ordinary_lo, t.ordinary_hi - t.ordinary_d],
                         fmt="o", ms=5.0, color=red, mec="white", mew=.6, elinewidth=1.1, capsize=2.0, zorder=3)
-            rx.set(xlim=(9.27, 10.91), xticks=[9.5, 10.0, 10.5])
+            rx.set(xlim=(9.23, 10.95), xticks=[9.5, 10.0, 10.5])
             rx.set_xlabel(r"$\log(M_\star/{\rm M}_\odot)$", labelpad=3)
-        axes[0, 0].set(ylim=(0, 112), yticks=range(0, 101, 20), ylabel="Fraction of galaxies (%)")
-        axes[1, 0].set(ylim=(-34, 28), yticks=[-20, 0, 20], ylabel=r"$\Delta$ (pts)")
-        axes[0, 0].text(9.32, 87, "Compact groups", color=red, fontsize=8.6)
-        axes[0, 0].text(9.32, 65, "Ordinary groups\n(matched model)", color=blue, fontsize=8.4)
-        axes[0, 0].text(10.58, 43, "Field", color=grey, fontsize=8.6)
-        fig.savefig(FIGURES / "fig_cores_mass_field.pdf")
+        axes[0, 0].set(ylim=(0, 112), yticks=range(0, 101, 20), ylabel="Quenched fraction (%)" if by_selection else "Fraction of galaxies (%)")
+        axes[1, 0].set(ylim=(-37, 34), yticks=[-20, 0, 20], ylabel=r"$\Delta$ (pts)")
+        axes[0, 0].text(9.26, 87, "Compact groups", color=red, fontsize=8.2)
+        axes[0, 0].text(9.26, 69, "Ordinary group model", color=blue, fontsize=8.2)
+        if not by_selection:
+            axes[0, 0].text(10.58, 43, "Field", color=grey, fontsize=8.6)
+        filename = "recovered" if by_selection else "mass_field"
+        fig.savefig(FIGURES / f"fig_cores_{filename}.pdf", metadata={"CreationDate": None})
         plt.close(fig)
 
 
-def fig_recovered():
-    """Quenched fractions in the CGs matched in full and in those recovered, on the ordinary curve of Fig. 1."""
-    data = pd.read_csv(OUT / "completed_mass_field.csv")
-    data = data[(data.outcome == "Q") & ~data.bin.isin(["low", "high"])]
-    red, blue = STYLE["CG"]["colour"], STYLE["broad4"]["colour"]
-    panels = [("matched", "(a) CGs matched in full"), ("recovered", "(b) Recovered CGs")]
-    with plt.rc_context({"savefig.bbox": "standard", "axes.labelsize": 8.6,
-                         "xtick.labelsize": 7.8, "ytick.labelsize": 7.8}):
-        fig, axes = plt.subplots(1, 2, figsize=(SINGLE, 2.25), sharex=True, sharey=True,
-                                 gridspec_kw=dict(wspace=0.06))
-        fig.subplots_adjust(left=.135, right=.985, bottom=.175, top=.905)
-        for ax, (tag, title) in zip(axes, panels):
-            t = data[data["sample"] == tag].sort_values("med_mass")
-            x = t.med_mass.to_numpy()
-            ax.axvline(10, color="0.55", lw=.7, ls=":", zorder=0)
-            ax.fill_between(x, t.ordinary_fit_lo, t.ordinary_fit_hi, color=blue, alpha=.2, lw=0, zorder=1)
-            ax.plot(x, t.ordinary, color=blue, lw=1.6, zorder=2)
-            ax.errorbar(x, t.cg, yerr=[t.cg - t.cg_lo, t.cg_hi - t.cg], fmt="o", ms=4.8, color=red, mec="white",
-                        mew=.6, elinewidth=1.05, capsize=1.8, zorder=3)
-            for xi, n in zip(x, t.n):
-                ax.text(xi, 105.5, str(n), ha="center", va="center", fontsize=6.9, color="0.3")
-            ax.set_title(title, fontsize=8.6, pad=4)
-            ax.set(xlim=(9.2, 10.98), xticks=[9.5, 10.0, 10.5], ylim=(0, 112), yticks=range(0, 101, 20))
-        axes[0].set_ylabel("Quenched fraction (%)")
-        axes[0].text(9.26, 86, "Compact\ngroups", color=red, fontsize=7.6, linespacing=1.0)
-        axes[0].text(9.26, 62, "Ordinary\ngroups", color=blue, fontsize=7.6, linespacing=1.0)
-        fig.supxlabel(r"$\log(M_\star/{\rm M}_\odot)$", fontsize=8.6, x=.56, y=.01)
-        fig.savefig(FIGURES / "fig_cores_recovered.pdf")
-        plt.close(fig)
+def fig_radial(res):
+    """Radial profiles and the fraction of targets with direct matches in each bin."""
+    from .halo import CG_RADIAL_EDGES
 
-
-def fig_radial():
-    """Direct radial quenching profiles f_Q(x) for CGs and ordinary satellites,
-    with marginal radial distributions along the bottom strip."""
     prof = pd.read_csv(OUT / f"{SAMPLE}radial_profile.csv")
     dist = pd.read_csv(OUT / f"{SAMPLE}radial_distribution.csv")
     red, blue = STYLE["CG"]["colour"], STYLE["broad4"]["colour"]
     with plt.rc_context({"savefig.bbox": "standard", "axes.labelsize": 9.2,
                          "xtick.labelsize": 8.2, "ytick.labelsize": 8.2}):
         fig, axes = plt.subplots(
-            2, 2, figsize=(DOUBLE, 3.45), sharex="col", sharey="row",
-            gridspec_kw=dict(height_ratios=[2.7, 0.85], hspace=0.06, wspace=0.06),
+            3, 2, figsize=(DOUBLE, 4.33), sharex="col", sharey="row",
+            gridspec_kw=dict(height_ratios=[2.65, 0.96, 0.76], hspace=0.10, wspace=0.06),
         )
-        fig.subplots_adjust(left=.080, right=.992, bottom=.135, top=.915)
+        fig.subplots_adjust(left=.080, right=.992, bottom=.105, top=.93)
         bins_log = np.linspace(np.log10(0.045), np.log10(2.2), 19)
         for j, (side, title) in enumerate([
             ("low", r"(a) $M_\star < 10^{10}\,\mathrm{M}_\odot$"),
             ("high", r"(b) $M_\star \geq 10^{10}\,\mathrm{M}_\odot$"),
         ]):
-            ax, hx = axes[0, j], axes[1, j]
+            ax, mx, hx = axes[:, j]
             p = prof[prof.mass_bin == side]
             curve = p[p.kind == "ord_curve"].sort_values("x")
-            ob = p[p.kind == "ord_bin"].sort_values("x")
             cb = p[p.kind == "cg_bin"].sort_values("x")
             ax.fill_between(curve.x, curve.lo, curve.hi, color=blue, alpha=.20, lw=0, zorder=1)
             ax.plot(curve.x, curve.frac, color=blue, lw=1.7, zorder=2, label="Ordinary model")
-            ax.errorbar(ob.x, ob.frac, yerr=[ob.frac - ob.lo, ob.hi - ob.frac],
+            ax.errorbar(cb.x * 1.055, cb.local, yerr=[cb.local - cb.local_lo, cb.local_hi - cb.local],
                         fmt="s", ms=4.8, color=blue, mfc="white", mec=blue, mew=1.0,
-                        elinewidth=1.0, capsize=1.9, zorder=3, label="Ordinary bins (standardised)")
+                        elinewidth=1.0, capsize=1.9, zorder=3, label="Model for each CG bin")
             ax.errorbar(cb.x, cb.frac, yerr=[cb.frac - cb.lo, cb.hi - cb.frac],
                         fmt="o", ms=5.8, color=red, mec="white", mew=.7,
                         elinewidth=1.2, capsize=2.2, zorder=4, label="Compact groups")
-            for row in cb.itertuples():
-                ax.text(row.x, 105.0, str(int(row.n)), ha="center", va="center", fontsize=7.6, color=red)
+            coverage = res["completed"]["physical"]["pooled"][side]["direct"]["support"]["radial"]
+            edges = [0.045, *CG_RADIAL_EDGES, 2.2]
+            for i, (row, counts) in enumerate(zip(cb.itertuples(), coverage, strict=True)):
+                n, matched = counts["n"], counts["matched"]
+                assert row.n == n
+                left, right = edges[i:i+2]
+                rate = 100 * matched / n
+                mx.bar(left, rate, width=right-left, align="edge", color="#447774",
+                       edgecolor="white", linewidth=.7)
+                mx.text(np.sqrt(left * right), rate + 4, f"{matched}/{n}",
+                        ha="center", va="bottom", fontsize=7.6, color=EDGE)
+            mx.set(ylim=(0, 121), yticks=[0, 50, 100])
+            mx.tick_params(axis="x", which="both", bottom=False, top=False, labelbottom=False)
             ax.set_xscale("log")
             ax.set_title(title, fontsize=9.8, pad=5)
             ax.tick_params(labelbottom=False)
@@ -555,7 +538,9 @@ def fig_radial():
             d = dist[dist.mass_bin == side]
             for pop_val, col, alpha_f, lw_s in [(0, blue, 0.22, 1.1), (1, red, 0.25, 1.3)]:
                 lx = np.log10(d.loc[d.cg == pop_val, "x"].to_numpy())
-                hist_y, edges = np.histogram(lx, bins=bins_log, density=True)
+                # Normalise over the full sample, including the tails outside the plotted range.
+                counts, edges = np.histogram(lx, bins=bins_log)
+                hist_y = counts / (len(lx) * np.diff(edges))
                 xs = 10.0 ** edges
                 hx.stairs(hist_y, xs, fill=True, color=col, alpha=alpha_f, lw=0)
                 hx.stairs(hist_y, xs, color=col, lw=lw_s)
@@ -568,47 +553,56 @@ def fig_radial():
             hx.set_xlabel(r"Projected BGG distance $x = R/r_{200{\rm c}}$", labelpad=3)
             hx.tick_params(axis="x", which="minor", length=0)
         axes[0, 0].set(ylim=(0, 112), yticks=range(0, 101, 20), ylabel="Quenched fraction (%)")
-        axes[1, 0].set(ylim=(0, 1.98), yticks=[0, 1.0], ylabel="Density")
-        axes[0, 0].legend(loc="upper right", bbox_to_anchor=(0.99, 0.90), frameon=False,
+        axes[1, 0].set_ylabel("Matched (%)")
+        axes[2, 0].set(ylim=(0, 1.98), yticks=[0, 1.0], ylabel="Density")
+        axes[0, 0].legend(loc="upper right", bbox_to_anchor=(0.99, 0.98), frameon=False,
                           fontsize=7.6, handlelength=1.5, handletextpad=0.45)
-        fig.savefig(FIGURES / "fig_cores_radial.pdf")
+        fig.savefig(FIGURES / "fig_cores_radial.pdf", metadata={"CreationDate": None})
         plt.close(fig)
 
 
 def fig_references(res):
-    """Plot marginal and joint outcomes on identical targets, by catalogue origin."""
+    """Plot marginal and joint outcomes for the primary sample, then for its matchable satellites under three references."""
     from matplotlib.lines import Line2D
 
-    data = res["completed"]["physical"]
+    data = res["completed"]["physical"]["pooled"]
     styles = [
         ("Q", 0.225, "s", EDGE, EDGE, "Quenched"),
         ("E", 0., "o", "#155781", "white", "Early type"),
         ("joint", -0.225, "D", "#9d3e0c", "#9d3e0c", "Quenched early type"),
     ]
-    samples = [("pooled", "Combined"), ("catalogue", "Fully matched"), ("recovered", "Recovered")]
-    labels = [name for _, name in samples] + [f"{name},\ndirect match" for _, name in samples[:2]]
-    top = len(labels) - 1
+    labels = ["Primary sample", "All controls", "Matched controls", "Direct matching"]
+    # A heading sets apart the last three rows, which use the same CG satellites.
+    levels = [3.5, 2., 1., 0.]
     with plt.rc_context({"savefig.bbox": "standard", "font.size": 8.5, "axes.titlesize": 9.5}):
-        fig, axes = plt.subplots(1, 2, sharex=True, figsize=(DOUBLE, 3.6))
-        fig.subplots_adjust(left=.197, right=.985, top=.82, bottom=.137, wspace=.23)
+        fig, axes = plt.subplots(1, 2, sharex=True, figsize=(DOUBLE, 2.88))
+        fig.subplots_adjust(left=.210, right=.985, top=.80, bottom=.163, wspace=.23)
         for ax, side, sign in zip(axes, ("low", "high"), ("<", r"\geq")):
             ax.set_title(rf"$M_\star {sign} 10^{{10}}\,\mathrm{{M}}_\odot$", pad=4)
             ax.axvline(0, color=".32", lw=.85, zorder=1)
-            ax.axhline(1.5, color=".72", lw=.55)
+            ax.axhline(3., color=".72", lw=.55)
             ax.grid(axis="x", lw=.42, color=".88")
             ax.tick_params(axis="x", length=2.6, labelsize=8, pad=4)
             ax.tick_params(axis="y", length=0, pad=4, labelsize=8)
-            ax.set(xlim=(-21, 26), ylim=(-.52, top + .5), xticks=[-20, -10, 0, 10, 20])
-            rows = [data[k][side] for k, _ in samples]
-            rows += [row["direct"] for row in rows[:2]]
-            ylabels = [f"{lab}  ({r['n']})" if side=="low" else f"({r['n']})"
+            ax.set(xlim=(-21, 26), ylim=(-.52, 4.), xticks=[-20, -10, 0, 10, 20])
+            rows = [data[side]]
+            direct = data[side]["direct"]
+            for key in ("matched", "restricted"):
+                rows.append(dict(n=direct["n"], **{
+                    y: direct["support"][key][y]["distance"] for y in ("Q", "E", "joint")
+                }))
+            rows.append({**direct, **{y: direct[y]["after"] for y in ("Q", "E", "joint")}})
+            ylabels = [f"{lab}  ({r['n']})" if side == "low" else f"({r['n']})"
                        for lab, r in zip(labels, rows)]
-            ax.set_yticks(range(top, -1, -1), ylabels)
-            for i, sample in enumerate(rows):
+            ax.set_yticks(levels, ylabels)
+            if side == "low":
+                ax.annotate("Matchable satellites", (0, 2.62), (-4, 0), xycoords=ax.get_yaxis_transform(),
+                            textcoords="offset points", ha="right", va="center", style="italic", fontsize=8)
+            for y, sample in zip(levels, rows):
                 for outcome, dy, marker, colour, fill, _ in styles:
-                    row = sample[outcome]["after"] if i >= len(samples) else sample[outcome]
+                    row = sample[outcome]
                     m = row["estimate"]
-                    ax.errorbar(m, top - i + dy,
+                    ax.errorbar(m, y + dy,
                                 xerr=[[m - row["low"]], [row["high"] - m]],
                                 color=colour, marker=marker, mfc=fill, ms=4, mew=.9,
                                 capsize=1.75, lw=1.05, zorder=3)
@@ -616,29 +610,30 @@ def fig_references(res):
                    for _, _, marker, c, fill, label in styles]
         fig.legend(handles=handles, frameon=False, loc="upper center", ncol=3, fontsize=8.5,
                    bbox_to_anchor=(.56, 1.01), handlelength=1.8)
-        fig.text(.58,.018,"CG minus ordinary fraction (percentage points)",ha="center",fontsize=8.8)
-        fig.savefig(FIGURES / "fig_cores_references.pdf")
+        fig.text(.59, .018, "CG minus ordinary fraction (percentage points)", ha="center", fontsize=8.8)
+        fig.savefig(FIGURES / "fig_cores_references.pdf", metadata={"CreationDate": None})
         plt.close(fig)
 
 
 PAPER_FIGURES = (
+    "fig_cores_references.pdf",
+    "fig_cores_parent.pdf",
     "fig_cores_mass_field.pdf",
     "fig_cores_radial.pdf",
     "fig_cores_recovered.pdf",
-    "fig_cores_references.pdf",
-    "fig_cores_halo.pdf",
 )
 
 
 def main(all_figures: bool = False):
     FIGURES.mkdir(parents=True, exist_ok=True)
     res = json.loads((OUT / "results.json").read_text())
-    fig_halo()
+    parent_figure.render(res["completed"]["parent_sample"], FIGURES / "fig_cores_parent.pdf")
     fig_mass_field(res)
-    fig_radial()
-    fig_recovered()
+    fig_radial(res)
+    fig_mass_field(res, by_selection=True)
     fig_references(res)
     if all_figures:
+        fig_halo()
         res, gal, cg, cores = _load()
         fig_selection(res, gal, cg, cores)
         fig_ladder(res)

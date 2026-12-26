@@ -113,6 +113,8 @@ def test_counts_and_contrasts_follow_from_the_satellite_table(results, satellite
         assert 100 * v.Q.mean() - row["expected"] == pytest.approx(row["Q"]["estimate"])
         for y in "QE":
             assert 100 * (v[y] - v["p" + y]).mean() == pytest.approx(x["field"][y][side]["ordinary_d"], abs=1e-6)
+    # Satellites below the mass range of Wetzel et al. (2013).
+    assert x["field"]["below97"] == (satellites.mass < 9.7).sum()
     assert x["combined"]["low"]["Q"]["estimate"] == pytest.approx(-11.09, abs=0.01)
     assert x["continuous"]["beta"] == pytest.approx(0.772, abs=1e-3)
 
@@ -153,6 +155,16 @@ def test_missing_mass_scenarios_at_fixed_expectation():
     x = C._unmeasured(cg, dict(events=2, n=8, expected=40.0))
     assert (x["satellites"], x["low_mass"]) == (3, 2) and x["scatter"] == pytest.approx(0, abs=1e-9)
     assert (x["active"], x["quenched"]) == (pytest.approx(20 - 40), pytest.approx(40 - 40))
+
+
+def test_interlopers_that_would_produce_the_deficit(results):
+    """Replacing this share of ordinary satellites by field galaxies gives the observed fraction."""
+    x = results["completed"]
+    low, share = x["physical"]["pooled"]["low"], x["velocity"]["interlopers"]
+    field = x["field"]["Q"]["low"]["field"]
+    for key, rate in (("field", field), ("none_quenched", 0.0)):
+        assert 0 < share[key] < 1
+        assert (1 - share[key]) * low["expected"] + share[key] * rate == pytest.approx(low["observed"])
 
 
 def test_samples_connect_the_published_and_completed_results(results):
@@ -278,6 +290,11 @@ def test_common_apertures_and_paired_targets(results, satellites):
                 assert after["n"] == before["n"] == len(part)
                 assert after["events"] == before["events"] == part.Q.sum()
                 assert after["shift"]["estimate"] == pytest.approx(before["expected"] - after["expected"])
+            joint = row["high"]["joint"]
+            assert joint["events"] == (part.Q * part.E).sum()
+            # With the same cut on both sides, the neighbour distance hardly changes the excess.
+            assert abs(joint["distance"]["estimate"] - joint["radial"]["estimate"]) < 1
+            assert min(joint[k]["estimate"] for k in ("radial", "distance", "direct")) > 10
 
 
 def test_veto_excludes_members_and_velocity_interlopers():
@@ -366,6 +383,19 @@ def test_left_out_groups_complete_the_catalogue(results, restored):
     assert u["selected"]["low"]["Q"]["high"] < 0 < u["all_257"]["low"]["Q"]["high"]
 
 
+def test_other_measures_of_massive_quenched_early_types(results, satellites):
+    from src.cores.common import parent_catalogue
+
+    env = results["completed"]["physical"]
+    known = parent_catalogue().set_index("objid")
+    high = satellites[(satellites.extra == 0) & (satellites.mass >= 10)]
+    auto = env["auto"]
+    classified = known.index[known[["DS", "sersic", "ell", "s0"]].notna().all(axis=1)]
+    assert auto["n"] == high.objid[high.host > 0].isin(classified).sum()
+    # The light profile alone does not establish the excess.
+    assert auto["E"]["low"] > 0 and auto["DS"]["low"] > 0 > auto["sersic"]["low"]
+
+
 def test_restricting_recovery_and_fixing_the_quartet_sample(results, restored, satellites):
     x = results["completed"]
     omit = restored.index[restored.recovered & (restored.nlim.gt(1) | restored.missing.eq(0))]
@@ -391,6 +421,12 @@ def test_physical_isolation_and_galaxy_roles(results, satellites):
     d = pd.read_csv(OUT / "completed_neighbours.csv", dtype={"neighbour_objid": "int64"}).set_index("host")
     assert d.distance_kpc.gt(0).all() and np.isfinite(d.distance_kpc).all()
     assert d.loc[d.index < 0, "internal"].isna().all()
+    # The next neighbour replaces the first when that one is the ordinary satellite itself.
+    assert d.second_kpc.ge(d.distance_kpc).all()
+    for key, side, outcome in (("", "low", "Q"), ("_high", "high", "joint")):
+        reference = env["pooled"][side]
+        assert 0 < env["self_count" + key] < reference["controls"] / 10
+        assert env["leave" + key]["estimate"] == pytest.approx(reference[outcome]["estimate"], abs=0.5)
     cg = d[(d.cg == 1) & (d.index > 0)]
     assert cg.internal.sum() == env["groups"]["catalogue"]["internal"]
     assert cg.distance_kpc.median() == pytest.approx(env["groups"]["catalogue"]["median"])
@@ -408,6 +444,61 @@ def test_physical_isolation_and_galaxy_roles(results, satellites):
                 r = ref["direct"][y]
                 assert r["after"]["estimate"] - r["before"]["estimate"] == pytest.approx(r["shift"]["estimate"])
     assert x["selection"]["different_bgg"] + x["selection"]["same_bgg_excluded"] == x["unselected_hmcg"]["n_diff_bgg"]
+
+
+def test_distance_sensitivities_keep_the_intended_targets(results, restored, satellites):
+    x = results["completed"]
+    checks = x["distance_checks"]
+    groups = pd.read_csv(OUT / "completed_groups.csv").set_index("host")
+    quartets = groups.index[groups.n.eq(4)]
+    # Apply the extension's apparent flux limit to reconstructed BGGs in the
+    # same photometry, keeping the BGG whose Tempel magnitude is unavailable.
+    faint = restored[restored.recovered & (restored.M1 >= M_LIM)]
+    apparent = faint.bgg.map(C.quartet_control._sky().set_index("objid").mag_r)
+    flux = checks["flux"]
+    assert (flux["n"], flux["available"]) == (len(faint), apparent.notna().sum())
+    assert flux["limit"] == 14.77
+    assert x["original_host_overlap"]["omitted"] == [335]
+    assert flux["units"] == sorted(apparent.index[apparent > flux["limit"]]) == [102, 345]
+    for side, part in (("low", satellites[satellites.mass < 10]), ("high", satellites[satellites.mass >= 10])):
+        reference = x["physical"]["pooled"][side]
+        assert checks["quartets"][side]["n"] == part.host.isin(quartets).sum()
+        assert checks["quartets"][side]["controls"] < reference["controls"]
+        assert flux[side]["n"] == (~part.unit.isin(flux["units"])).sum()
+        assert flux[side]["controls"] == reference["controls"]
+        # One CG shares a Lim host with another CG of the sample.
+        kept = checks["no_overlap"][side]
+        assert (kept["n"], kept["controls"]) == (part.unit.ne(335).sum(), reference["controls"])
+        for variant in ("linear_radius", "quadratic_radius"):
+            row = checks[variant][side]
+            assert (row["n"], row["controls"]) == (len(part), reference["controls"])
+    assert checks["quartets"]["low"]["estimate"] == pytest.approx(-8.243, abs=0.001)
+    assert checks["quartets"]["high"]["estimate"] == pytest.approx(11.122, abs=0.001)
+
+
+def test_joint_results_match_physical_fits_and_observed_classes(results, satellites):
+    x = results["completed"]
+    joint = x["joint"]
+    for side, outcome in (("low", "Q"), ("high", "joint")):
+        row = joint[side]
+        for key, sample in (("distance", "pooled"), ("matched", "catalogue"), ("recovered", "recovered")):
+            model = x["physical"][sample][side]
+            assert row[key]["n"] == model["n"]
+            for term in ("estimate", "low", "high"):
+                assert row[key][term] == pytest.approx(model[outcome][term])
+        assert row["strict"]["n"] == x["conservative_recovery"][side]["n"]
+        assert row["uniform"]["n"] == x["uniform"][side]["n"]
+        assert row["shift"]["estimate"] == pytest.approx(row["distance"]["estimate"] - row["radial"]["estimate"])
+    high = satellites[satellites.mass >= 10]
+    states = joint["multinomial"]
+    for key, q, e in (("active_spiral", 0, 0), ("active_early", 0, 1),
+                      ("quenched_spiral", 1, 0), ("joint", 1, 1)):
+        assert states[key]["observed"] == pytest.approx(100 * (high.Q.eq(q) & high.E.eq(e)).mean())
+    assert sum(state["expected"] for state in states.values()) == pytest.approx(100)
+    assert joint["high"]["difference"]["estimate"] == pytest.approx(-14.753, abs=0.001)
+    assert joint["high"]["uniform_difference"]["estimate"] == pytest.approx(-15.226, abs=0.001)
+    assert joint["missing"]["cg"] == {"n": 17, "quenched": 13}
+    assert joint["missing"]["ordinary"] == {"n": 188, "quenched": 127}
 
 
 def test_galaxy_role_interaction_uses_paired_host_variance(results):

@@ -25,7 +25,7 @@ def classify_hosts(main, extension):
 
 
 def _residual(fit, mask, outcome):
-    """Satellite-weighted difference from Fig. 1 with one influence per host, in points."""
+    """Satellite-weighted difference from the smooth fit with one influence per host, in points."""
     a, design, influences = fit
     sub = a.loc[mask]
     p = sub["p" + outcome]

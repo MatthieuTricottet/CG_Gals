@@ -1,4 +1,4 @@
-\begin{thebibliography}{73}
+\begin{thebibliography}{77}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 
 \bibitem[{{Ahumada} {et~al.}(2020){Ahumada}, {Allende Prieto}, {Almeida},
@@ -29,6 +29,9 @@
 {Bamford}, S.~P., {Nichol}, R.~C., {Baldry}, I.~K., {et~al.} 2009, \mnras, 393,
   1324
 
+\bibitem[{{Barnes}(1989)}]{Barnes89}
+{Barnes}, J.~E. 1989, \nat, 338, 123
+
 \bibitem[{{Beers} {et~al.}(1990){Beers}, {Flynn}, \& {Gebhardt}}]{Beers+90}
 {Beers}, T.~C., {Flynn}, K., \& {Gebhardt}, K. 1990, \aj, 100, 32
 
@@ -54,6 +57,10 @@
 {Callen}, A.~R., {D{\'\i}az-Gim{\'e}nez}, E., \& {Zandivarez}, A. 2026, arXiv
   e-prints, arXiv:2612.04297
 
+\bibitem[{{Carollo} {et~al.}(2016){Carollo}, {Cibinel}, {Lilly}, {Pipino},
+  {Bonoli}, {Finoguenov}, {Miniati}, {Norberg}, \& {Silverman}}]{Carollo+16}
+{Carollo}, C.~M., {Cibinel}, A., {Lilly}, S.~J., {et~al.} 2016, \apj, 818, 180
+
 \bibitem[{{Cluver} {et~al.}(2013){Cluver}, {Appleton}, {Ogle}, {Jarrett},
   {Rasmussen}, {Lisenfeld}, {Guillard}, {Verdes-Montenegro}, {Antonucci},
   {Bitsakis}, {Charmandaris}, {Boulanger}, {Egami}, {Xu}, \& {Yun}}]{Cluver+13}
@@ -64,6 +71,9 @@
 
 \bibitem[{{Coenda} {et~al.}(2015){Coenda}, {Muriel}, \& {Martinez}}]{Coenda+15}
 {Coenda}, V., {Muriel}, H., \& {Martinez}, H.~J. 2015, \aap, 573, A96
+
+\bibitem[{{Coziol} \& {Plauchu-Frayn}(2007)}]{Coziol&PlauchuFrayn07}
+{Coziol}, R. \& {Plauchu-Frayn}, I. 2007, \aj, 133, 2630
 
 \bibitem[{{De Lucia} {et~al.}(2012){De Lucia}, {Weinmann}, {Poggianti},
   {Arag{\'o}n-Salamanca}, \& {Zaritsky}}]{DeLucia+12}
@@ -98,6 +108,10 @@ Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
   \& {Hernquist}}]{Donnari+21}
 {Donnari}, M., {Pillepich}, A., {Joshi}, G.~D., {et~al.} 2021, \mnras, 500,
   4004
+
+\bibitem[{{George} {et~al.}(2013){George}, {Ma}, {Bundy}, {Leauthaud},
+  {Tinker}, {Wechsler}, {Finoguenov}, \& {Vulcani}}]{George+13}
+{George}, M.~R., {Ma}, C.-P., {Bundy}, K., {et~al.} 2013, \apj, 770, 113
 
 \bibitem[{{Hickson}(1982)}]{Hickson82}
 {Hickson}, P. 1982, \apj, 255, 382

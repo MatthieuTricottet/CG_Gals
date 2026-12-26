@@ -129,8 +129,8 @@ def _catalogues(P, reg, extra, sdss):
     return meta, gal, common, uniform, first, a, all_sat.dropna(subset=["Q", *COMBINED]), b
 
 
-def _diff(t, y, cols):
-    return H._difference(*H._predictions(t, y, cols, 1 - t.cg))
+def _diff(t, y, cols, weights=None):
+    return H._difference(*H._predictions(t, y, cols, 1 - t.cg, weights=weights))
 
 
 def _contrasts(t, cols):
@@ -154,15 +154,17 @@ def _contrasts(t, cols):
 
 
 def _radius(t):
-    """Quenching with and without the radial terms of the pooled halo model."""
+    """Compare the two fits on identical satellites, pairing influences by host."""
     flat = [c for c in COMBINED if c not in ("log_x", "bend_x", "cross_x")]
-    return {
-        key: {
-            name: M.fit(t[(t.mass >= low) & (t.mass < high)], "Q", cols)
-            for name, cols in [("without", flat), ("with", COMBINED)]
+    out = {}
+    for key, (low, high) in PUBLISHED.items():
+        v = t[(t.mass >= low) & (t.mass < high)]
+        out[key] = {
+            "without": M.fit(v, "Q", flat),
+            "with": M.fit(v, "Q", COMBINED),
+            "shift": H._interval(H._difference(_diff(v, "Q", COMBINED), _diff(v, "Q", flat))),
         }
-        for key, (low, high) in PUBLISHED.items()
-    }
+    return out
 
 
 def _velocities(t):
@@ -219,7 +221,7 @@ def _direct_support(t, iso):
     return result, shared
 
 
-def _ordinary_isolation(t, quartets, dn4000, P=None, extra=None, hick=None, ts=None, sp_scaled=None):
+def _ordinary_isolation(t, quartets, P=None, extra=None, hick=None, ts=None, sp_scaled=None):
     flags = pd.concat(
         [x[["objid", "host", "ld", "isolated", "compact", "far", "bend", "u"]] for x in quartets]
     )
@@ -294,11 +296,6 @@ def _ordinary_isolation(t, quartets, dn4000, P=None, extra=None, hick=None, ts=N
             ("low", isolated.mass < 10, t.mass < 10),
             ("high", isolated.mass >= 10, t.mass >= 10),
         ]
-    }
-    # Massive quenched satellites; Dn4000 is available for the main catalogue only.
-    results["dn4000"] = {
-        key: M.fit(v[(v.mass >= 10) & (v.Q == 1)].assign(dn4000=v.objid.map(dn4000)), "dn4000", H.SCALED)
-        for key, v in [("all", t), ("isolated", isolated)]
     }
     return results, shared
 
@@ -551,12 +548,15 @@ def _multiplicity_check(P, gal, t, ts, sp_scaled):
     return out
 
 
-def _unselected_hmcg_check(P, reg, gal, uniform, sdss, hmcgs=None):
-    """Physical-radius (kpc) quenching contrasts adding multi-host HMCGs and those with incomplete matches.
+# Regressors at fixed projected radius in kpc, for CGs without a common halo mass.
+KPC = ["mass", "m2", "zbg", "log_r", "bend_r", "extra"]
 
-    ``hmcgs`` lists the unflagged HMCGs in the redshift range, by default those with a group redshift inside it.
-    ``left_out`` holds every HMCG that the main comparison does not use, and ``selected_minus_left_out`` sets
-    both groups of HMCGs against the same ordinary satellites.
+
+def unflagged_hmcgs(reg, sdss, hmcgs=None):
+    """Members of the unflagged HMCGs, with DR16 measurements and projected radii from the apparent brightest one.
+
+    ``hmcgs`` lists the HMCGs in the redshift range, by default those with a group redshift inside it.
+    Also return their rows of the registry.
     """
     hm = hmcg_members()
     htab = hmcg_table()
@@ -580,7 +580,17 @@ def _unselected_hmcg_check(P, reg, gal, uniform, sdss, hmcgs=None):
     g["m2"] = (g.mass - 10.5) ** 2
     g["log_r"] = np.log10(g.r.where(g.r > 0))
     g["bend_r"] = (g.log_r - 2.2).clip(lower=0)
+    return g, h0_z
 
+
+def _unselected_hmcg_check(P, reg, gal, uniform, sdss, hmcgs=None):
+    """Physical-radius (kpc) quenching contrasts adding multi-host HMCGs and those with incomplete matches.
+
+    ``left_out`` holds every HMCG that the main comparison does not use, and ``selected_minus_left_out`` sets
+    both groups of HMCGs against the same ordinary satellites.
+    """
+    htab = hmcg_table()
+    g, h0_z = unflagged_hmcgs(reg, sdss, hmcgs)
     main_cgs = set(reg.loc[reg.final, "cg"])
     ext_cgs = set(gal.unit.unique())
     sel_cgs = main_cgs | ext_cgs
@@ -590,7 +600,7 @@ def _unselected_hmcg_check(P, reg, gal, uniform, sdss, hmcgs=None):
     diff_bgg_cgs = set(h0_z[h0_z.all_found & h0_z.nlim.eq(1) & ~h0_z.cg.isin(sel_cgs)].cg)
 
     ord_u = uniform[uniform.cg == 0].copy()
-    cols_kpc = ["mass", "m2", "zbg", "log_r", "bend_r", "extra"]
+    cols_kpc = KPC
     cg_sat = g[(g.rk > 1) & (g.r > 0)].dropna(subset=["Q", "E", "mass", "zbg", "log_r"])
     out = dict(
         n_total_clean=int(len(h0_z)),
@@ -652,7 +662,7 @@ def _unselected_hmcg_check(P, reg, gal, uniform, sdss, hmcgs=None):
 
 def _radial_profile(t):
     """Direct radial profiles f_Q(x) for CGs and ordinary satellites, plus continuous model curve."""
-    cg_edges = [0.0, 0.15, 0.30, 0.50, np.inf]
+    cg_edges = [0.0, *H.CG_RADIAL_EDGES, np.inf]
     ord_edges = [0.0, 0.15, 0.30, 0.50, 0.80, 1.20, np.inf]
     grid_x = np.geomspace(0.05, 1.8, 60)
     rows_prof = []
@@ -672,15 +682,34 @@ def _radial_profile(t):
             ord_q25_x=float(b.x.quantile(0.25)),
             ord_q75_x=float(b.x.quantile(0.75)),
         )
-        # 1) CG radial bins (host-clustered Wilson CIs).
+        # 1) For each CG bin also predict the ordinary fraction at the actual
+        # radii and covariates in that bin. The continuous curve below instead
+        # fixes the mix of satellites across radii. Both use the same fit.
+        xc_b = b[COMBINED].to_numpy(float)
+        mu_c, sd_c = xc_b.mean(0), xc_b.std(0)
+        Xc = np.column_stack([np.ones(len(b)), (xc_b - mu_c) / sd_c])
+        obs_b = b.Q.to_numpy(float)
+        beta_c = M.glm(Xc, obs_b, np.ones(len(b)), True)
+        cov_c = M.robust_cov(Xc, obs_b, np.ones(len(b)), beta_c, b.host.to_numpy(), True)
+
+        def average_prediction(frame):
+            design = np.column_stack([np.ones(len(frame)), (frame[COMBINED].to_numpy(float) - mu_c) / sd_c])
+            p = expit(design @ beta_c)
+            avg = 100 * p.mean()
+            grad = 100 * (p * (1 - p)) @ design / len(frame)
+            half = M.Z95 * np.sqrt(grad @ cov_c @ grad)
+            return avg, max(0., avg - half), min(100., avg + half)
+
         for k, (lo, hi) in enumerate(zip(cg_edges[:-1], cg_edges[1:])):
             sc = a[(a.x >= lo) & (a.x < hi)]
             ci_lo, ci_hi = _fraction_interval(sc.Q, sc.host)
+            local, local_lo, local_hi = average_prediction(sc)
             rows_prof.append(
                 dict(
                     mass_bin=side, kind="cg_bin", idx=k, x=float(sc.x.median()),
                     n=int(len(sc)), events=int(sc.Q.sum()),
                     frac=float(100 * sc.Q.mean()), lo=float(ci_lo), hi=float(ci_hi),
+                    local=local, local_lo=local_lo, local_hi=local_hi,
                 )
             )
         # 2) Ordinary radial bins standardised to the CG covariate mix (mass, m2, zbg, halo, extra).
@@ -692,7 +721,6 @@ def _radial_profile(t):
         xa_std = (a[cov_cols].to_numpy(float) - mu) / sd
         k_bins = len(ord_edges) - 1
         des_b = np.column_stack([np.eye(k_bins)[bin_idx], xb_std])
-        obs_b = b.Q.to_numpy(float)
         beta_b = M.glm(des_b, obs_b, np.ones(len(b)), True)
         cov_b = M.robust_cov(des_b, obs_b, np.ones(len(b)), beta_b, b.host.to_numpy(), True)
         for k, (lo, hi) in enumerate(zip(ord_edges[:-1], ord_edges[1:])):
@@ -710,11 +738,6 @@ def _radial_profile(t):
                 )
             )
         # 3) Continuous ordinary halo-model curve evaluated across grid_x at CG covariates.
-        xc_b = b[COMBINED].to_numpy(float)
-        mu_c, sd_c = xc_b.mean(0), xc_b.std(0)
-        Xc = np.column_stack([np.ones(len(b)), (xc_b - mu_c) / sd_c])
-        beta_c = M.glm(Xc, obs_b, np.ones(len(b)), True)
-        cov_c = M.robust_cov(Xc, obs_b, np.ones(len(b)), beta_c, b.host.to_numpy(), True)
         for k, xg in enumerate(grid_x):
             lx = np.log10(xg)
             bx = max(0.0, lx + 0.5)
@@ -722,16 +745,12 @@ def _radial_profile(t):
             ag["log_x"] = lx
             ag["bend_x"] = bx
             ag["cross_x"] = (ag.halo - 13.2) * (lx + 0.5)
-            Xg = np.column_stack([np.ones(len(ag)), (ag[COMBINED].to_numpy(float) - mu_c) / sd_c])
-            pg = expit(Xg @ beta_c)
-            est = float(100 * pg.mean())
-            grad = 100 * (pg * (1 - pg)) @ Xg / len(ag)
-            half = float(M.Z95 * np.sqrt(grad @ cov_c @ grad))
+            est, lower, upper = average_prediction(ag)
             rows_prof.append(
                 dict(
                     mass_bin=side, kind="ord_curve", idx=k, x=float(xg),
                     n=int(len(b)), events=int(obs_b.sum()),
-                    frac=est, lo=max(0.0, est - half), hi=min(100.0, est + half),
+                    frac=est, lo=lower, hi=upper,
                 )
             )
     return summary, pd.DataFrame(rows_prof), pd.concat(dist_frames, ignore_index=True)
@@ -888,7 +907,7 @@ def _referee_checks(P, parent, extra, b_ext, t, uniform, ts, sp_scaled, sdss):
         draws = np.array(draws)
         lo_b, hi_b = np.quantile(draws, [0.025, 0.975])
         boot_low[lbl] = dict(estimate=est0, low=float(lo_b), high=float(hi_b), draws=int(len(draws)))
-    # Covariate summary (median and IQR) and Main vs Extension per Fig. 1 mass bin.
+    # Covariate summary (median and IQR) and Main vs Extension per stellar-mass bin.
     cov_sum = {}
     for side, mask in [("low", t.mass < 10), ("high", t.mass >= 10)]:
         sub = t[mask].assign(x=lambda df: df.r / df.r200)
@@ -1221,7 +1240,7 @@ def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36, hick=None,
     out["radius"] = _radius(t)
     out["velocity"] = _velocities(t)
     out["isolation"], shared = _ordinary_isolation(
-        t, quartets, parent.set_index("objid").dn4000, P=P, extra=extra, hick=hick, ts=ts, sp_scaled=SPLINE_HALO
+        t, quartets, P=P, extra=extra, hick=hick, ts=ts, sp_scaled=SPLINE_HALO
     )
     out["morphology"], cases = _morphology(parent)
     out["classes"] = _spirals(t[t.mass < 10])
@@ -1258,12 +1277,5 @@ def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36, hick=None,
         qs.append(_diff(frame, "Q", COMBINED))
         out["available_ssfr"][side] = dict(n=int(frame.cg.sum()), **H._interval(qs[-1]))
     out["available_ssfr"]["change"] = H._interval(H._difference(qs[1], qs[0]))
-    # Share of the low-mass CG satellites that would have to be projected field
-    # galaxies, beyond those in ordinary groups, to produce the whole deficit.
-    low = out["field"]["Q"]["low"]
-    denom = low["ordinary"] - low["field"]
-    out["velocity"]["interlopers"] = (low["ordinary"] - low["cg"]) / denom
-    # Illustrative lower bound when the low-mass contrast sits at its upper 95% CI edge.
-    out["velocity"]["interlopers_low"] = max(0.0, -low["ordinary_hi"] / denom)
     keep = ["unit", "host", "objid", "sat", "M_BGG", "M_r", "z", "mass", "Q", "E", "halo", "r", "r200"]
     return out, pd.concat([cells, check], ignore_index=True), gal[keep], cases, targets, radial_prof_df, radial_dist_df
