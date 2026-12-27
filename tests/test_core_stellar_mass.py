@@ -289,6 +289,10 @@ def test_referee_diagnostics_and_radial_profiles(samples):
         "with_host_sigma",
     ):
         assert bc[key]["high"] < 0
+    # The BGG properties do not move the deficit when both fits use the same satellites.
+    change = bc["change"]
+    assert (change["n"], change["controls"]) == (bc["with_both_bgg"]["n_cg"], bc["with_both_bgg"]["n_ctrl"])
+    assert change["low"] < 0 < change["high"] and change["high"] - change["low"] < 2
     assert rc["dr12_dr16"]["cg_low_agree"] == rc["dr12_dr16"]["cg_low_n"]
     assert rc["dr12_dr16"]["uniform_continuous"]["p"] < 0.005
     for key in ("main", "extension", "combined"):

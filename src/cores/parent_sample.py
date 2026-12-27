@@ -11,7 +11,7 @@ Radii and neighbours start from the apparent brightest member. The HMCGs have no
 import numpy as np
 import pandas as pd
 
-from . import group_weights, halo as H, joint, models, neighbourhood as N, parent_matching, parent_missing, stellar_mass as SM
+from . import group_weights, halo as H, joint, models, neighbourhood as N, parent_matching, parent_missing, parent_trend, stellar_mass as SM
 
 DISTANCE = parent_missing.TERMS
 OUTCOMES = {"low": "Q", "high": "joint"}
@@ -227,4 +227,6 @@ def compare(raw):
     out["next_neighbour"] = _next_neighbour(t)
     out["direct"] = parent_matching.diagnostics(t, complete, CALIPERS, t.in_lim & ~t.central)
     out["missing"] = parent_missing.diagnostics(raw, complete)
+    out["trend"], bins = parent_trend.diagnostics(raw)
+    out["trend"]["bins"] = bins.to_dict("records")
     return out

@@ -251,6 +251,15 @@ def parent_catalogue() -> pd.DataFrame:
     return pc.reset_index(drop=True)
 
 
+def halpha_width(sdss):
+    """Halpha equivalent width per galaxy, negative in emission.
+
+    ``SDSS_withAGN`` leaves some of them out. The line table of the Paper I catalogue has the same values and fills the gaps.
+    """
+    stored, lines = sdss.h_alpha_eqw, parent_catalogue().drop_duplicates("objid").set_index("objid").ew_ha
+    return stored.where(stored > -9000).combine_first(lines.where(lines > -9000)).dropna()
+
+
 def configuration_frame(members: pd.DataFrame, unit: str = "unit") -> pd.DataFrame:
     """Attach configuration-level quantities to the galaxies of each configuration.
 

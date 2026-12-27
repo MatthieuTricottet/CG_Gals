@@ -440,10 +440,8 @@ def _spirals(low):
     return out
 
 
-def _spline_terms(frame, controls=None):
-    """Restricted cubic spline in log Mstar (ordinary knots) and mass-by-environment terms."""
-    controls = frame[frame.cg == 0] if controls is None else controls
-    m = frame.mass.to_numpy()
+def _spline(m, controls):
+    """Nonlinear terms of a restricted cubic spline in log Mstar, with knots from ordinary satellites."""
     a, b, c, d, e = controls.mass.quantile(KNOTS)
 
     def curve(k):
@@ -453,8 +451,15 @@ def _spline_terms(frame, controls=None):
             + (d - k) / (e - d) * np.maximum(m - e, 0) ** 3
         ) / (e - a) ** 2
 
+    return curve(a), curve(b), curve(c)
+
+
+def _spline_terms(frame, controls=None):
+    """Restricted cubic spline in log Mstar (ordinary knots) and mass-by-environment terms."""
+    controls = frame[frame.cg == 0] if controls is None else controls
+    m = frame.mass.to_numpy()
     out = frame.copy()
-    out["sp1"], out["sp2"], out["sp3"] = curve(a), curve(b), curve(c)
+    out["sp1"], out["sp2"], out["sp3"] = _spline(m, controls)
     out["m_logx"] = (m - 10.0) * out.log_x.to_numpy()
     out["m_logr"] = (m - 10.0) * out.log_r.to_numpy()
     out["m_halo"] = (m - 10.0) * (out.halo.to_numpy() - 13.2)
@@ -823,7 +828,12 @@ def _referee_checks(P, parent, extra, b_ext, t, uniform, ts, sp_scaled, sdss):
     tc["log_sig_host"] = np.log10(tc.host.map(host_sig).clip(lower=20.0))
     low_tc = tc[tc.mass < 10]
     bh_low = bgg_hosts[bgg_hosts.has_low]
+    # Effect of both BGG properties on one set of satellites, with paired host influences.
+    with_bgg = COMBINED + ["Q_bgg", "mass_bgg"]
+    known = low_tc.dropna(subset=["Q", *with_bgg])
     bgg_conf = dict(
+        change=dict(n=int(known.cg.sum()), controls=int((known.cg == 0).sum()),
+                    **H._interval(H._difference(_diff(known, "Q", with_bgg), _diff(known, "Q", COMBINED)))),
         low_hosts_cg_q=float(100 * bh_low.loc[bh_low.cg == 1, "Q"].mean()),
         low_hosts_ord_q=float(100 * bh_low.loc[bh_low.cg == 0, "Q"].mean()),
         all_hosts_cg_q=float(100 * bgg_hosts.loc[bgg_hosts.cg == 1, "Q"].mean()),
@@ -832,7 +842,7 @@ def _referee_checks(P, parent, extra, b_ext, t, uniform, ts, sp_scaled, sdss):
         low_hosts_ord_mass=float(bh_low.loc[bh_low.cg == 0, "mass"].median()),
         with_Q_bgg=M.fit(low_tc, "Q", COMBINED + ["Q_bgg"]),
         with_mass_bgg=M.fit(low_tc, "Q", COMBINED + ["mass_bgg"]),
-        with_both_bgg=M.fit(low_tc, "Q", COMBINED + ["Q_bgg", "mass_bgg"]),
+        with_both_bgg=M.fit(low_tc, "Q", with_bgg),
         only_quenched_bgg=M.fit(low_tc[low_tc.Q_bgg == 1], "Q", COMBINED),
         with_richness_low=M.fit(low_tc, "Q", COMBINED + ["logN"]),
         with_richness_high=M.fit(tc[tc.mass >= 10], "Q", COMBINED + ["logN"]),
@@ -968,21 +978,10 @@ def _singletons(sdss, lim):
 def _design(sample, controls):
     # Restricted cubic spline of log Mstar, knots chosen only from ordinary satellites.
     m = sample.mass.to_numpy()
-    a, b, c, d, e = controls.mass.quantile(KNOTS)
-
-    def curve(k):
-        return (
-            np.maximum(m - k, 0) ** 3
-            - (e - k) / (e - d) * np.maximum(m - d, 0) ** 3
-            + (d - k) / (e - d) * np.maximum(m - e, 0) ** 3
-        ) / (e - a) ** 2
-
     x = np.column_stack(
         [
             m,
-            curve(a),
-            curve(b),
-            curve(c),
+            *_spline(m, controls),
             sample.zbg,
             sample.halo,
             sample.log_x,

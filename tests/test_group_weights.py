@@ -138,6 +138,9 @@ def test_counts_of_rich_ordinary_hosts(completed, parent):
     rich = completed["parent_sample"]["weights"]["hosts"]["rich"]
     assert (rich["hosts"], rich["satellites"], rich["controls"]) == ((size >= 8).sum(), size[size >= 8].sum(), len(v))
     assert rich["joint"] == pytest.approx(100 * v.joint[v.host.map(size) >= 8].mean())
+    single, alone = completed["parent_sample"]["weights"]["hosts"]["single"], v[v.host.map(size) == 1]
+    assert (single["hosts"], single["satellites"], single["quenched_spirals"]) == (
+        len(alone), len(alone), (alone.Q * (1 - alone.E)).sum())
 
 
 def test_4000_break_covers_the_primary_sample(completed):

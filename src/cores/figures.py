@@ -434,13 +434,14 @@ def fig_halo():
     plt.close(fig)
 
 
-def fig_mass_field(res, *, by_selection=False):
-    """Use the same mass bins and residuals for the full sample and its two selection routes."""
-    data = pd.read_csv(OUT / f"{SAMPLE}mass_field.csv")
-    data = data[~data.bin.isin(["low", "high"])]
-    if by_selection:
-        panels = [("matched", "Q", "(a) Matched in full"), ("recovered", "Q", "(b) Recovered")]
+def fig_mass_field(res, *, by_match=False):
+    """Fractions in mass bins for the primary sample, or for the parent CGs without and with missing members."""
+    if by_match:
+        data = pd.DataFrame(res["completed"]["parent_sample"]["trend"]["bins"]).assign(outcome="Q")
+        panels = [("complete", "Q", "(a) No missing member"), ("incomplete", "Q", "(b) Missing members")]
     else:
+        data = pd.read_csv(OUT / f"{SAMPLE}mass_field.csv")
+        data = data[~data.bin.isin(["low", "high"])]
         panels = [("both", "Q", "(a) Quenched"), ("both", "E", "(b) Early type")]
     m_vis = (4.68 - res["meta"]["m_lim"] - 3.0) / 2.5 + res["completed"]["log_ml"]
     red, blue, grey = STYLE["CG"]["colour"], STYLE["broad4"]["colour"], "0.33"
@@ -457,12 +458,12 @@ def fig_mass_field(res, *, by_selection=False):
             x = t.med_mass.to_numpy()
             ax.axvline(10, color="0.55", lw=.7, ls=":", zorder=0)
             rx.axvline(10, color="0.55", lw=.7, ls=":", zorder=0)
-            if y == "Q" and not by_selection:
+            if y == "Q" and not by_match:
                 ax.axvline(m_vis, color="0.62", lw=.75, ls="--", zorder=0)
                 rx.axvline(m_vis, color="0.62", lw=.75, ls="--", zorder=0)
             ax.fill_between(x, t.ordinary_fit_lo, t.ordinary_fit_hi, color=blue, alpha=.2, lw=0, zorder=1)
             ax.plot(x, t.ordinary, color=blue, lw=1.8, zorder=2)
-            if not by_selection:
+            if not by_match:
                 ax.plot(x, t.field, color=grey, lw=1.5, ls=(0, (4, 2)), zorder=2)
             ax.errorbar(x, t.cg, yerr=[t.cg - t.cg_lo, t.cg_hi - t.cg], fmt="o", ms=5.6, color=red, mec="white",
                         mew=.7, elinewidth=1.15, capsize=2.1, zorder=3)
@@ -476,13 +477,13 @@ def fig_mass_field(res, *, by_selection=False):
                         fmt="o", ms=5.0, color=red, mec="white", mew=.6, elinewidth=1.1, capsize=2.0, zorder=3)
             rx.set(xlim=(9.23, 10.95), xticks=[9.5, 10.0, 10.5])
             rx.set_xlabel(r"$\log(M_\star/{\rm M}_\odot)$", labelpad=3)
-        axes[0, 0].set(ylim=(0, 112), yticks=range(0, 101, 20), ylabel="Quenched fraction (%)" if by_selection else "Fraction of galaxies (%)")
-        axes[1, 0].set(ylim=(-37, 34), yticks=[-20, 0, 20], ylabel=r"$\Delta$ (pts)")
+        axes[0, 0].set(ylim=(0, 112), yticks=range(0, 101, 20), ylabel="Quenched fraction (%)" if by_match else "Fraction of galaxies (%)")
+        axes[1, 0].set(ylim=(-42, 42) if by_match else (-37, 34), yticks=[-20, 0, 20], ylabel=r"$\Delta$ (pts)")
         axes[0, 0].text(9.26, 87, "Compact groups", color=red, fontsize=8.2)
         axes[0, 0].text(9.26, 69, "Ordinary group model", color=blue, fontsize=8.2)
-        if not by_selection:
+        if not by_match:
             axes[0, 0].text(10.58, 43, "Field", color=grey, fontsize=8.6)
-        filename = "recovered" if by_selection else "mass_field"
+        filename = "missing" if by_match else "mass_field"
         fig.savefig(FIGURES / f"fig_cores_{filename}.pdf", metadata={"CreationDate": None})
         plt.close(fig)
 
@@ -620,7 +621,7 @@ PAPER_FIGURES = (
     "fig_cores_parent.pdf",
     "fig_cores_mass_field.pdf",
     "fig_cores_radial.pdf",
-    "fig_cores_recovered.pdf",
+    "fig_cores_missing.pdf",
 )
 
 
@@ -630,7 +631,7 @@ def main(all_figures: bool = False):
     parent_figure.render(res["completed"]["parent_sample"], FIGURES / "fig_cores_parent.pdf")
     fig_mass_field(res)
     fig_radial(res)
-    fig_mass_field(res, by_selection=True)
+    fig_mass_field(res, by_match=True)
     fig_references(res)
     if all_figures:
         fig_halo()

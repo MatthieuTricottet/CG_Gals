@@ -29,7 +29,7 @@ def _ordinary_hosts(high):
     v = high[high.cg == 0]
     n = v.groupby("host").host.transform("size")
     out = {key: dict(hosts=int(u.host.nunique()), satellites=len(u), controls=len(v), joint=100 * u.joint.mean(),
-                     median_kpc=float((10**u.ld).median()))
+                     quenched_spirals=int(u.quenched_spiral.sum()), median_kpc=float((10**u.ld).median()))
            for key, u in (("single", v[n == 1]), ("rich", v[n >= RICH]))}
     return dict(minimum=RICH, **out)
 

@@ -1,4 +1,4 @@
-\begin{thebibliography}{77}
+\begin{thebibliography}{74}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 
 \bibitem[{{Ahumada} {et~al.}(2020){Ahumada}, {Allende Prieto}, {Almeida},
@@ -149,11 +149,6 @@ Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
 {Kauffmann}, G., {Li}, C., {Zhang}, W., \& {Weinmann}, S. 2013, \mnras, 430,
   1447
 
-\bibitem[{{Kewley} {et~al.}(2001){Kewley}, {Dopita}, {Sutherland}, {Heisler},
-  \& {Trevena}}]{Kewley+01}
-{Kewley}, L.~J., {Dopita}, M.~A., {Sutherland}, R.~S., {Heisler}, C.~A., \&
-  {Trevena}, J. 2001, \apj, 556, 121
-
 \bibitem[{{Knobel} {et~al.}(2015){Knobel}, {Lilly}, {Woo}, \&
   {Kova{\v{c}}}}]{Knobel+15}
 {Knobel}, C., {Lilly}, S.~J., {Woo}, J., \& {Kova{\v{c}}}, K. 2015, \apj, 800,
@@ -177,10 +172,6 @@ Dom{\'i}nguez~S{\'a}nchez, H., Huertas-Company, M., Bernardi, M., Tuccillo, D.,
 \bibitem[{{Lisenfeld} {et~al.}(2017){Lisenfeld}, {Alatalo}, {Zucker},
   {Appleton}, {Gallagher}, {Guillard}, \& {Johnson}}]{Lisenfeld+17}
 {Lisenfeld}, U., {Alatalo}, K., {Zucker}, C., {et~al.} 2017, \aap, 607, A110
-
-\bibitem[{{Mahajan} {et~al.}(2011){Mahajan}, {Mamon}, \&
-  {Raychaudhury}}]{Mahajan+11}
-{Mahajan}, S., {Mamon}, G.~A., \& {Raychaudhury}, S. 2011, \mnras, 416, 2882
 
 \bibitem[{{Mamon}(1986)}]{Mamon86}
 {Mamon}, G.~A. 1986, \apj, 307, 426
@@ -387,11 +378,6 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
   {et~al.}}]{York+00}
 {York}, D.~G., {Adelman}, J., {Anderson}, Jr., J.~E., {et~al.} 2000, \aj, 120,
   1579
-
-\bibitem[{{Zandivarez} {et~al.}(2026){Zandivarez}, {D{\'\i}az-Gim{\'e}nez}, \&
-  {Callen}}]{Zandivarez+26}
-{Zandivarez}, A., {D{\'\i}az-Gim{\'e}nez}, E., \& {Callen}, A.~R. 2026, arXiv
-  e-prints, arXiv:2602.12358
 
 \bibitem[{{Zandivarez} {et~al.}(2014){Zandivarez}, {D{\'\i}az-Gim{\'e}nez},
   {Mendes de Oliveira}, \& {Gubolin}}]{Zandivarez+14}

@@ -39,8 +39,8 @@ from . import completeness, joint, neighbourhood, parent_sample, quartet_control
 from .within_cg import ordinary_prediction
 from .host_membership import classify_hosts
 from .common import (
-    BASE, COSMO, DATA, DELTA_MAG, INPUTS, M_LIM, SEED, Z_MAX, Z_MIN, configuration_frame, hmcg_members, hmcg_table,
-    projected_kpc,
+    BASE, COSMO, DATA, DELTA_MAG, INPUTS, M_LIM, SEED, Z_MAX, Z_MIN, configuration_frame, halpha_width, hmcg_members,
+    hmcg_table, projected_kpc,
 )
 from ..sample_construction import _c_lcdm, lmass_200, r_200_kpc
 
@@ -572,7 +572,7 @@ def _parent_sample(reg, s, sdss, eligible, near, selected):
     sep = nearest_member(d).groupby(-d.cg).min()
     # Compare 64-bit identifiers as integers. Neighbours of a CG are never its own members.
     own = raw.cg.eq(0) & raw.objid.eq(raw.host.map(near.neighbour_objid.astype("Int64"))).fillna(False).astype(bool)
-    halpha, mu = sdss.h_alpha_eqw.where(sdss.h_alpha_eqw > -9000), hmcg_table().mu
+    mu = hmcg_table().mu
     raw = raw.assign(
         centre_objid=raw.host.map(first.astype("Int64")), log_ssfr=raw.objid.map(sdss.sSFR.where(sdss.sSFR.between(-25, -5))),
         radius_kpc=10**raw.log_r, distance_kpc=10**raw.ld,
@@ -582,7 +582,7 @@ def _parent_sample(reg, s, sdss, eligible, near, selected):
         same_centre=raw.host.isin(first.index[first.map(m.sat) == 0]),
         nlim=(-raw.host).map(s.nlim).astype("Int64"), sep_arcsec=raw.host.map(sep),
         M_r=raw.objid.map(sky_ids.absmag_r), colour=raw.objid.map(sky_ids.mag_g - sky_ids.mag_r),
-        ew_halpha=raw.objid.map(halpha), mu=(-raw.host).map(mu).where(raw.cg == 1),
+        ew_halpha=raw.objid.map(halpha_width(sdss)), mu=(-raw.host).map(mu).where(raw.cg == 1),
         next_kpc=(10**raw.ld).where(~own, raw.host.map(near.second_kpc)),
     )
     assert raw.host[raw.cg == 1].nunique() == len(s)
@@ -777,8 +777,8 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     out["common_quartets"], vetoes = quartet_control.compare(cg_members, quartets, first2, t, kpc)
     for key, v in [("main", t[t.extra == 0]), ("extension", t[t.extra == 1]), ("combined", t)]:
         out[key]["hosts"] = int(v[v.cg == 0].host.nunique())
-    ha = t.objid.map(sdss.h_alpha_eqw)
-    out["weak_halpha"] = SM._contrasts(t.assign(Q=(ha > -3).astype(float))[ha > -9000], SM.COMBINED)
+    ha = t.objid.map(halpha_width(sdss))
+    out["weak_halpha"] = SM._contrasts(t.assign(Q=(ha > -3).astype(float))[ha.notna()], SM.COMBINED)
     out["matched"] = {k: H._matching(t[m]) for k, m in [("low", t.mass < 10), ("high", t.mass >= 10)]}
     out["matched_cores"] = _matched_cores(Q.cg, P.cores)
     # The other change to that comparison: matched cores whose host has a wrong BGG left out, CGs unchanged.

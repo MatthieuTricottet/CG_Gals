@@ -6,7 +6,7 @@ from scipy.spatial import cKDTree
 from scipy.special import expit
 
 from . import group_weights, halo, hickson as hk, host_contrasts, stellar_mass as sm
-from .common import COSMO, DATA, parent_catalogue, spectral_break
+from .common import COSMO, DATA, halpha_width, parent_catalogue, spectral_break
 
 COLUMNS = host_contrasts.SAT_TERMS
 TOLERANCE = 0.20  # largest difference in log D of a direct match
@@ -351,7 +351,7 @@ def _spectral_ages(high, sdss):
     spectrum = early.objid.map(sdss.specObjID.astype("Int64"))
     index = early.objid.map(parent_catalogue().set_index("objid").dn4000)
     early = early.assign(dn4000=index.fillna(spectrum.map(spectral_break(ADDED_INDEX)).astype(float)))
-    weak = early.objid.map(sdss.h_alpha_eqw.where(sdss.h_alpha_eqw > -9000)) > -3
+    weak = early.objid.map(halpha_width(sdss)) > -3
 
     def fit(v):
         return dict(halo.M.fit(v, "dn4000", COLUMNS), of_cg=int(v.cg.sum()), of_ordinary=int((v.cg == 0).sum()))
