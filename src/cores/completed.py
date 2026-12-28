@@ -34,8 +34,9 @@ from scipy.stats import norm
 from . import halo as H
 from . import hickson as HK
 from . import models as M
+from . import parent_trend
 from . import stellar_mass as SM
-from . import completeness, joint, neighbourhood, parent_sample, quartet_control
+from . import completeness, joint, neighbourhood, parent_sample, quartet_control, radial_effect
 from .within_cg import ordinary_prediction
 from .host_membership import classify_hosts
 from .common import (
@@ -462,14 +463,13 @@ def _heterogeneity(a: pd.DataFrame, recovered, t) -> dict:
                                  p_max=max(float(2 * norm.sf(abs(c / sc))) for c, sc in without)))
 
 
-def _incomplete_hosts(t: pd.DataFrame, first: pd.DataFrame) -> dict:
-    """The same difference between ordinary groups that lack a galaxy of Tempel et al. and the others.
+def _missing_neighbours(eligible: pd.DataFrame, first: pd.DataFrame) -> pd.Series:
+    """Flag ordinary hosts with a Tempel neighbour absent from Lim, before either classification cut.
 
-    The lacking galaxies lie within r200 and 1000 km/s of the BGG and within three magnitudes of it.
+    The cylinder within r200 and 1000 km/s of the BGG does not establish membership.
     """
 
-    o = t[t.cg == 0]
-    r200 = o.groupby("host").r200.first()
+    r200 = eligible[eligible.cg == 0].groupby("host").r200.first()
     c = first.loc[r200.index]
     lacking = tempel()
     lacking = lacking[~lacking.in_lim]
@@ -479,11 +479,29 @@ def _incomplete_hosts(t: pd.DataFrame, first: pd.DataFrame) -> dict:
     flag = {}
     for h, z, mag, i in zip(c.index, c.z, c.M_r, found):
         g = lacking.iloc[i]
-        flag[h] = bool((HK.C_KMS * (g.z - z).abs() / (1 + z) < NEAR[1]).to_numpy() @ (g.M <= mag + DELTA_MAG).to_numpy())
+        flag[h] = ((HK.C_KMS * (g.z - z).abs() / (1 + z) < NEAR[1]) & (g.M <= mag + DELTA_MAG)).any()
+    return pd.Series(flag)
+
+
+def _incomplete_hosts(t: pd.DataFrame, flag: pd.Series) -> dict:
+    """Original check using the primary sample's ordinary satellites and the spline halo model."""
+
+    o = t[t.cg == 0]
     v = o.assign(cg=o.host.map(flag).astype(int))
     x = M.mass_interaction(SM._spline_terms(v), "Q", SM.SPLINE_HALO, split=10.0)
-    return dict(hosts=int(sum(flag.values())), satellites=int(v.cg.sum()), estimate=x["beta"], low=x["beta_low"],
+    return dict(hosts=int(v.host[v.cg == 1].nunique()), satellites=int(v.cg.sum()), estimate=x["beta"], low=x["beta_low"],
                 high=x["beta_high"], p=x["p"])
+
+
+def _ordinary_slope(parent: pd.DataFrame, flag: pd.Series) -> dict:
+    """Repeat the parent CG slope fit on classified DR16 ordinary satellites, with minus without a neighbour."""
+
+    v = parent[(parent.cg == 0) & parent.classified]
+    missing = v.host.map(flag)
+    assert missing.notna().all()
+    fit = parent_trend._slope(v.assign(complete=~missing))
+    return dict(hosts=int(v.host[missing].nunique()), satellites=int(missing.sum()),
+                total_hosts=fit.pop("cgs"), total_satellites=fit.pop("n"), **fit)
 
 
 def _to_close(row: dict) -> int:
@@ -587,6 +605,24 @@ def _parent_sample(reg, s, sdss, eligible, near, selected):
     )
     assert raw.host[raw.cg == 1].nunique() == len(s)
     return parent_sample.compare(raw), raw
+
+
+def _primary_overlap(satellites, parent, sdss):
+    """Reconcile the classified CG galaxies in Tables 2 and B.6 by SDSS identifier."""
+    a = satellites[satellites.cg == 1].set_index("objid", verify_integrity=True)
+    rows = parent[parent.cg.eq(1) & parent.selected]
+    b = rows[rows.classified].set_index("objid", verify_integrity=True)
+    common = a.index.intersection(b.index)
+    removed = a.index.difference(b.index)
+    centres = removed.intersection(rows.centre_objid.unique())
+    absent = removed.difference(centres)
+    added = b.index.difference(a.index)
+    # Keep the explanation in the table note conditional on these checks.
+    assert absent.isin(rows.objid).all() and not absent.isin(sdss.index).any()
+    assert not b.loc[added, "same_centre"].any()
+    assert a.loc[common, "mass"].ge(10).equals(b.loc[common, "mass"].ge(10))
+    return dict(shared=len(common), absent_dr16=len(absent), became_centre=len(centres),
+                became_companion=len(added))
 
 
 def _colour(satellites, recovered, whole) -> dict:
@@ -761,6 +797,8 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     out["velocity"]["interlopers"] = _interlopers(low, out["field"]["Q"]["low"]["field"])
     eligible = SM.eligible_satellites(parent2, fainter2)
     out["parent_sample"], parent_rows = _parent_sample(reg2, s, sdss, eligible, near, set(-units) | set(-published.index))
+    out["parent_sample"]["primary_overlap"] = _primary_overlap(t, parent_rows, sdss)
+    out["radial_effect"] = radial_effect.compare(t, kpc, parent_rows)
     out["selection"]["audit"] = completeness.selection_audit(s, published, meets_criteria(s))
     # A recovered system can still share an original Lim assignment with
     # another CG. Check the effect of excluding all such recovered systems.
@@ -797,6 +835,11 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     # disagreement between the host IDs of the members that Lim does list.
     ambiguous = s.index[s.recovered & ((s.nlim > 1) | (s.missing == 0))]
     out["joint"] = joint.diagnostics(t, uniform, ssfr, kpc, ambiguous)
+    ld = np.log10(t.host.map(kpc))
+    out["thresholds"] = dict(
+        primary=joint.threshold_checks(t.assign(ld=ld, ld2=ld**2, joint=t.Q * t.E), neighbourhood.COLUMNS, "lssfr"),
+        parent=joint.threshold_checks(parent_rows[parent_rows.classified], parent_sample.DISTANCE, "log_ssfr"),
+    )
     out["conservative_recovery"] = dict(omitted=sorted(ambiguous),
                                         **headline(t[~t.host.isin(-ambiguous)]))
     window = t.host.isin(published.host[published.index.isin(s.index[s.group_window])])
@@ -806,7 +849,9 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
         completed=headline(t), completed_all_hosts=headline(_complete(paper, new)),
     )
     codes = np.where(t.cg == 0, 2, np.where(recovered, 0, 1))
-    out["heterogeneity"] = dict(slope=_heterogeneity(targets, set(-units), t), incomplete_hosts=_incomplete_hosts(t, first2), **{
+    flag = _missing_neighbours(eligible, first2)
+    out["parent_sample"]["trend"]["ordinary"] = _ordinary_slope(parent_rows, flag)
+    out["heterogeneity"] = dict(slope=_heterogeneity(targets, set(-units), t), incomplete_hosts=_incomplete_hosts(t, flag), **{
         k: H._interval(H._difference(*H._predictions(t[m], "Q", SM.COMBINED, codes[m])[:2]))
         for k, m in [("low", t.mass < 10), ("high", t.mass >= 10)]})
     # The same slopes for the recovered CGs that lost no satellite, and for those of the stricter check.

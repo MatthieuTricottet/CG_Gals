@@ -18,6 +18,9 @@ from . import stellar_mass as sm
 from .common import COSMO, INPUTS
 
 APERTURES = {"r072": 0.72, "r100": 1.0}
+# The binary BGG luminosity indicator must agree. Here the aperture
+# already selects on isolation, so no neighbour distance enters the match.
+CALIPERS = dict(halo.CALIPERS, extra=0.5)
 SEARCH = 6.0  # largest distance searched for a neighbour, in r200c
 DISTANCE = ["log_d", "log_d2"]
 
@@ -152,7 +155,37 @@ def _massive_early_types(selected):
     fits = {key: halo._interval(sm._diff(v, "joint", cols))
             for key, cols in (("radial", sm.COMBINED), ("distance", neighbourhood.COLUMNS))}
     # The matching compares E and Q. Let the joint class take the place of E.
-    return dict(events=int(v.joint[v.cg == 1].sum()), **fits, direct=halo._matching(v.assign(E=v.joint))["E"])
+    matched = halo._matching(v.assign(E=v.joint), calipers=CALIPERS)
+    return dict(events=int(v.joint[v.cg == 1].sum()), **fits, direct=matched["E"])
+
+
+def _common_targets(sample, aperture, outcome, *, direct=False):
+    """Compare angular and fixed apertures at the three-magnitude neighbour limit.
+
+    CG satellites must pass both cuts. Each reference uses its own cut, so
+    the shift (angular minus fixed) changes only the ordinary satellites.
+    """
+    radius = APERTURES[aperture]
+    angular = sample.strict > 3 * sample.radius
+    fixed = (sample.radius <= radius) & (sample.strict > radius)
+    targets = sample[sample.cg.eq(1) & angular & fixed]
+    refs = {k: sample[sample.cg.eq(0) & ok] for k, ok in (("angular", angular), (aperture, fixed))}
+    out = dict(n=len(targets), events=int(targets[outcome].sum()))
+    pairs = {}
+    for key, ref in refs.items():
+        frame = pd.concat([targets, ref], ignore_index=True)
+        pairs[key] = sm._diff(frame, outcome, sm.COMBINED)
+        out[key] = halo._interval(pairs[key])
+    out["shift"] = halo._interval(halo._difference(pairs["angular"], pairs[aperture]))
+    if direct:
+        # Retain targets with at least three eligible hosts in both references.
+        supported = [set(halo._match_indices(targets, ref, calipers=CALIPERS)[0]) for ref in refs.values()]
+        common = targets.iloc[sorted(set.intersection(*supported))]
+        out["direct_targets"] = len(common)
+        for key, ref in refs.items():
+            matched = halo._matching(pd.concat([common, ref], ignore_index=True), calipers=CALIPERS)
+            out[key] = dict(fit=out[key], direct=matched)
+    return out
 
 
 def compare(cg_members, quartets, first, t, kpc):
@@ -184,7 +217,7 @@ def compare(cg_members, quartets, first, t, kpc):
                 a, b = [df[df.mass.ge(10) == high] for df in (selected, broad)]
                 row[side]["shift"] = halo._interval(halo._difference(
                     sm._diff(a, "Q", sm.COMBINED), sm._diff(b, "Q", sm.COMBINED)))
-                row[side]["direct_targets"] = len(halo._match_indices(a[a.cg == 1], a[a.cg == 0])[0])
+                row[side]["direct_targets"] = len(halo._match_indices(a[a.cg == 1], a[a.cg == 0], calipers=CALIPERS)[0])
             row["high"]["joint"] = _massive_early_types(selected)
             row["cg_hosts"] = selected.loc[selected.cg == 1, "host"].nunique()
             row["ordinary_hosts"] = selected.loc[selected.cg == 0, "host"].nunique()
@@ -192,25 +225,12 @@ def compare(cg_members, quartets, first, t, kpc):
                 radii = selected.loc[selected.cg == code].drop_duplicates("host").radius
                 row[label + "_median_aperture"] = 3 * radii.median() if key == "angular" else aperture
             result[veto][key] = row
-    # Fix the compact galaxies when changing the outer search radius.
-    # For the model-free comparison require the very same targets to have
-    # direct neighbours in at least three ordinary hosts in each reference.
     low = sample[sample.mass < 10]
-    angular = low.strict > 3 * low.radius
-    fixed = (low.radius <= APERTURES["r072"]) & (low.strict > APERTURES["r072"])
-    targets = low[low.cg.eq(1) & angular & fixed]
-    refs = {k: low[low.cg.eq(0) & ok] for k, ok in (("angular", angular), ("r072", fixed))}
-    supported = [set(halo._match_indices(targets, ref)[0]) for ref in refs.values()]
-    common = targets.iloc[sorted(set.intersection(*supported))]
-    result["common_low"] = dict(n=len(targets), events=int(targets.Q.sum()), direct_targets=len(common))
-    pairs = {}
-    for key, ref in refs.items():
-        frame = pd.concat([targets, ref], ignore_index=True)
-        pairs[key] = sm._diff(frame, "Q", sm.COMBINED)
-        result["common_low"][key] = dict(
-            fit=halo._interval(pairs[key]),
-            direct=halo._matching(pd.concat([common, ref], ignore_index=True)),
-        )
-    result["common_low"]["shift"] = halo._interval(halo._difference(pairs["angular"], pairs["r072"]))
+    high = sample[sample.mass >= 10]
+    result["common_low"] = _common_targets(low, "r072", "Q", direct=True)
+    result["common_r100"] = dict(
+        low=_common_targets(low, "r100", "Q"),
+        high=_common_targets(high.assign(joint=high.Q * high.E), "r100", "joint"),
+    )
     flags["cg"] = flags.index.isin(cg.host)
     return result, flags.reset_index()

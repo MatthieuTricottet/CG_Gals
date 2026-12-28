@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 import statsmodels.api as api
 
-from src.cores import group_weights as G, halo, parent_sample, stellar_mass as SM
+from src.cores import group_weights as G, halo, neighbourhood, parent_sample, stellar_mass as SM
 from src.cores.common import DATA, OUT
 
 
@@ -17,9 +17,18 @@ def completed():
 
 
 @pytest.fixture(scope="module")
-def parent():
-    t = pd.read_csv(OUT / "completed_parent.csv")
-    return t[t.classified].copy()
+def raw_parent():
+    return pd.read_csv(OUT / "completed_parent.csv")
+
+
+@pytest.fixture(scope="module")
+def parent(raw_parent):
+    return raw_parent[raw_parent.classified].copy()
+
+
+@pytest.fixture(scope="module")
+def parent_checks(raw_parent):
+    return G.parent_checks(raw_parent, calipers=parent_sample.CALIPERS)
 
 
 def _groups(sizes, cg, chance, rng, first=0):
@@ -48,14 +57,15 @@ def test_weights_only_matter_when_groups_differ_in_size():
     assert a == pytest.approx(b)
 
 
-def _per_group(v, outcome, more=()):
-    """Contrast in points with equal weight per group and its half-width, from statsmodels."""
-    cols = parent_sample.DISTANCE + list(more)
+def _per_group(v, outcome, more=(), *, terms=parent_sample.DISTANCE, weighted_population=None):
+    """Contrast and half-width from statsmodels, weighting one or both populations by group."""
+    cols = terms + list(more)
     x = (v[cols] - v[cols].mean()) / v[cols].std(ddof=0)
     X = np.column_stack([np.ones(len(v)), v.cg, x])
     w = 1 / v.groupby("host").host.transform("size").to_numpy(float)
-    fit = api.GLM(v[outcome].to_numpy(float), X, family=api.families.Binomial(), var_weights=w).fit(
-        cov_type="cluster", cov_kwds=dict(groups=np.unique(v.host, return_inverse=True)[1]), tol=1e-12)
+    if weighted_population is not None:
+        w[v.cg != weighted_population] = 1
+    fit = api.GLM(v[outcome].to_numpy(float), X, family=api.families.Binomial(), var_weights=w).fit(tol=1e-12)
     rows, share = X[v.cg == 1], w[v.cg == 1] / w[v.cg == 1].sum()
     p = {}
     for cg in (0, 1):
@@ -64,7 +74,12 @@ def _per_group(v, outcome, more=()):
         q = fit.predict(a)
         p[cg] = share @ q, (share * q * (1 - q)) @ a
     gradient = p[1][1] - p[0][1]
-    half = 1.959963984540054 * np.sqrt(gradient @ fit.cov_params() @ gradient)
+    # statsmodels does not fully support cov_type="cluster" with var_weights.
+    # Aggregate the weighted score of the fitted GLM by host before forming the variance.
+    influence = fit.model.score_obs(fit.params) @ np.linalg.solve(-fit.model.hessian(fit.params), gradient)
+    by_host = pd.Series(influence).groupby(v.host.to_numpy()).sum()
+    h, (n, k) = len(by_host), X.shape
+    half = 1.959963984540054 * np.linalg.norm(by_host) * np.sqrt(h / (h - 1) * (n - 1) / (n - k))
     return 100 * (p[1][0] - p[0][0]), 100 * half
 
 
@@ -74,6 +89,29 @@ def test_parent_contrasts_from_an_independent_fit(completed, parent, side, outco
     row = completed["parent_sample"]["weights"]["groups"]["distance"][name]
     assert row["estimate"] == pytest.approx(estimate, abs=1e-6)
     assert (row["high"] - row["low"]) / 2 == pytest.approx(half, rel=1e-4)
+
+
+@pytest.mark.parametrize("name, population", [("ordinary_only", 0), ("cg_only", 1)])
+@pytest.mark.parametrize("model, terms", [("radial", SM.KPC), ("distance", parent_sample.DISTANCE)])
+def test_parent_weight_one_population_at_a_time(parent, parent_checks, name, population, model, terms):
+    estimate, half = _per_group(parent[parent.mass >= 10], "joint", terms=terms, weighted_population=population)
+    row = parent_checks[name][model]
+    assert row["estimate"] == pytest.approx(estimate, abs=1e-6)
+    assert (row["high"] - row["low"]) / 2 == pytest.approx(half, rel=1e-4)
+
+
+def test_one_massive_companion_requires_all_classifications_on_both_sides(raw_parent, parent_checks):
+    missing = raw_parent.loc[~raw_parent.classified, "host"]
+    high = raw_parent[(raw_parent.mass >= 10) & ~raw_parent.host.isin(missing)]
+    single = high[high.groupby("host").host.transform("size") == 1]
+    a, b = single[single.cg == 1], single[single.cg == 0]
+    row = parent_checks["single_all_classified"]
+    for name, t in (("cg", a), ("ordinary", b)):
+        assert row[name] == dict(n=len(t), quenched_spirals=int(((t.Q == 1) & (t.E == 0)).sum()))
+    _, matches = neighbourhood.nearest_hosts(a, b, parent_sample.CALIPERS)
+    assert row["matched"] == (matches >= 3).sum() == 8
+    assert row["cg"] == dict(n=33, quenched_spirals=1)
+    assert row["ordinary"] == dict(n=103, quenched_spirals=26)
 
 
 def test_contrasts_without_single_companions_from_an_independent_fit(completed, parent):

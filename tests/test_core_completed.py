@@ -294,7 +294,49 @@ def test_common_apertures_and_paired_targets(results, satellites):
             assert joint["events"] == (part.Q * part.E).sum()
             # With the same cut on both sides, the neighbour distance hardly changes the excess.
             assert abs(joint["distance"]["estimate"] - joint["radial"]["estimate"]) < 1
-            assert min(joint[k]["estimate"] for k in ("radial", "distance", "direct")) > 10
+            assert min(joint[k]["estimate"] for k in ("radial", "distance")) > 10
+            assert joint["direct"]["estimate"] > 0
+
+
+def test_quartet_matching_requires_three_hosts_in_the_same_bgg_range():
+    from src.cores import halo, quartet_control
+
+    # All galaxies coincide in the four continuous variables. Only the
+    # main-range satellite has three distinct ordinary hosts in its range.
+    sample = pd.DataFrame(dict(
+        objid=np.arange(8), host=[-2, -1, 1, 2, 3, 4, 5, 5], cg=[1, 1] + [0] * 6,
+        extra=[0, 1, 0, 0, 0, 1, 1, 1], mass=10.4, zbg=0.03, halo=13.0, log_x=-0.5,
+        E=[1, 0, 0, 0, 0, 1, 1, 1], Q=1,
+    ))
+    a, b = sample.iloc[:2], sample.iloc[2:]
+    assert halo._match_indices(a, b)[0] == [0, 1]
+    keep, matches = halo._match_indices(a, b, calipers=quartet_control.CALIPERS)
+    assert keep == [0] and set(matches[0]) == {0, 1, 2}
+    fit = halo._matching(sample, calipers=quartet_control.CALIPERS)
+    assert fit["n"] == 1 and fit["control_hosts"] == 3
+    assert fit["E"]["estimate"] == pytest.approx(100.)
+
+
+def test_quartet_direct_matches_and_paired_aperture_shifts(results, satellites):
+    q = results["completed"]["common_quartets"]
+    # Separating the BGG ranges affects both the reported target counts and
+    # the bootstrap. The angular cut formerly admitted 80 targets at 3 mag.
+    rows = [q[cut][key]["high"] for cut in ("strict", "relaxed") for key in ("angular", "r072", "r100")]
+    assert [row["direct_targets"] for row in rows] == [69, 74, 56, 94, 82, 66]
+    assert rows[0]["joint"]["direct"] == pytest.approx(dict(estimate=8.274, low=-5.878, high=22.911), abs=.001)
+    assert [i for i, row in enumerate(rows) if row["joint"]["direct"]["low"] < 0] == [0, 5]
+    veto = pd.read_csv(OUT / "completed_quartet_vetoes.csv")
+    both = veto[veto.cg & (veto.radius <= 1) & (veto.strict > 1) & (veto.strict > 3 * veto.radius)]
+    targets = satellites[satellites.host.isin(both.host)]
+    for side, high, estimate, halfwidth in (("low", False, 7.176, 5.785), ("high", True, .227, 6.683)):
+        v = targets[targets.mass.ge(10) == high]
+        pair = q["common_r100"][side]
+        assert pair["n"] == len(v)
+        assert pair["events"] == ((v.Q * v.E).sum() if high else v.Q.sum())
+        shift = pair["shift"]
+        assert shift["estimate"] == pytest.approx(pair["angular"]["estimate"] - pair["r100"]["estimate"])
+        assert shift["estimate"] == pytest.approx(estimate, abs=.001)
+        assert (shift["high"] - shift["low"]) / 2 == pytest.approx(halfwidth, abs=.001)
 
 
 def test_veto_excludes_members_and_velocity_interlopers():

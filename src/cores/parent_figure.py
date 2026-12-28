@@ -16,7 +16,7 @@ ROWS = (
 
 def _figure(parent):
     """Keep the parent population between its two partitions, on common axes."""
-    fig = Figure(figsize=(7.08, 2.45))
+    fig = Figure(figsize=(7.08, 2.70))
     y = np.arange(len(ROWS))[::-1]
     samples = [parent[key] for key, _ in ROWS]
     panels = [
@@ -24,16 +24,17 @@ def _figure(parent):
         ("high", .690, r"(b) Quenched early types, $M_\star \geq 10^{10}\,\mathrm{M}_\odot$"),
     ]
     for side, left, title in panels:
-        ax = fig.add_axes([left, .19, .297, .615])
+        ax = fig.add_axes([left, .17, .297, .655])
         ax.set_title(title, fontsize=8.6, pad=5, x=.39)
-        ax.set(xlim=(-25, 25), xticks=[-20, -10, 0, 10, 20], ylim=(-.5, 4.5), yticks=[])
+        ax.set(xlim=(-24, 33), xticks=[-20, -10, 0, 10, 20, 30], ylim=(-.5, 4.5), yticks=[])
         ax.tick_params(axis="x", top=True, direction="in", length=2.6, pad=3, labelsize=8)
         ax.grid(axis="x", color=".88", lw=.45)
         ax.axvline(0, color=".32", lw=.85, zorder=2)
         rows = [sample[side] for sample in samples]
         for key, offset, marker, colour, fill, label in [
-            ("radial", .15, "s", ".38", "white", r"Without $D_\perp$"),
-            ("distance", -.15, "o", "#222222", "#222222", r"With $D_\perp$"),
+            ("without", .25, "^", ".62", "white", r"Neither $R$ nor $D_\perp$"),
+            ("radial", 0, "s", ".36", "white", r"$R$ only"),
+            ("distance", -.25, "o", "#222222", "#222222", r"$R$ and $D_\perp$"),
         ]:
             lo, values, hi = np.array([[row[key][k] for k in ("low", "estimate", "high")] for row in rows]).T
             ax.errorbar(values, y + offset, xerr=[values - lo, hi - values], label=label,
@@ -44,7 +45,7 @@ def _figure(parent):
                     ha="center", va="center")
         if side == "low":
             fig.legend(*ax.get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(.50, 1.02),
-                       ncol=2, frameon=False, handlelength=2.2, fontsize=8.5)
+                       ncol=3, frameon=False, handlelength=2.2, fontsize=8.5)
             for yi, (_, name), row in zip(y, ROWS, samples):
                 ax.text(-1.01, yi, name, transform=ax.get_yaxis_transform(), va="center")
                 ax.text(-.35, yi, str(row["cgs"]), transform=ax.get_yaxis_transform(), va="center", ha="center")

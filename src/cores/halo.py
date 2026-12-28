@@ -140,9 +140,9 @@ def _cell_quenching_rise(low, high):
                 excluded_by_radius=[sum(1 for i in excluded if i % 4 == r) for r in range(4)])
 
 
-def _match_indices(a, b):
+def _match_indices(a, b, *, calipers=CALIPERS):
     """Target and control positions meeting all calipers in at least three hosts."""
-    x, z = [frame[list(CALIPERS)].to_numpy(float) / list(CALIPERS.values()) for frame in (a, b)]
+    x, z = [frame[list(calipers)].to_numpy(float) / list(calipers.values()) for frame in (a, b)]
     candidates = cKDTree(z).query_ball_point(x, 1, p=np.inf)
     targets, sets = [], []
     hosts = b.host.to_numpy()
@@ -158,15 +158,15 @@ def _match_indices(a, b):
     return targets, sets
 
 
-def _matching(t):
+def _matching(t, *, calipers=CALIPERS):
     """Equal weight per target. Neighbours may be reused across targets."""
     a, b = t[t.cg == 1], t[t.cg == 0]
-    targets, sets = _match_indices(a, b)
+    targets, sets = _match_indices(a, b, calipers=calipers)
     a, b = a.iloc[targets], b.iloc[np.concatenate(sets)]
     sizes = np.array(list(map(len, sets)))
     idx = np.repeat(np.arange(len(a)), sizes)
     start = np.r_[0, sizes.cumsum()[:-1]]
-    cols = ["E", "Q", *CALIPERS]
+    cols = ["E", "Q", *calipers]
     target, ctrl = a[cols].to_numpy(), b[cols].to_numpy()
     delta = (target - np.add.reduceat(ctrl, start, axis=0) / sizes[:, None]).mean(0)
     ha, ia = np.unique(a.host, return_inverse=True)
@@ -182,7 +182,7 @@ def _matching(t):
         boot.append(100 * np.column_stack([d, d[:, 1] - d[:, 0]]))
     lo, hi = np.quantile(np.concatenate(boot), [.025, .975], axis=0)
     out = dict(n=len(a), hosts=len(ha), controls=b.objid.nunique(), control_hosts=len(hb),
-               balance=dict(zip(CALIPERS, delta[2:])))
+               balance=dict(zip(calipers, delta[2:])))
     for i, y in enumerate(("E", "Q", "Q_minus_E")):
         d = delta[i] if i < 2 else delta[1] - delta[0]
         out[y] = dict(estimate=100 * d, low=lo[i], high=hi[i])

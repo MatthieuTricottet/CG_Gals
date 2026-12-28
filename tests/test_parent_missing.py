@@ -103,13 +103,18 @@ def test_break_even_shifts_only_imputed_incomplete_logits(monkeypatch):
     def contrast(v, y, cols):
         assert v.index.tolist() == [1, 2, 3, 4]
         assert v.joint[1] == 0 and v.joint[4] == expit(-2)
-        return 100 * v.loc[v.incomplete, y].mean(), None
+        return 100 * v.loc[v.incomplete, y].mean(), pd.Series({-1: 3.0, 1: 20.0})
 
     monkeypatch.setattr(pm.SM, "_diff", contrast)
     # One fixed zero and two imputed values must average 50% over three cases.
     assert pm._threshold(t, 50.0) == pytest.approx(75.0)
     assert pm._threshold(t, 70.0) is None
     assert pm._threshold(t[~t.incomplete], 50.0) is None
+    # The influence of shared ordinary host 1 cancels, leaving a 3-4-5 norm.
+    scores = pd.Series({-2: 4.0, 1: 20.0})
+    upper = pm._threshold(t, 50.0, complete_scores=scores)
+    assert upper == pytest.approx(1.5 * (50.0 - 5.0 * pm.models.Z95))
+    assert pm._threshold(t, 1.0, complete_scores=scores) is None
     pd.testing.assert_frame_equal(t, original)
 
 
@@ -128,4 +133,9 @@ def test_parent_table_reproduces_the_catalogue_sensitivity():
         for key in ("all", "difference"):
             assert result[scenario][key] == pytest.approx(published["missing"][scenario][key], abs=1e-7)
     assert result["photo"]["threshold"] == pytest.approx(published["missing"]["photo"]["threshold"], abs=1e-7)
-    assert result["census"]["incomplete"]["probability"] < result["photo"]["threshold"] < 100
+    assert result["photo"]["upper_threshold"] == pytest.approx(61.89208, abs=1e-5)
+    assert result["census"]["incomplete"]["probability"] < result["photo"]["upper_threshold"]
+    assert result["photo"]["upper_threshold"] < result["photo"]["threshold"] < 100
+    for key, counts in (("complete", (84, 21)), ("incomplete", (29, 31))):
+        census = result["census"][key]
+        assert (census["classified_ge106"], census["added_ge106"]) == counts

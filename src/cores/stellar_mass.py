@@ -1010,7 +1010,11 @@ def _fraction_interval(y, hosts):
 
 
 def field_bins(sample, tag, first, sing, lim, log_ml=0.29, log_ml_p84=0.36, candidates=CANDIDATES):
-    """Keep the original two catalogues identifiable in the comparison to the field."""
+    """Quenched, early-type and joint fractions in bins of stellar mass, against ordinary groups and the field.
+
+    Keep the original two catalogues identifiable in the comparison to the field.
+    """
+    sample, sing = [frame.assign(joint=frame.Q * frame.E) for frame in (sample, sing)]
     tree = cKDTree(np.column_stack([sing.mass / 0.1, sing.z / 0.004]))
     assert not sample.objid.isin(sing.objid).any()
     a = sample[sample.cg == 1].reset_index(drop=True)
@@ -1038,7 +1042,7 @@ def field_bins(sample, tag, first, sing, lim, log_ml=0.29, log_ml_p84=0.36, cand
         redshift_p95=np.quantile(abs(a.zbg.to_numpy()[I] - sing.z.to_numpy()[idx]), 0.95),
     )
     influences = {}
-    for y in ["Q", "E"]:
+    for y in ["Q", "E", "joint"]:
         model, influences[y] = within_cg.ordinary_prediction(X, Z, b, y)
         a["p" + y] = model
         contrasts = {}

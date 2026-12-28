@@ -138,7 +138,20 @@ def check_sample_counts(tex: str) -> None:
             events = (u.Q * u.E if side == "high" else u.Q).sum()
             if (len(u), u.host.nunique(), events) != (row["n"], row["hosts"], row["events"]):
                 fail(f"incorrect denominator or count for {key} {side} in parent comparison")
+            if side == "high" and key in ("all", "complete", "incomplete"):
+                name = "parent" if key == "all" else key
+                if sample["radial_effect"][name]["n"] != len(u):
+                    fail(f"incorrect number of massive companions for the {name} radial comparison")
     high = classified[classified.mass >= 10]
+    mixed = classified[classified.groupby("host").Q.transform("nunique") == 2]
+    conditional = parent["trend"]["slopes"]["conditional"]
+    if (len(mixed), mixed.host.nunique()) != (conditional["n"], conditional["cgs"]):
+        fail("conditional fit must use only CGs with both active and quenched companions")
+    for key in ("low_Q", "high_Q", "high_joint"):
+        row = parent["factorial"][key]
+        v = classified[classified.mass < 10] if key == "low_Q" else high
+        if (len(v), v.host.nunique()) != (row["n"], row["hosts"]):
+            fail(f"{key}: selection and coverage comparison differs from the CG census")
     events, hosts = int((high.Q * high.E).sum()), high.host.nunique()
     if (f"{len(high)} massive companions in {hosts} of the {companions.host.nunique()} CGs, {events} meet both criteria"
             not in tex.partition(r"\abstract")[2].partition(r"\keywords")[0]):
@@ -219,6 +232,9 @@ def check_sample_counts(tex: str) -> None:
         count_row = f"{len(subset)} & {int(subset.Q.sum())} & {int((subset.Q * subset.E).sum())} & "
         if f"Radius only & {count_row}" not in headline or f"Radius and neighbour distance & {count_row}" not in headline:
             fail(f"{side}: combined denominators or joint counts differ from the satellite table")
+        key = "primary" if side == "high" else "primary_low"
+        if sample["radial_effect"][key]["n"] != len(subset) or f"Without radius & {count_row}" not in headline:
+            fail(f"{side}: satellite counts without radius differ from the satellite table")
         direct = sample["physical"]["pooled"][side]["direct"]
         support = direct["support"]
         if sum(support["host_counts"]) != len(subset) or support["host_counts"][-1] != direct["n"]:
@@ -351,14 +367,13 @@ def check_headline_traceability(tex: str) -> None:
     selected = stellar["selection"]
     if not (0 <= abstract.find(str(selected["total"])) < abstract.find(str(selected["published"]))):
         fail("abstract should introduce all CGs before the catalogue subset")
-    if f"all {outside['n_total_clean']} unflagged CGs" not in abstract:
-        fail("parent HMCG sample missing from abstract")
+    if f"all {outside['n_total_clean']} CGs" not in abstract or "lacking redshifts" not in abstract:
+        fail("parent HMCG sample or redshift flag missing from abstract")
     for side, outcome in (("low", "Q"), ("high", "joint")):
         direct = pooled[side]["direct"]
         for where in (abstract, headline, conclusions):
             expect_signed(pooled[side][outcome], f"primary sample, {side}, {outcome}", section=where)
-        for where in (abstract, headline):
-            expect_signed(direct[outcome]["after"], f"direct {side}, {outcome}", section=where)
+        expect_signed(direct[outcome]["after"], f"direct {side}, {outcome}", section=headline)
         for where in (abstract, scope, conclusions):
             expect_signed(parent["all"][side]["distance"], f"parent sample, {side}", section=where)
         for sample in ("pooled", "catalogue", "recovered"):
@@ -373,11 +388,34 @@ def check_headline_traceability(tex: str) -> None:
         for where in (abstract, scope, conclusions):
             expect_signed(parent[key]["high"]["distance"], f"massive joint, {key}", section=where)
 
-    # The massive quenched early types and their extension to the parent sample.
-    for where in (abstract, excess):
+    # Compare successive adjustments on the same massive satellites.
+    radius = stellar["radial_effect"]
+    free_rows = [part.partition(r"\\")[0].split(" & ") for part in headline.split("Without radius & ")[1:]]
+    if [len(row) for row in free_rows] != [6, 6]:
+        fail("missing or malformed row without radius in the main table")
+    else:
+        for name, row in zip(("primary", "primary_low"), free_rows):
+            for key, cell in zip(("without_Q", "without_E", "without"), row[3:]):
+                expect_signed(radius[name][key], f"{name} satellites, {key}", section=cell)
+    for where in (scope, conclusions):
+        for key in ("complete", "incomplete"):
+            expect_signed(radius[key]["radial"], f"massive joint at fixed radius, {key}", section=where)
+    for where in (abstract, excess, conclusions):
+        expect_signed(radius["primary"]["without"], "massive joint without radius", section=where)
         expect_signed(joint["high"]["radial"], "massive joint without neighbour distance", section=where)
+    for key, where in (("primary", excess), ("parent", scope)):
+        expect_signed(radius[key]["radius_shift"], f"paired change after fitting radius, {key}", section=where)
+        expect_signed(radius[key]["radius_after_neighbour"], f"radius after neighbour, {key}", section=models)
+        expect_signed(stellar["thresholds"][key]["ssfr"]["-11.0"], f"fixed sSFR, {key}", section=selection)
+    for key in ("parent", "complete", "incomplete", "incomplete_minus_complete"):
+        expect_signed(radius[key]["without"], f"massive joint without radius, {key}", section=scope)
+
+    # The massive quenched early types and their extension to the parent sample.
     for key in ("Q", "E", "joint"):
         expect_signed(pooled["high"][key], f"massive satellites, {key}", section=excess)
+    for where in (excess, conclusions):
+        expect_signed(physical["weights"]["groups"]["radial"]["joint"],
+                      "equal group weights at fixed radius", section=where)
     expect_signed(pooled["high"]["direct"]["joint"]["after"], "direct matching at high mass", section=excess)
     expect_signed(joint["missing"]["adverse"], "missing morphology, adverse case", section=excess)
     for where in (abstract, scope):
@@ -431,6 +469,10 @@ def check_headline_traceability(tex: str) -> None:
     for key in ("all", "left_out"):
         expect_signed(trend["halpha"][key], f"slope difference with weak Halpha, {key}", 2, missing)
     expect_signed(trend["slopes"]["centre_only"], "slope difference, only the brightest member missing", 2, models)
+    conditional = trend["slopes"]["conditional"]
+    expect_signed(conditional, "slope difference within CGs", 2, missing)
+    if f"{conditional['n']} companions in the {conditional['cgs']} CGs" not in missing:
+        fail("incorrect sample size for within-CG slope comparison")
     if trend["slopes"]["all"]["cgs"] != census[census.cg == 1].dropna(subset=["mass", "Q", "E", "ld"]).host.nunique():
         fail("the slope between CG companions uses other CGs than the parent table")
 
@@ -443,14 +485,24 @@ def check_headline_traceability(tex: str) -> None:
         for scheme in ("satellites", "groups"):
             for key, row in sample["weights"][scheme]["distance"].items():
                 expect_signed(row, f"weights, {name}, {scheme}, {key}", section=weights_table)
+            expect_signed(sample["weights"][scheme]["radial"]["E"], f"weights without D, {name}, {scheme}, E", section=weights_table)
         for model in ("radial", "distance"):
             expect_signed(sample["weights"]["groups"][model]["joint"], f"equal weight per group, {name}, {model}", section=surroundings)
     expect_signed(physical["weights"]["groups"]["distance"]["low_Q"], "low-mass deficit, equal weight per group", section=surroundings)
+    angular = stellar["common_quartets"]["strict"]["angular"]
+    expect_signed(angular["before"]["low"]["Q"], "same CGs before ordinary isolation", section=surroundings)
+    expect_signed(angular["low"]["shift"], "paired shift from ordinary isolation", section=surroundings)
+    for side in ("low", "high"):
+        shift = stellar["common_quartets"]["common_r100"][side]["shift"]
+        expect_signed(shift, f"same CGs with two isolation apertures, {side}", section=models)
+    for where in (surroundings, conclusions):
+        expect_signed(angular["low"]["Q"], "common angular isolation, low mass", section=where)
     for cut in ("strict", "relaxed"):
         for aperture, pair in stellar["common_quartets"][cut].items():
             for side in ("low", "high"):
                 expect_signed(pair[side]["Q"], f"common isolation cut, {cut}, {aperture}, {side}", section=veto)
             expect_signed(pair["high"]["joint"]["radial"], f"massive joint, common isolation cut, {cut}, {aperture}", section=veto)
+            expect_signed(pair["high"]["joint"]["direct"], f"matched quartets, {cut}, {aperture}", section=veto)
     for arm, y in (("low", "Q"), ("high", "Q"), ("high", "E")):
         expect_signed(stellar["isolation"]["isolated_hosts"][arm][y], f"isolated hosts, {arm}, {y}", section=contrasts)
 
@@ -459,7 +511,7 @@ def check_headline_traceability(tex: str) -> None:
         expect_signed(ladder[key], "early types, " + key, section=others)
     for arm in ("low", "high"):
         expect_signed(res["mass_split"][arm]["Q"], f"matched cores, {arm} mass", section=others)
-    expect_signed(physical["roles"]["catalogue"]["all"]["difference"], "satellite minus BGG", section=others)
+    expect_signed(physical["roles"]["catalogue"]["shared"]["difference"], "satellite minus BGG, shared hosts", section=others)
 
     # Discussion.
     for block in (joint["multinomial"], parent["classes"]):
@@ -467,6 +519,12 @@ def check_headline_traceability(tex: str) -> None:
             expect_signed(row, f"four classes, {key}", section=classes)
     for key in ("active_spiral", "quenched_spiral"):
         expect_signed(parent["classes"][key], f"parent sample, {key}", section=origin)
+    expect_signed(parent["spiral_difference"], "active minus quenched spiral contrasts", section=origin)
+    for sample in (joint, parent):
+        row = sample["early_types"]["association"]
+        if (rf"\({row['ratio']:.2f}\)" not in models or
+                rf"\({row['low']:.2f}\)--\({row['high']:.2f}\)" not in models):
+            fail("Q and E odds ratio or interval missing from the methods")
     for key in ("radial", "distance"):
         expect_signed(parent["early_types"][key], f"massive early types, {key}", section=origin)
     expect_signed(parent["surface_brightness"]["difference"], "massive joint by surface brightness", section=origin)
@@ -480,19 +538,53 @@ def check_headline_traceability(tex: str) -> None:
     expect_signed(parent["checks"]["measurement"]["colour"], "the same at fixed colour", section=coverage)
     expect_signed(parent["checks"]["centre_only"]["difference"], "only the brightest member missing", section=coverage)
     expect_signed(parent["missing"]["photo"]["difference"], "photometric sensitivity", section=coverage)
+    catalogue = section("tab:coverage", r"\end{table}")
+    for outcome, block in parent["factorial"].items():
+        for key, contrast in block["distance"]["contrasts"].items():
+            expect_signed(contrast, f"CG-only fit, {outcome}, {key}", section=catalogue)
+            if (outcome, key) in (("high_joint", "selection"), ("high_joint", "coverage")):
+                expect_signed(contrast, f"CG-only discussion, {outcome}, {key}", section=coverage)
+    expect_signed(parent["factorial"]["low_Q"]["distance"]["contrasts"]["selection"],
+                  "low-mass quenching, other minus primary CGs", section=deficit)
+    expect_signed(parent["factorial"]["high_joint"]["colour"]["contrasts"]["coverage"],
+                  "coverage at fixed colour and selection", section=catalogue)
+    photo = parent["missing"]["photo"]
+    if (rf"to \({photo['upper_threshold']:.0f}\%\) brings the upper" not in models or
+            rf"point estimate reaches zero at \({photo['threshold']:.0f}\%\)" not in models):
+        fail("photometric thresholds for the confidence limit and the point estimate are inconsistent")
+    ordinary = trend["ordinary"]
+    expect_signed(ordinary, "quenching slopes for ordinary groups with DR16 measurements", 2, coverage)
+    if not re.search(rf"\b{ordinary['hosts']} of (?:the )?{ordinary['total_hosts']}\b", coverage):
+        fail("ordinary host count with a Tempel neighbour absent from Lim missing from the discussion")
+    controls = census[census.cg.eq(0) & census.classified]
+    if (ordinary["total_hosts"], ordinary["total_satellites"]) != (controls.host.nunique(), len(controls)):
+        fail("ordinary quenching slopes do not use the classified parent controls")
+    bright = trend["brightness"]
+    expect_signed(bright["slope"], "quenching slopes excluding bright companions", 2, models)
+    for key in ("joint", "joint_change"):
+        expect_signed(bright[key], f"massive companions excluding bright galaxies, {key}", section=models)
+    for key in ("ordinary_only", "cg_only"):
+        fit = parent["weight_checks"][key]
+        expect_signed(fit["radial"], f"equal group weights, {key}, radius only", section=surroundings)
+        expect_signed(fit["distance"], f"equal group weights, {key}, including neighbour distance", section=models)
+    for key in ("base", "adjusted", "change"):
+        expect_signed(parent["density"]["low"][key], f"1 Mpc counts and dispersion, {key}", section=selection)
+    expect_signed(parent["density"]["le20"]["change"], "1 Mpc counts up to 20 galaxies", 2, selection)
     for key in ("without", "with"):
         expect_signed(stellar["radius"]["below_10.5"][key], f"quenching below 10.5, {key} radius", section=previous)
+    expect_signed(radius["primary"]["without_Q"], "massive quenching before radius", section=previous)
+    expect_signed(stellar["combined"]["high"]["Q"], "massive quenching after radius", section=previous)
     expect_signed(stellar["active_low"], "specific star-formation rate among low-mass star-forming satellites", 3, deficit)
     for arm in ("low", "high"):
         expect_signed(stellar["weak_halpha"][arm]["Q"], f"weak Halpha, {arm} mass", section=deficit)
     expect_signed(stellar["classes"]["Q_at_E"], "low-mass quenching at fixed GZ1 class", section=deficit)
     limit = stellar["magnitude_limit"]["completed"]["3.0"]["low"]
     expect_signed(limit["distance"], "low-mass contrast within 3.0 mag", section=deficit)
-    expect_signed(stellar["velocity"]["speed"], "velocity offset", 2, deficit)
-    expect_signed(stellar["referee_checks"]["bgg_conformity"]["change"], "change with the BGG properties", 2, deficit)
-    expect_signed(stellar["no_halo_kpc"]["low"], "low mass in kpc without halo mass", section=deficit)
 
     # Appendices.
+    expect_signed(stellar["velocity"]["speed"], "velocity offset", 2, appendix)
+    expect_signed(stellar["referee_checks"]["bgg_conformity"]["change"], "change with the BGG properties", 2, appendix)
+    expect_signed(stellar["no_halo_kpc"]["low"], "low mass in kpc without halo mass", section=appendix)
     for key in ("radial", "distance"):
         expect_signed(limit[key], f"low-mass contrast within 3.0 mag, {key}", section=selection)
     for key in ("only_multi", "not_multi"):
@@ -519,7 +611,6 @@ def check_headline_traceability(tex: str) -> None:
         expect_signed(membership["high"]["any"][y], f"host membership, high, {y}", section=appendix)
     for key in ("satellite", "bgg"):
         expect_signed(physical["roles"]["catalogue"]["all"][key], f"early types, {key}", section=appendix)
-    expect_signed(physical["roles"]["catalogue"]["shared"]["difference"], "satellite minus BGG, same CGs", section=appendix)
     hk = res["hickson"]
     for name in ("cg_whole", "cg_embedded", "cores"):
         if hk[name]["n"] < hk[name]["isolated"] or hk[name]["isolated"] < hk[name]["isolated_strict"]:

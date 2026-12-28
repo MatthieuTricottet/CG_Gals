@@ -6,6 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 import statsmodels.api as sm
+from scipy.special import expit
+from scipy.stats import norm
+from statsmodels.tools.numdiff import approx_fprime
 
 from src.cores import common, parent_trend as T, stellar_mass as SM
 from src.cores.common import OUT
@@ -64,6 +67,68 @@ def test_restricted_sets_follow_from_the_table(trend, raw, cg):
     only_centre = companions.groupby("host").apply(lambda v: v.in_lim.all() and not v.centre_in_lim.any(), include_groups=False)
     chosen = cg[cg.complete | cg.host.map(only_centre)]
     assert trend["slopes"]["centre_only"]["cgs"] == chosen.host.nunique()
+
+
+@pytest.fixture(scope="module")
+def brightness(raw):
+    results, _ = T.diagnostics(raw)
+    return results["brightness"]
+
+
+def test_missing_ssfr_is_not_a_census_of_missing_spectra(raw, brightness):
+    companions = raw[raw.cg == 1]
+    census = brightness["missing_ssfr"]
+    tempel = pd.read_csv(common.INPUTS / "tempel_lowz.csv.gz", usecols=["objid", "specobjid"], dtype="int64")
+    spectra = set(tempel.objid[tempel.specobjid > 0])
+    for key, counts in (("complete", (86, 86)), ("incomplete", (84, 50))):
+        ids = set(companions.objid[companions.Q.isna() & companions.complete.eq(key == "complete")])
+        assert (census[key]["n"], census[key]["with_specid"]) == (len(ids), len(ids & spectra)) == counts
+
+
+def _brightness_fit(v, key):
+    """Independent logit, numerical marginal-effect gradient and cluster scores for the paired intervals."""
+    m, lost = v.mass - 10.5, (~v.complete).astype(float)
+    x = pd.DataFrame(dict(one=1., lost=lost, m=m, m2=m**2, z=100 * v.zbg, r=v.log_r, bend=v.bend_r,
+                          extra=v.extra, d=v.ld, d2=v.ld**2))
+    if key == "slope":
+        x["interaction"] = lost * m
+        outcome = v.Q
+
+        def contrast(beta):
+            return beta[-1]
+    else:
+        outcome = v.Q * v.E
+        ref = x[v.complete]
+        left, right = ref.assign(lost=1.).to_numpy(), ref.to_numpy()
+
+        def contrast(beta):
+            return 100 * (expit(left @ beta) - expit(right @ beta)).mean()
+
+    model = sm.Logit(outcome, x)
+    beta = model.fit(disp=0).params.to_numpy()
+    grad = approx_fprime(beta, contrast, centered=True)
+    scores = pd.DataFrame(model.score_obs(beta)).groupby(v.host.to_numpy()).sum()
+    n, k = x.shape
+    h = len(scores)
+    influence = scores @ np.linalg.solve(-model.hessian(beta), grad)
+    return contrast(beta), influence * np.sqrt((n - 1) / (n - k) * h / (h - 1))
+
+
+@pytest.mark.parametrize("key", ["slope", "joint"])
+def test_excluding_bright_companions_uses_paired_host_errors(brightness, cg, key):
+    """The cut applies to the companion's HMCG r, preserving other members of the same CG."""
+    assert brightness["limit"] == 14.5
+    v = cg if key == "slope" else cg[cg.mass >= 10]
+    keep = common.hmcg_members().query("r0 >= 14.5").objid
+    subset = v[v.objid.isin(keep)]
+    assert (brightness[key]["n"], brightness[key]["cgs"]) == (len(subset), subset.host.nunique())
+    base, before = _brightness_fit(v, key)
+    estimate, after = _brightness_fit(subset, key)
+    for name, value, influence in ((key, estimate, after),
+                                   (key + "_change", estimate - base, after.subtract(before, fill_value=0))):
+        half = norm.ppf(.975) * np.linalg.norm(influence)
+        assert brightness[name]["estimate"] == pytest.approx(value, abs=1e-6)
+        assert (brightness[name]["low"], brightness[name]["high"]) == pytest.approx((value - half, value + half), abs=1e-5)
 
 
 def test_contrasts_repeat_the_published_joint_sets(trend, raw):

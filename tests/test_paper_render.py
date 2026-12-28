@@ -98,7 +98,7 @@ def test_template_renders_the_short_revision():
     assert abstract.count("\n  {") == 5
     physical = X["physical"]
     cat, pooled = physical["catalogue"], physical["pooled"]
-    for phrase in ("exploratory", "projected BGG distance", "outside the core", "early type"):
+    for phrase in ("exploratory", "projected distance from the BGG", "outside the core", "early type"):
         assert phrase in abstract
     assert f"{X['continuous']['n_cg']} satellites in {X['membership']['measured']} of the {X['selection']['total']}" in abstract
     assert f"{X['combined']['hosts']} ordinary groups" in abstract
@@ -111,7 +111,7 @@ def test_template_renders_the_short_revision():
     headline = main.split(r"\label{tab:q}")[1].split(r"\end{table*}")[0]
     for y, side in (("Q", "low"), ("joint", "high")):
         assert result(pooled[side][y]) in abstract
-        assert result(pooled[side]["direct"][y]["after"]) in abstract
+        assert result(pooled[side]["direct"][y]["after"]) in headline and "directly matched" not in abstract
         assert headline.index(result(pooled[side][y])) < headline.index(result(cat[side][y]))
     # The high-mass excess comes first, then its scope, then the low-mass contrast and its scope.
     parent = X["parent_sample"]
@@ -125,7 +125,8 @@ def test_template_renders_the_short_revision():
     assert (f"Among {high['n']} massive companions in {high['hosts']} of the {parent['all']['cgs']} CGs, "
             f"{high['events']} meet both criteria") in abstract
     assert "CGs with a member missing from the group catalogue" not in tex
-    assert f"all {parent['all']['cgs']} unflagged CGs" in abstract
+    assert f"all {parent['all']['cgs']} CGs" in abstract
+    assert "possible members lacking redshifts" in abstract and "unflagged" not in tex
     assert "account for about a quarter" not in tex
     assert "disappears only with the angular rule" not in tex
     # The class counts a formula as one word. The limit of the journal is 300.
@@ -133,7 +134,8 @@ def test_template_renders_the_short_revision():
     assert len(re.sub(r"\\[a-zA-Z,%]+", "", words).split()) <= 300
     assert result(X["active_low"], 3) in main
     assert "log odds" not in abstract
-    assert r"\subtitle{An excess of quenched early types among massive satellites}" in main
+    assert r"\subtitle{Projected radius and the excess of massive quenched early types}" in main
+    assert "Projected radius and the excess of massive quenched early types" in tex.split(r"\begin{document}")[0]
     cont = X["continuous"]
     assert interval(cont["beta"], cont["beta_low"], cont["beta_high"], 2) in tex
     assert "95\\% confidence intervals throughout" in abstract
@@ -145,7 +147,7 @@ def test_template_renders_the_short_revision():
     assert result(X["surface_brightness"]["all"]["individual"]) in appendix
     assert result(X["surface_brightness"]["all"]["collective"]) in appendix
     conformity = X["referee_checks"]["bgg_conformity"]["change"]
-    assert f"For the {conformity['n']} low-mass CG satellites whose BGG" in main and result(conformity, 2) in main
+    assert f"For the {conformity['n']} low-mass CG satellites whose BGG" in appendix and result(conformity, 2) in appendix
     assert f"excluding {X['selection']['excluded_hmcg_hosts']} hosts" in main
     assert r"\section*{Data availability}" in main
     assert "CDS/Zenodo" in main
@@ -158,7 +160,7 @@ def test_template_renders_the_short_revision():
     assert "standard error" not in tex
     # Table titles are short and have no final period. The details go to the notes.
     titles = re.findall(r"\\caption\{([^\n]*)\}\\label\{tab:", tex)
-    assert len(titles) == tex.count(r"\label{tab:") == 12
+    assert len(titles) == tex.count(r"\label{tab:") == 13
     assert all(len(title) <= 60 and not title.endswith(".") for title in titles)
 
 
@@ -221,10 +223,11 @@ def test_samples_and_sensitivity_rows():
         assert f"{row['events']}/{row['n']}" in table
         assert interval(row["field_d"], row["field_lo"], row["field_hi"]) in table
     wh = K["within_host"]
+    assert f"the {wh['hosts_with_both_memberships']} main-volume hosts" in main
     if wh["hosts_with_radial_overlap"] == 0:
-        assert f"do not overlap in any of the {wh['hosts_with_both_memberships']}" in main
+        assert "never overlap in projected radius" in main
     else:
-        assert f"only {wh['hosts_with_radial_overlap']} of the {wh['hosts_with_both_memberships']}" in main
+        assert f"overlap in projected radius in only {wh['hosts_with_radial_overlap']} hosts" in main
 
 
 def test_surroundings_lead_with_the_physical_distance():
@@ -239,19 +242,21 @@ def test_surroundings_lead_with_the_physical_distance():
     for key in ("cg", "ordinary"):
         assert rf"\({env['groups'][key]['median']:.0f}\)~kpc" in section
     assert f"for {pooled['low']['direct']['n']} of the {pooled['low']['n']} satellites" in section
-    assert section.index("The low-mass deficit is less secure") < section.index("Hickson's isolation criterion is angular")
+    assert section.index(result(pooled["low"]["direct"]["Q"]["after"])) < section.index("Hickson's isolation criterion is angular")
     joint = tex.split(r"\label{sec:joint}")[1].split(r"\subsection{")[0]
     assert all(result(term) in joint for term in (pooled["high"]["joint"], pooled["high"]["direct"]["joint"]["after"]))
     # The BGG test stays with the CGs matched in full, because few recovered BGGs have a class.
     roles = tex.split(r"\label{sec:mean}")[1].split(r"\section{Discussion}")[0]
     satellites = env["roles"]["catalogue"]["all"]
-    assert result(satellites["difference"]) in roles and satellites["difference"]["low"] < 0 < satellites["difference"]["high"]
+    shared = env["roles"]["catalogue"]["shared"]
+    assert result(shared["difference"]) in roles and shared["difference"]["low"] < 0 < shared["difference"]["high"]
+    assert f"{shared['cg']['common_hosts']} CGs matched in full" in roles
+    assert f"{shared['ordinary']['common_hosts']} ordinary groups" in roles
     closing = tex.split(r"\label{app:open}")[1]
     extra = env["roles"]["pooled"]["all"]["cg"]["bggs"] - satellites["cg"]["bggs"]
     assert f"Only {extra} of the {x['selection']['recovered']} recovered CGs have a classified BGG" in closing
     assert f"the {satellites['cg']['bggs']} usable BGGs" in closing
-    shared = env["roles"]["catalogue"]["shared"]
-    assert f"In the {shared['cg']['common_hosts']} CGs" in closing and result(shared["difference"]) in closing
+    assert result(shared["difference"]) not in closing  # Sect. 3.6 gives it
     conclusions = tex.split(r"\label{sec:conclusion}")[1].split(r"\section*{Data availability}")[0]
     formed = pooled["low"]["n"] - pooled["low"]["events"]
     assert f"{formed} of {pooled['low']['n']} satellites in the primary sample are forming stars" in conclusions
@@ -262,7 +267,7 @@ def test_surroundings_lead_with_the_physical_distance():
     assert f"Of the {row['n']} low-mass companions in the {u['n_left_out']} other CGs, {row['events']} are quenched" in scope
     for value in (row["distance"], parent["direct"], parent["incomplete_minus_complete"]["high"]):
         assert result(value) in scope
-    assert "We have not established why the primary sample and the other CGs differ" in scope
+    assert "denser environments" in scope and "remains uncertain" in scope
     selection = tex.split(r"\label{app:selection}")[1].split(r"\label{app:models}")[0]
     for value in u["same_dispersion"].values():
         assert result(value) in selection
@@ -288,11 +293,14 @@ def test_physical_discussion_and_projected_velocity_limits():
     tex, K = render()
     x = K["completed"]
     discussion = tex.split(r"\section{Discussion}")[1].split(r"\section{Conclusions}")[0]
+    checks = tex.split(r"\label{app:open}")[1]
+    for study in ("Mamon+10", "Peng+12", "Kauffmann+13"):
+        assert study in checks
     for study in (
         "Coenda+15", "Zandivarez+14", "Zandivarez+24", "Callen+26", "Zheng+22", "Montaguth2026NonIsolated",
-        "DiazGimenez+21", "Wetzel+13", "Mamon+10", "George+13", "Barnes89", "Mamon92", "Carollo+16",
+        "DiazGimenez+21", "Wetzel+13", "George+13", "Barnes89", "Mamon92", "Carollo+16",
         "Borthakur+10", "Cluver+13", "Alatalo+15", "Zucker+16", "Lisenfeld+17",
-        "vandenBosch+08", "Peng+12", "Kauffmann+13", "McGee+09", "DeLucia+12", "Donnari+21",
+        "vandenBosch+08", "McGee+09", "DeLucia+12", "Donnari+21",
     ):
         assert study in discussion
     for arm in ("low", "high"):
@@ -307,10 +315,12 @@ def test_physical_discussion_and_projected_velocity_limits():
     for row in (x["combined"]["visible"], x["combined"]["visible_p84"], light["individual"], light["collective"],
                 x["classes"]["Q_at_E"], x["referee_checks"]["bgg_conformity"]["with_both_bgg"], x["no_halo_kpc"]["low"]):
         assert row["high"] < 0
-    assert result(x["no_halo_kpc"]["low"]) in discussion
-    assert f"close to the {result(x['combined']['low']['Q'])} of our radial fit" in discussion
-    assert result(x["velocity"]["speed"], 2) in discussion
-    assert f"would have to make up a fraction {x['velocity']['interlopers']['field']:.2f} of the low-mass satellites" in discussion
+    assert result(x["no_halo_kpc"]["low"]) in checks
+    assert f"close to the {result(x['combined']['low']['Q'])} of our radial fit" in checks
+    assert result(x["velocity"]["speed"], 2) in checks
+    share = 100 * x["velocity"]["interlopers"]["field"]
+    assert rf"replacing \({share:.0f}\%\) of ordinary low-mass satellites with field galaxies" in checks
+    assert r"Appendix~\ref{app:open}" in discussion.split(r"\label{sec:deficit}")[1]
     assert "does not tell us how long a satellite has been in its group" in discussion
 
 
@@ -329,7 +339,7 @@ def test_counts_positions_and_effects_are_inserted_from_the_analysis():
     assert "Of the 997 CGs" in tex and "891 contain both" in tex and "the 862.1 expected" in tex
     assert tex.count(r"\(-46.7\pm15.1\)") == 5  # abstract, results, conclusions and both parent tables
     assert tex.count(r"\(-45.6\pm15.1\)") == 1  # the rise with stellar mass
-    assert tex.count(r"\(-7.31^{+2.18}_{-2.11}\)") == 1
+    assert tex.count(r"\(-7.31^{+2.18}_{-2.11}\)") == 2  # CG fit and comparison with ordinary groups
     assert tex.count(r"\(-88.3^{+12.2}_{-6.7}\)") == 2  # surroundings and contrast table
     assert "Above this mass 911 low-mass CG satellites remain" in tex
 
@@ -370,7 +380,7 @@ def test_rise_with_stellar_mass_depends_on_missing_members():
     # The text says that the rise appears only without missing members, and that the slopes differ among fully measured CGs.
     assert whole["change"]["low"] > 0 > lost["change"]["estimate"] and gap["change"]["high"] < 0
     assert all(row["high"] < 0 for row in trend["slopes"].values())
-    assert "We found this difference while exploring the data, and it needs confirmation on independent CGs" in section
+    assert "exploratory" in section and "confirmation in an independent sample" in section
     assert f"in the {trend['slopes']['measured']['cgs']} CGs where every companion" in section
     # With weak Halpha the slopes still differ in the parent sample, but no longer clearly in the other CGs.
     weak = trend["halpha"]
@@ -457,8 +467,9 @@ def test_table_cells_never_print_a_hyphen_for_a_minus_sign():
 def test_missing_satellites_needed_to_erase_the_deficit():
     tex, k = render()
     x = k["completed"]["unmeasured"]
-    main, appendix = tex.split(r"\begin{appendix}")
-    assert f"It would take {x['to_close_distance']} additional low-mass satellites" in main
+    appendix = tex.split(r"\label{app:selection}")[1].split(r"\label{app:models}")[0]
+    assert f"places {x['low_mass']} of the missing cases" in appendix
+    assert x["low_mass"] < x["to_close_distance"] < x["to_close"]
     assert f"It would take {x['to_close']} additional low-mass galaxies" in appendix
     assert f"or {x['to_close_distance']} after adjustment" in appendix
 
@@ -486,12 +497,12 @@ def test_parent_scope_and_catalogue_completeness():
     check, photo = x["checks"], x["missing"]["photo"]
     # A shortage of red galaxies does not account for the difference.
     assert result(x["same_composition"]["free"]) in discussion and result(check["measurement"]["colour"]) in discussion
-    assert check["measurement"]["colour"]["high"] < 0 and "Nor do these CGs simply contain fewer red galaxies" in discussion
+    assert check["measurement"]["colour"]["high"] < 0 and r"At fixed \(g-r\)" in discussion
     assert result(check["centre_only"]["difference"]) in discussion and result(photo["difference"]) in discussion
     for key in ("complete", "incomplete"):
         c = x["missing"]["census"][key]
-        assert f"{c['missing_q']} of {c['n']}" in discussion
-    assert "We cannot yet separate the two explanations" in discussion
+        assert f"{c['missing_q']} of {c['n']}" in tex.split(r"\paragraph{Missing measurements")[1].split(r"\paragraph{")[0]
+    assert "selection and intrinsic population differences remain uncertain" in discussion
     # Quenching rises with stellar mass in both sets of CGs, more slowly in those with missing members.
     bins = pd.DataFrame(x["trend"]["bins"]).assign(low=lambda b: b.bin.isin(["<9.7", "9.7–10.0"]))
     share = bins.groupby(["sample", "low"])[["events", "n"]].sum().eval("events / n").unstack()
@@ -534,7 +545,72 @@ def test_interpretation_follows_the_four_classes():
         assert row["low"] < 0 and result(row) in abstract and result(row) in section
     conclusions = tex.split(r"\label{sec:conclusion}")[1].split(r"\section*{Data availability}")[0]
     assert "Quenched spirals show no excess." in conclusions
-    assert "hide part of it unless we account for the neighbour distance or give every group the same weight" in conclusions
+    assert "rich groups" in conclusions.lower() and "equal weight to each group" in conclusions
+
+
+def test_three_adjustments_follow_the_same_massive_satellites():
+    tex, k = render()
+    x = k["completed"]
+    a = x["radial_effect"]
+    abstract = tex.split(r"\abstract")[1].split(r"\keywords")[0]
+    headline = tex.split(r"\label{tab:q}")[1].split(r"\end{table*}")[0]
+    scope = tex.split(r"\label{sec:visibility}")[1].split(r"\subsection")[0]
+    conclusions = tex.split(r"\label{sec:conclusion}")[1].split(r"\section*")[0]
+    primary = a["primary"]
+    stages = ("without", "radial", "distance")
+    for text in (abstract, headline, conclusions):
+        pos = [text.index(result(primary[model])) for model in stages]
+        assert pos == sorted(pos)
+    for text in (abstract, scope):
+        pos = [text.index(result(a["parent"][model])) for model in stages]
+        assert pos == sorted(pos)
+    rows = [re.split(r"\s*&\s*", line) for line in headline.splitlines() if " & " in line][1:4]
+    assert [row[1] for row in rows] == ["Without radius", "Radius only", "Radius and neighbour distance"]
+    assert all(row[2:5] == rows[0][2:5] for row in rows) and int(rows[0][2]) == primary["n"]
+    assert [cell.rstrip("\\") for cell in rows[0][-3:]] == [
+        result(primary[key]) for key in ("without_Q", "without_E", "without")]
+    for key in ("primary", "parent"):
+        assert 0.4 < a[key]["radial"]["estimate"] / a[key]["without"]["estimate"] < 0.6
+        assert a[key]["radius_shift"]["high"] < 0
+    # The same row at low mass, where radius and neighbour distance do not explain any excess.
+    low = a["primary_low"]
+    rows = [re.split(r"\s*&\s*", line) for line in headline.splitlines() if "& Without radius &" in line]
+    assert [row[0] for row in rows] == ["High", "Low"] and int(rows[1][2]) == low["n"]
+    assert [cell.rstrip("\\") for cell in rows[1][-3:]] == [result(low[key]) for key in ("without_Q", "without_E", "without")]
+    assert low["without_Q"]["estimate"] == pytest.approx(x["radius"]["below_10"]["without"]["estimate"])
+    # About two thirds with both distances. The coverage gap already exists before either adjustment.
+    assert all(0.6 < a[key]["distance"]["estimate"] / a[key]["without"]["estimate"] < 0.72 for key in ("primary", "parent"))
+    assert "about two thirds of its value before we include either distance" in tex.split(r"\label{sec:joint}")[1].split(r"\subsection")[0]
+    whole, lost = a["complete"]["radial"], a["incomplete"]["radial"]
+    assert whole["low"] > 0 > lost["estimate"] and lost["high"] > 0
+    assert a["incomplete_minus_complete"]["radial"]["high"] < 0
+    for text in (scope, conclusions):
+        assert text.index(result(whole)) < text.index(result(lost)) < text.index(result(a["complete"]["distance"]))
+    for text in (abstract, conclusions):
+        assert "roughly halves the" in text and "The rest is detected only" not in text
+    assert "the excess is larger in CGs with all members identified" in abstract
+    complete = x["parent_sample"]["complete"]
+    assert f"a larger excess in the {complete['cgs']} CGs with all members identified" in conclusions
+    gap = a["incomplete_minus_complete"]
+    assert gap["without"]["high"] < 0 and result(gap["without"]) in scope
+    assert all(gap[key]["low"] < 0 < gap[key]["high"] for key in ("radius_shift", "distance_shift"))
+    assert all(result(gap[key]) not in scope for key in ("radius_shift", "distance_shift"))
+    assert all(result(a[key]["radius_after_neighbour"]) in tex for key in ("primary", "parent"))
+
+
+def test_new_comparisons_are_inserted_from_the_pipeline():
+    def change(k):
+        x = k["completed"]
+        x["radial_effect"]["primary"]["without"].update(estimate=37.8, low=21.5, high=54.1)
+        x["radial_effect"]["parent"]["radius_shift"].update(estimate=-24.7, low=-40.2, high=-9.2)
+        x["parent_sample"]["trend"]["ordinary"].update(estimate=2.79, low=2.08, high=3.50)
+        x["common_quartets"]["strict"]["angular"]["low"]["Q"].update(estimate=21.6, low=12.4, high=30.8)
+
+    text, _ = render(change)
+    assert text.count(r"\(+37.8\pm16.3\)") == 4  # Abstract, Sect. 3.1, Table 2 and conclusions
+    assert r"\(-24.7\pm15.5\)" in text.split(r"\label{sec:visibility}")[1].split(r"\subsection")[0]
+    assert r"\(+2.79\pm0.71\)" in text.split(r"\label{sec:coverage}")[1].split(r"\subsection")[0]
+    assert text.count(r"\(+21.6\pm9.2\)") == 3  # Sect. 3.5, conclusions and Table B.8
 
 
 def test_weight_of_rich_groups_is_reported_in_both_directions():
@@ -559,9 +635,9 @@ def test_weight_of_rich_groups_is_reported_in_both_directions():
     assert f"With equal weight per group it is {result(groups['E_at_fixed_Q'])}, mostly because of CGs with a single" in origin
     assert single["quenched_spirals"] == 1 and single["cgs"] == single["satellites"]
     assert (f"only one of {single['satellites']} is a quenched spiral, against {hosts['single']['quenched_spirals']} of "
-            f"{hosts['single']['satellites']} in ordinary groups with a single one") in origin
+            f"{hosts['single']['satellites']} in ordinary groups") in origin
     table = appendix.split(r"\label{tab:weights}")[1].split(r"\end{table}")[0]
-    rows = [("radial", "joint"), ("distance", "joint"), ("distance", "Q"), ("distance", "E"), ("distance", "E_at_fixed_Q"),
+    rows = [("radial", "joint"), ("radial", "E"), ("distance", "joint"), ("distance", "Q"), ("distance", "E"), ("distance", "E_at_fixed_Q"),
             ("distance", "quenched_spiral"), ("radial", "low_Q"), ("distance", "low_Q"), ("distance", "Q_change")]
     for model, key in rows:
         cells = " & ".join(result(s["weights"][w][model][key]) for s in (env, parent) for w in ("satellites", "groups"))
@@ -572,10 +648,75 @@ def test_weight_of_rich_groups_is_reported_in_both_directions():
     assert f"provide {hosts['satellites']} of the {hosts['controls']} controls" in appendix
 
 
+def test_parent_selection_checks_are_in_the_relevant_sections():
+    tex, k = render()
+    x = k["completed"]
+    parent = x["parent_sample"]
+    main, appendix = tex.split(r"\begin{appendix}")
+    intro = main.split(r"\label{sec:joint}")[1].split(r"\subsection{")[0]
+    assert result(x["physical"]["weights"]["groups"]["radial"]["joint"]) in intro
+    surroundings = main.split(r"\label{sec:isolation}")[1].split(r"\subsection{")[0]
+    models = appendix.split(r"\label{app:models}")[1].split(r"\label{app:open}")[0]
+    weights = parent["weight_checks"]
+    for arm in ("ordinary_only", "cg_only"):
+        assert result(weights[arm]["radial"]) in surroundings
+        assert result(weights[arm]["distance"]) in models
+    origin = main.split(r"\label{sec:origin}")[1].split(r"\subsection{")[0]
+    # Few of the CGs with one massive companion have direct matches, so the text leaves this restriction out.
+    assert weights["single_all_classified"]["matched"] == 8 and "Restricting the parent comparison" not in origin
+    coverage = main.split(r"\label{sec:coverage}")[1].split(r"\subsection{")[0]
+    bright = parent["trend"]["brightness"]
+    # Sect. 4.2 states the outcome without bright companions. The numbers are in the appendix.
+    missing = models.split(r"\paragraph{Missing measurements")[1].split(r"\paragraph{")[0]
+    assert all(f"r={bright['limit']:.1f}" in text for text in (coverage, missing))
+    assert "leaves the difference in quenching slopes almost unchanged" in coverage
+    assert result(bright["slope"], 2) in missing and result(bright["slope"], 2) not in coverage
+    assert all(result(bright[key]) in missing for key in ("joint", "joint_change"))
+    assert bright["slope"]["high"] < 0 and bright["slope_change"]["low"] < 0 < bright["slope_change"]["high"]
+    assert "becomes smaller, with an interval that includes zero" in coverage
+    assert bright["joint"]["estimate"] < 0 < min(bright["joint"]["high"], bright["joint_change"]["estimate"])
+    spec = bright["missing_ssfr"]
+    assert f"{spec['incomplete']['with_specid']} and {spec['complete']['with_specid']}, respectively" in missing
+    # The low-mass contrast between the two selections belongs with the low-mass deficit.
+    selected = parent["factorial"]["low_Q"]["distance"]["contrasts"]["selection"]
+    deficit = main.split(r"\label{sec:deficit}")[1].split(r"\section{Conclusions}")[0]
+    assert selected["low"] > 0 and result(selected) in deficit and result(selected) not in coverage
+    den = parent["density"]
+    selection = appendix.split(r"\label{app:models}")[0]
+    assert all(result(den["low"][key]) in selection for key in ("base", "adjusted", "change"))
+    assert result(den["le20"]["change"], 2) in selection
+    assert den["gt40"]["n_selected"] == 0 and den["low"]["change"]["low"] < 0 < den["low"]["change"]["high"]
+    overlap = parent["primary_overlap"]
+    note = models.split(r"\label{tab:parent}")[1].split(r"\end{table*}")[0]
+    assert f"{overlap['absent_dr16']} are absent" in note
+    assert overlap["became_centre"] == 2 and "two others" in note
+    assert overlap["became_companion"] == 1 and "one former BGG" in note
+
+
+def test_paired_estimates_and_new_counts_follow_changes_in_the_results():
+    def change(k):
+        x = k["completed"]
+        x["physical"]["roles"]["catalogue"]["shared"]["difference"].update(estimate=36.7, low=23., high=50.4)
+        p = x["parent_sample"]
+        p["primary_overlap"]["absent_dr16"] = 19
+        p["trend"]["brightness"]["slope"].update(estimate=-9.04, low=-10.26, high=-7.82)
+        p["density"]["low"]["change"].update(estimate=-41.3, low=-56.4, high=-26.2)
+        p["weight_checks"]["ordinary_only"]["radial"].update(estimate=26.2, low=21.1, high=31.3)
+
+    tex, _ = render(change)
+    assert tex.count(r"\(+36.7\pm13.7\)") == 1  # Sect. 3.6
+    assert "19 are absent from our uniform DR16 extract" in tex
+    assert all(value in tex for value in (r"\(-9.04\pm1.22\)", r"\(-41.3\pm15.1\)", r"\(+26.2\pm5.1\)"))
+
+
 def test_methods_present_both_comparisons():
     tex, _ = render()
     methods = tex.split(r"\label{sec:stats}")[1].split(r"\section{Results}")[0]
     assert r"\emph{Direct matching}" in methods and "three to ten different ordinary hosts" in methods
+    assert r"We added \(D_\perp\) after extending the sample" in methods and "exploratory" in methods
+    assert "isolation from bright neighbours" in methods
+    assert "Mamon92" not in tex.split(r"\section{Introduction}")[1].split(r"\section{Samples")[0]
+    assert r"\titlerunning{Quenched early types in compact groups}" in tex
 
 
 def test_each_sample_keeps_one_name():
@@ -611,16 +752,40 @@ def test_catalogue_checks_are_rendered_from_results():
     def change(k):
         p = k["completed"]["parent_sample"]
         p["checks"]["centre_only"]["difference"].update(estimate=43.7, low=41.2, high=51.0)
-        p["missing"]["photo"].update(threshold=67.8)
+        p["missing"]["photo"].update(threshold=67.8, upper_threshold=56.7)
         p["calipers"]["M_BGG"] = 0.7
 
     tex, _ = render(change)
     assert tex.count(r"\(+43.7^{+7.3}_{-2.5}\)") == 2  # discussion and table
-    assert r"to \(68\%\)" in tex
+    assert r"to \(57\%\) brings the upper 95\% confidence limit" in tex
+    assert r"The point estimate reaches zero at \(68\%\)" in tex
     assert "0.7~mag in the absolute magnitude" in tex
 
 
-def test_gas_removal_is_excluded_only_under_its_conditions():
+def test_cg_only_contrasts_and_conditional_slope_follow_the_fit():
+    def change(k):
+        x = k["completed"]["parent_sample"]
+        x["factorial"]["high_joint"]["distance"]["contrasts"]["coverage"].update(
+            estimate=-33.3, low=-40.4, high=-26.2)
+        x["trend"]["slopes"]["conditional"].update(estimate=-1.42, low=-2.51, high=-.33)
+
+    tex, k = render(change)
+    parent = k["completed"]["parent_sample"]
+    table = tex.split(r"\label{tab:coverage}")[1].split(r"\end{table}")[0]
+    for label in ("selection", "coverage", "interaction"):
+        estimates = [parent["factorial"][key]["distance"]["contrasts"][label]
+                     for key in ("low_Q", "high_Q", "high_joint")]
+        assert label.capitalize() + " & " + " & ".join(map(result, estimates)) in table
+    assert result(parent["factorial"]["high_joint"]["colour"]["contrasts"]["coverage"]) in table
+    assert tex.count(r"\(-33.3\pm7.1\)") == 2  # discussion and table
+    section = tex.split(r"\label{sec:missing}")[1].split(r"\subsection")[0]
+    row = parent["trend"]["slopes"]["conditional"]
+    assert result(row, 2) in section and f"{row['n']} companions in the {row['cgs']} CGs" in section
+    assert "conditional logistic regression" in tex
+    assert "Open triangles" in tex and "open squares" in tex and "filled circles" in tex
+
+
+def test_morphological_association_and_disc_fading_are_distinguished():
     tex, k = render()
     x = k["completed"]
     parent = x["parent_sample"]
@@ -628,13 +793,29 @@ def test_gas_removal_is_excluded_only_under_its_conditions():
     abstract = main.split(r"\abstract")[1].split(r"\keywords")[0]
     origin = main.split(r"\label{sec:origin}")[1].split(r"\subsection{")[0]
     conclusions = main.split(r"\label{sec:conclusion}")[1].split(r"\section*{Data availability}")[0]
-    # At fixed visual class the fraction of early types cannot rise. It does, but only with the neighbour distance.
+    # The marginal early-type fraction is sensitive to adjustment and weighting.
     early = parent["early_types"]
-    assert result(early["distance"]) in origin and result(early["radial"]) in origin
+    assert f"{result(early['distance'])} points at fixed neighbour distance" in origin
+    assert rf"{result(early['radial'])} points when we omit \(D_\perp\)" in origin
     assert early["distance"]["low"] > 0 > early["radial"]["low"]
-    assert "This argument relies on the neighbour distance" in origin
-    assert "every galaxy kept its visual class" in origin and "included more early types from the start" in origin
-    assert "Gas removal" not in abstract and "unless faded spirals are mistaken for them" in conclusions
+    # With equal weight per group it rises without that distance too, so the argument rests on the role of rich groups.
+    group = parent["weights"]["groups"]["radial"]["E"]
+    assert group["low"] > 0 and f"With equal weight per group it is {result(group)} points even without" in origin
+    pooled = x["physical"]["pooled"]["high"]["E"]
+    fixed = x["combined"]["high"]["E"]
+    assert pooled["low"] > 0 > fixed["low"] and x["physical"]["weights"]["groups"]["radial"]["E"]["low"] > 0
+    assert "Gas stripping" not in abstract and "mistaken for early types" not in tex
+    assert "disc fading" in origin and "disc fading" in conclusions and "early types at infall" in origin
+    assert "differences already present at infall" in conclusions
+    assert "no clear evidence that quenching and morphology are more closely associated" in origin
+    for block in (x["joint"], parent):
+        interaction = block["early_types"]["association"]
+        assert interaction["low"] < 1 < interaction["high"]
+        appendix = tex.split(r"\label{app:models}")[1]
+        assert rf"\({interaction['ratio']:.2f}\)" in appendix
+        assert rf"\({interaction['low']:.2f}\)--\({interaction['high']:.2f}\)" in appendix
+    delta = parent["spiral_difference"]
+    assert delta["low"] < 0 < delta["high"] and result(delta) in origin
     # No sign of a younger age, in the 4000 A break or in the colour.
     assert result(x["physical"]["dn4000"], 3) in origin and result(parent["colour"], 3) in origin
     assert all(row["low"] < 0 < row["high"] for row in (x["physical"]["dn4000"], parent["colour"]))
@@ -657,6 +838,30 @@ def test_massive_excess_with_other_morphologies_and_a_common_isolation_cut():
     assert len(rows) == 6 and all(result(row) in table for row in rows) and "The models omit" in table
     free = [row["estimate"] for row in rows]
     assert rf"between \({min(free):+.1f}\) and \({max(free):+.1f}\) points" in surroundings
+    # Regression and matching have different samples and intervals on the very same six rows.
+    conclusions = main.split(r"\label{sec:conclusion}")[1].split(r"\section*{Data availability}")[0]
+    assert sum(row["low"] < 0 for row in rows) == 1
+    matched = [x["common_quartets"][cut][key]["high"] for cut in ("strict", "relaxed")
+               for key in ("angular", "r072", "r100")]
+    direct = [row["joint"]["direct"] for row in matched]
+    assert [i for i, row in enumerate(direct) if row["low"] < 0 < row["high"]] == [0, 5]
+    assert all(result(row) in table for row in direct)
+    assert "keeps the two BGG luminosity ranges separate" in table
+    match_panel = table.split("Direct matching of massive satellites")[1]
+    for row in matched:
+        assert str(row["direct_targets"]) in match_panel
+    low = {key: [x["common_quartets"][cut][key]["low"]["Q"] for cut in ("strict", "relaxed")] for key in ("angular", "r072", "r100")}
+    fixed = low["r072"] + low["r100"]
+    assert all(row["low"] < 0 < row["high"] for row in fixed + low["angular"])
+    assert max(row["estimate"] for row in fixed) < -5 < min(row["estimate"] for row in low["angular"])
+    span = rf"between \({min(row['estimate'] for row in fixed):+.1f}\) and \({max(row['estimate'] for row in fixed):+.1f}\)"
+    assert span in surroundings and result(low["angular"][0]) in conclusions
+    angular = x["common_quartets"]["strict"]["angular"]
+    assert all(result(v) in surroundings for v in (angular["before"]["low"]["Q"], angular["low"]["Q"], angular["low"]["shift"]))
+    for key in ("cg", "ordinary"):
+        assert rf"{angular[key + '_median_aperture']:.2f}\,r_" in surroundings
+    for side in ("low", "high"):
+        assert result(x["common_quartets"]["common_r100"][side]["shift"]) in appendix
 
 
 def test_next_neighbour_of_ordinary_satellites():
@@ -667,3 +872,23 @@ def test_next_neighbour_of_ordinary_satellites():
     assert f"{env['self_count']} of the {env['pooled']['low']['controls']} low-mass ordinary satellites" in appendix
     assert f"{env['self_count_high']} of the {env['pooled']['high']['controls']} massive ones" in appendix
     assert all(result(row) in appendix for row in (env["leave"], env["leave_high"], x["parent_sample"]["next_neighbour"]["high"]))
+
+
+def test_mass_figure_shows_the_class_of_the_subtitle():
+    """Fig. 3b holds the quenched early types, whose residuals the text describes at fixed radius."""
+    tex, k = render()
+    main = tex.split(r"\begin{appendix}")[0]
+    bins = pd.read_csv(Path(co.OUTPUT_PATH) / "cores" / "completed_mass_field.csv")
+    bins = bins[bins["sample"].eq("both")].set_index(["outcome", "bin"])
+    joint = bins.loc["joint"]
+    assert (joint.n == bins.loc["Q"].n).all() and (joint.events <= bins.loc["Q"].events).all()
+    assert joint.loc["high", "events"] == k["completed"]["physical"]["pooled"]["high"]["joint_count"]
+    massive = joint.loc[["10.0–10.3", "10.3–10.6", "≥10.6"]]
+    assert (massive.ordinary_d > 0).all() and (massive.ordinary_lo < 0).all()
+    section = main.split(r"\label{sec:missing}")[1].split(r"\subsection")[0]
+    assert "in all three bins above" in section and "each interval includes zero (Fig.~\\ref{fig:mass_field}b)" in section
+    assert r"quenched early types \textit{(b)} versus stellar mass" in main
+    # Studies quoted with the sign and the range of masses that they report.
+    previous = main.split(r"\label{sec:previous}")[1].split(r"\subsection")[0]
+    assert "found higher fractions of quenched galaxies and of early types in non-isolated CGs" in previous
+    assert "mainly for low-mass galaxies in CGs with short crossing times" in previous

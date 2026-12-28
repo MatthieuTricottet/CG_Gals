@@ -442,7 +442,7 @@ def fig_mass_field(res, *, by_match=False):
     else:
         data = pd.read_csv(OUT / f"{SAMPLE}mass_field.csv")
         data = data[~data.bin.isin(["low", "high"])]
-        panels = [("both", "Q", "(a) Quenched"), ("both", "E", "(b) Early type")]
+        panels = [("both", "Q", "(a) Quenched"), ("both", "joint", "(b) Quenched early type")]
     m_vis = (4.68 - res["meta"]["m_lim"] - 3.0) / 2.5 + res["completed"]["log_ml"]
     red, blue, grey = STYLE["CG"]["colour"], STYLE["broad4"]["colour"], "0.33"
     with plt.rc_context({"savefig.bbox": "standard", "axes.labelsize": 9.2,
@@ -479,10 +479,13 @@ def fig_mass_field(res, *, by_match=False):
             rx.set_xlabel(r"$\log(M_\star/{\rm M}_\odot)$", labelpad=3)
         axes[0, 0].set(ylim=(0, 112), yticks=range(0, 101, 20), ylabel="Quenched fraction (%)" if by_match else "Fraction of galaxies (%)")
         axes[1, 0].set(ylim=(-42, 42) if by_match else (-37, 34), yticks=[-20, 0, 20], ylabel=r"$\Delta$ (pts)")
-        axes[0, 0].text(9.26, 87, "Compact groups", color=red, fontsize=8.2)
-        axes[0, 0].text(9.26, 69, "Ordinary group model", color=blue, fontsize=8.2)
+        # Keep the labels clear of the curves and of the vertical lines.
+        labels = [("Compact groups", red), ("Ordinary group model", blue)]
+        left, top, step = (9.26, 87, 18) if by_match else (10.09, 22, 8.5)
         if not by_match:
-            axes[0, 0].text(10.58, 43, "Field", color=grey, fontsize=8.6)
+            labels.append(("Field", grey))
+        for i, (label, colour) in enumerate(labels):
+            axes[0, 0].text(left, top - i * step, label, color=colour, fontsize=8.2)
         filename = "missing" if by_match else "mass_field"
         fig.savefig(FIGURES / f"fig_cores_{filename}.pdf", metadata={"CreationDate": None})
         plt.close(fig)

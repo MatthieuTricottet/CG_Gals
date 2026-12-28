@@ -6,12 +6,15 @@ The slopes compare CG companions with one another, without any ordinary satellit
 
 import numpy as np
 import pandas as pd
+from scipy.special import expit
 
-from . import halo as H, models as M, parent_missing, stellar_mass as SM
+from . import halo as H, models as M, parent_missing, quartet_control, stellar_mass as SM
+from .common import hmcg_members
 from .within_cg import ordinary_prediction
 
 DISTANCE = parent_missing.TERMS
 SETS = ("complete", "incomplete")
+BRIGHT = 14.5  # Apparent HMCG r magnitude of the companion, not the brightest member.
 
 
 def _design(t):
@@ -60,12 +63,54 @@ def _contrasts(t):
     return out
 
 
+def _slope_score(companions):
+    """Mass interaction as in models.mass_interaction, retaining the influence of each CG for paired changes."""
+    v = companions.assign(cg=(~companions.complete).astype(float), sat=1, mass_offset=companions.mass - 10)
+    d = M.Design(v, "Q", DISTANCE, slope="mass_offset")
+    beta = M.glm(d.X, d.yv, d.w)
+    p = expit(d.X @ beta)
+    # Only the last coefficient enters the incomplete minus complete slope difference.
+    n, k = d.X.shape
+    direction = np.linalg.solve((d.X.T * (p * (1 - p))) @ d.X, np.eye(k)[-1])
+    scores = pd.Series((d.yv - p) * (d.X @ direction)).groupby(d.hosts).sum()
+    h = len(scores)
+    return beta[-1], scores * np.sqrt(h / (h - 1) * (n - 1) / (n - k))
+
+
 def _slope(companions):
     """Incomplete minus complete CGs: difference in the slope of the log odds of quenching per dex in stellar mass."""
     v = companions.assign(cg=(~companions.complete).astype(float), sat=1)
     row = M.mass_interaction(v, "Q", DISTANCE)
     return dict(n=len(v), cgs=int(v.host.nunique()), estimate=row["beta"], low=row["beta_low"], high=row["beta_high"],
                 p=row["p"])
+
+
+def _joint_score(high):
+    """As in parent_sample._among_cgs, average over the complete CGs in the current sample."""
+    complete, incomplete = H._predictions(high, "joint", DISTANCE, (~high.complete).astype(int))
+    return H._difference(incomplete, complete)
+
+
+def _brightness(companions):
+    """Separate an unavailable sSFR from a missing spectrum, then omit bright companions from both CG sets."""
+    sky = quartet_control._sky()
+    spectra = sky.loc[sky.specobjid > 0, "objid"]
+    missing = companions[companions.log_ssfr.isna()]
+    census = {}
+    for key in SETS:
+        ids = missing.loc[missing.complete.eq(key == "complete"), "objid"]
+        census[key] = dict(n=len(ids), with_specid=int(ids.isin(spectra).sum()))
+
+    cg = companions[companions.classified]
+    r = cg.objid.map(hmcg_members().set_index("objid", verify_integrity=True).r0)
+    assert r.notna().all()
+    out = dict(limit=BRIGHT, missing_ssfr=census)
+    for key, frame, score in (("slope", cg, _slope_score), ("joint", cg[cg.mass >= 10], _joint_score)):
+        kept = frame[r.loc[frame.index] >= BRIGHT]
+        restricted = score(kept)
+        out[key] = dict(n=len(kept), cgs=int(kept.host.nunique()), **H._interval(restricted))
+        out[key + "_change"] = H._interval(H._difference(restricted, score(frame)))
+    return out
 
 
 def diagnostics(raw):
@@ -89,4 +134,4 @@ def diagnostics(raw):
     without = [_slope(cg[cg.host != h])["estimate"] for h in cg.host.unique()]
     return dict(contrasts=_contrasts(t), slopes={key: _slope(v) for key, v in slopes.items()},
                 halpha={key: _slope(v) for key, v in halpha.items()},
-                without_one=[min(without), max(without)]), _bins(t)
+                brightness=_brightness(a), without_one=[min(without), max(without)]), _bins(t)

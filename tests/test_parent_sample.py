@@ -198,6 +198,23 @@ def test_primary_and_other_cgs_share_no_companion(census):
     assert primary and others and not primary & others
 
 
+def test_classified_primary_overlap_by_galaxy(census, results):
+    """Follow individual galaxies through the switch to DR16 and apparent centres."""
+    primary = pd.read_csv(OUT / "completed_satellites.csv").set_index("objid")
+    companions = census[census.cg.eq(1) & census.selected]
+    parent = companions[companions.classified].set_index("objid")
+    common = primary.index.intersection(parent.index)
+    outgoing = primary.index.difference(parent.index)
+    incoming = parent.index.difference(primary.index)
+    old_centres = C.members().query("sat == 0").objid
+    assert incoming.isin(old_centres).all()
+    assert primary.loc[common, "mass"].ge(10).equals(parent.loc[common, "mass"].ge(10))
+    changed = results["parent_sample"]["primary_overlap"]
+    assert changed == dict(shared=len(common), absent_dr16=outgoing.isin(companions.objid).sum(),
+                           became_centre=outgoing.isin(companions.centre_objid).sum(), became_companion=len(incoming))
+    assert changed == dict(shared=419, absent_dr16=14, became_centre=2, became_companion=1)
+
+
 def test_four_classes_in_the_parent_sample(census, results):
     """The shares follow from the table, the changes sum to zero, and the joint class agrees with its own fit."""
     x = results["parent_sample"]
@@ -210,7 +227,8 @@ def test_four_classes_in_the_parent_sample(census, results):
         assert classes[key]["observed"] == pytest.approx(100 * chosen.mean(), abs=1e-4)
     assert sum(row["estimate"] for row in classes.values()) == pytest.approx(0, abs=1e-6)
     assert classes["joint"]["estimate"] == pytest.approx(x["all"]["high"]["distance"]["estimate"], abs=0.5)
-    again = joint._multinomial(v.assign(sat=1), PS.DISTANCE)
+    again, spirals = joint._multinomial(v.assign(sat=1), PS.DISTANCE)
+    assert x["spiral_difference"] == pytest.approx(spirals, abs=1e-6)
     for key, row in classes.items():
         assert again[key] == pytest.approx(row, abs=1e-6)
 

@@ -121,7 +121,7 @@ def test_multinomial_intervals_against_host_counts():
     state = np.array([0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3])
     v = pd.DataFrame(dict(host=np.arange(len(state)) // 2, cg=np.arange(len(state)) >= 12,
                           Q=state // 2, E=state % 2, joint=state == 3, sat=1))
-    scores = joint._multinomial(v, [])
+    scores, spirals = joint._multinomial(v, [])
     n, h, k = len(v), v.host.nunique(), 2 * 3
     correction = (h / (h - 1)) * ((n - 1) / (n - k))
     for i, name in enumerate(("active_spiral", "active_early", "quenched_spiral", "joint")):
@@ -133,6 +133,10 @@ def test_multinomial_intervals_against_host_counts():
         assert scores[name]["high"] == pytest.approx(delta + models.Z95 * se)
     assert sum(row["expected"] for row in scores.values()) == pytest.approx(100)
     assert sum(row["estimate"] for row in scores.values()) == pytest.approx(0)
+    value = pd.Series((state == 0).astype(float) - (state == 2))
+    influence = (value - value.groupby(v.cg).transform("mean")).groupby(v.host).sum() * (100 / 12)
+    assert spirals["estimate"] == pytest.approx(scores["active_spiral"]["estimate"] - scores["quenched_spiral"]["estimate"])
+    assert spirals["high"] - spirals["estimate"] == pytest.approx(models.Z95 * np.linalg.norm(influence) * np.sqrt(correction))
 
 
 def _galaxies(ordinary, compact):
@@ -151,3 +155,28 @@ def test_gas_removal_at_fixed_class_leaves_the_early_type_fraction():
     row = joint.early_types(_galaxies([40, 10, 20, 30], [32, 8, 20, 40]), radial=[], distance=[])
     assert (row["distance"]["n"], row["distance"]["events"]) == (100, 48)
     assert row["distance"]["estimate"] == row["radial"]["estimate"] == pytest.approx(8)
+
+
+def test_association_uses_the_cg_by_quenching_interaction():
+    # One galaxy per host. In this saturated case each odds ratio follows from four counts.
+    v = _galaxies([40, 10, 20, 30], [32, 8, 20, 40])
+    out = joint.early_types(v, radial=[], distance=[])
+    ratio = (32 * 40 / (8 * 20)) / (40 * 30 / (10 * 20))
+    se = np.sqrt(sum(1 / n for n in (40, 10, 20, 30, 32, 8, 20, 40)) * len(v) / (len(v) - 4))
+    test = out["association"]
+    assert test["ratio"] == pytest.approx(ratio)
+    assert test["high"] == pytest.approx(ratio * np.exp(models.Z95 * se))
+    assert out["among_quenched"]["estimate"] == pytest.approx(100 * (40 / 60 - 30 / 50))
+
+
+def test_fixed_ssfr_and_mass_checks_change_one_cut_at_a_time(samples):
+    v = samples[0].copy()
+    v = v.assign(joint=v.Q * v.E, lssfr=np.random.default_rng(16).choice([-12., -11., -10.], len(v)))
+    rows = joint.threshold_checks(v, sm.COMBINED, "lssfr")
+    for key, row in rows["mass"].items():
+        a = v[v.mass.ge(float(key)) & v.cg.eq(1)]
+        assert (row["n"], row["events"]) == (len(a), a.joint.sum())
+    a = v[v.mass.ge(10) & v.cg.eq(1)]
+    for key, row in rows["ssfr"].items():
+        assert row["n"] == len(a)
+        assert row["events"] == (a.lssfr.le(float(key)) & a.E.eq(1)).sum()

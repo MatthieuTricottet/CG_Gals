@@ -1,4 +1,4 @@
-\begin{thebibliography}{74}
+\begin{thebibliography}{73}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 
 \bibitem[{{Ahumada} {et~al.}(2020){Ahumada}, {Allende Prieto}, {Almeida},
@@ -231,19 +231,6 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
   {Carollo}}]{Peng+12}
 {Peng}, Y., {Lilly}, S.~J., {Renzini}, A., \& {Carollo}, M. 2012, \apj, 757, 4
 
-\bibitem[{{Peng} {et~al.}(2010){Peng}, {Lilly}, {Kova{\v c}}, {Bolzonella},
-  {Pozzetti}, {Renzini}, {Zamorani}, {Ilbert}, {Knobel}, {Iovino}, {Maier},
-  {Cucciati}, {Tasca}, {Carollo}, {Silverman}, {Kampczyk}, {de Ravel},
-  {Sanders}, {Scoville}, {Contini}, {Mainieri}, {Scodeggio}, {Kneib}, {Le
-  F{\`e}vre}, {Bardelli}, {Bongiorno}, {Caputi}, {Coppa}, {de la Torre},
-  {Franzetti}, {Garilli}, {Lamareille}, {Le Borgne}, {Le Brun}, {Mignoli},
-  {Perez Montero}, {Pello}, {Ricciardelli}, {Tanaka}, {Tresse}, {Vergani},
-  {Welikala}, {Zucca}, {Oesch}, {Abbas}, {Barnes}, {Bordoloi}, {Bottini},
-  {Cappi}, {Cassata}, {Cimatti}, {Fumana}, {Hasinger}, {Koekemoer},
-  {Leauthaud}, {Maccagni}, {Marinoni}, {McCracken}, {Memeo}, {Meneux}, {Nair},
-  {Porciani}, {Presotto}, \& {Scaramella}}]{Peng+10}
-{Peng}, Y.-j., {Lilly}, S.~J., {Kova{\v c}}, K., {et~al.} 2010, \apj, 721, 193
-
 \bibitem[{{Planck Collaboration} {et~al.}(2016){Planck Collaboration}, {Ade},
   {Aghanim}, {Arnaud}, {Ashdown}, {Aumont}, {Baccigalupi}, {Banday},
   {Barreiro}, {Bartlett}, {Bartolo}, {Battaner}, {Battye}, {Benabed},
@@ -370,9 +357,9 @@ Montaguth, G.~P., Torres-Flores, S., Monachesi, A., {et~al.} 2023, \mnras, 524,
   {Davis}, \& {Yan}}]{Woo+13}
 {Woo}, J., {Dekel}, A., {Faber}, S.~M., {et~al.} 2013, \mnras, 428, 3306
 
-\bibitem[{{Yang} {et~al.}(2007){Yang}, {Mo}, {Van den Bosch}, {Pasquali}, {Li},
+\bibitem[{{Yang} {et~al.}(2007){Yang}, {Mo}, {van den Bosch}, {Pasquali}, {Li},
   \& {Barden}}]{Yang+07}
-{Yang}, X., {Mo}, H.~J., {Van den Bosch}, F.~C., {et~al.} 2007, \apj, 671, 153
+{Yang}, X., {Mo}, H.~J., {van den Bosch}, F.~C., {et~al.} 2007, \apj, 671, 153
 
 \bibitem[{{York} {et~al.}(2000){York}, {Adelman}, {Anderson},
   {et~al.}}]{York+00}

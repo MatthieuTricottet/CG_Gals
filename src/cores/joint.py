@@ -118,25 +118,55 @@ def _multinomial(high, terms=SAT_TERMS):
 
     observed, ga = predictions(design.A)
     expected, gc = predictions(design.C)
-    out = {}
-    for k, name in enumerate(("active_spiral", "active_early", "quenched_spiral", "joint")):
-        gradient = ga[k] - gc[k]
+
+    def contrast(d, gradient):
         se = np.sqrt(gradient @ fit.cov_params() @ gradient)
-        d = observed[k] - expected[k]
-        out[name] = dict(observed=observed[k], expected=expected[k], estimate=d,
-                         low=d - models.Z95 * se, high=d + models.Z95 * se, p=2 * norm.sf(abs(d / se)))
-    return out
+        return dict(estimate=d, low=d - models.Z95 * se, high=d + models.Z95 * se,
+                    p=2 * norm.sf(abs(d / se)))
+
+    delta, gradient = observed - expected, ga - gc
+    classes = ("active_spiral", "active_early", "quenched_spiral", "joint")
+    out = {name: dict(observed=observed[k], expected=expected[k], **contrast(delta[k], gradient[k]))
+           for k, name in enumerate(classes)}
+    # Subtract gradients before propagating the covariance of the four shares.
+    return out, contrast(delta[0] - delta[2], gradient[0] - gradient[2])
+
+
+def _association(high, terms):
+    """Ratio of Q–E odds ratios (compact / ordinary) from the CG × Q term."""
+    d = models.Design(high, "E", [*terms, "Q"], slope="Q")
+    b = models.glm(d.X, d.yv, d.w)
+    cov = models.robust_cov(d.X, d.yv, d.w, b, d.hosts, True)
+    se = np.sqrt(cov[-1, -1])
+    return dict(ratio=np.exp(b[-1]), low=np.exp(b[-1] - models.Z95 * se),
+                high=np.exp(b[-1] + models.Z95 * se), p=2 * norm.sf(abs(b[-1] / se)))
+
+
+def threshold_checks(frame, terms, ssfr):
+    """Change one classification threshold at a time, keeping both distances in each fit."""
+    high = frame[frame.mass >= 10]
+    if not np.isfinite(high[ssfr]).all():
+        raise ValueError("Missing sSFR in the classified massive sample")
+
+    def fit(v):
+        return _summary(v, "joint", sm._diff(v, "joint", terms))
+
+    return dict(mass={str(cut): fit(frame[frame.mass >= cut]) for cut in (9.8, 10.2, 10.4)},
+                ssfr={str(cut): fit(high.assign(joint=high.E * high[ssfr].le(cut)))
+                      for cut in (-11.2, -11.0, -10.8)})
 
 
 def early_types(high, *, radial, distance):
     """Early-type fraction of massive satellites, without and with the neighbour distance.
 
-    Losing gas cannot change this fraction if every galaxy keeps its visual class.
-    ``spirals`` gives the quenched fraction among spirals alone, with the distance.
+    Also compare Q among spirals, E among quenched galaxies and the association of Q with E.
     """
     spirals = high[high.E == 0]
+    quenched = high[high.Q == 1]
     return dict(radial=_summary(high, "E", sm._diff(high, "E", radial)),
                 distance=_summary(high, "E", sm._diff(high, "E", distance)),
+                association=_association(high, distance),
+                among_quenched=_summary(quenched, "E", sm._diff(quenched, "E", distance)),
                 spirals=_summary(spirals, "Q", sm._diff(spirals, "Q", distance)))
 
 
@@ -155,12 +185,14 @@ def diagnostics(t, uniform, ssfr, distances, ambiguous):
     dr16 = prepare(uniform[uniform.host.isin(distances.index)])
     high = full[full.mass >= 10]
     all_high = prepare(ssfr[(ssfr.mass >= 10) & ssfr.host.isin(distances.index)])
+    classes, spiral_difference = _multinomial(high)
     return dict(
         low=_endpoint(full[full.mass < 10], dr16[dr16.mass < 10], "Q", ambiguous),
         high=_endpoint(high, dr16[dr16.mass >= 10], "joint", ambiguous),
         radial_joint=_radial_joint(full),
         quenched_by_class=_quenched_by_class(full[full.mass < 10]),
         missing=_missing(all_high),
-        multinomial=_multinomial(high),
+        multinomial=classes,
+        spiral_difference=spiral_difference,
         early_types=early_types(high, radial=sm.COMBINED, distance=SAT_TERMS),
     )

@@ -11,7 +11,8 @@ Radii and neighbours start from the apparent brightest member. The HMCGs have no
 import numpy as np
 import pandas as pd
 
-from . import group_weights, halo as H, joint, models, neighbourhood as N, parent_matching, parent_missing, parent_trend, stellar_mass as SM
+from . import group_weights, halo as H, joint, models, neighbourhood as N
+from . import parent_coverage, parent_density, parent_matching, parent_missing, parent_trend, stellar_mass as SM
 
 DISTANCE = parent_missing.TERMS
 OUTCOMES = {"low": "Q", "high": "joint"}
@@ -56,6 +57,7 @@ def _contrasts(t, hosts):
         a = w[w.cg == 1]
         scores[side] = SM._diff(w, y, DISTANCE)
         out[side] = dict(n=len(a), events=int(a[y].sum()), hosts=int(a.host.nunique()),
+                         without=H._interval(SM._diff(w, y, H.MASS_Z + ["extra"])),
                          radial=H._interval(SM._diff(w, y, SM.KPC)), distance=H._interval(scores[side]))
     return out, scores
 
@@ -209,7 +211,7 @@ def diagnostics(t, cgs, selected, complete, separation):
 
 
 def compare(raw):
-    """Run the parent comparison from the galaxy-level data supplied with the paper."""
+    """Compare the parent sample, using HMCG and Tempel for the auxiliary selection checks."""
     a = raw[raw.cg == 1]
     complete = set(a.host[a.complete])
     t = raw[raw.classified]
@@ -218,15 +220,20 @@ def compare(raw):
     out["checks"] = sensitivity(raw)
     # Every row is a satellite or a companion. No BGG enters.
     high = _side(t, "high").assign(sat=1)
-    out["classes"] = joint._multinomial(high, DISTANCE)
+    out["classes"], out["spiral_difference"] = joint._multinomial(high, DISTANCE)
     out["early_types"] = joint.early_types(high, radial=SM.KPC, distance=DISTANCE)
     # Like the 4000 A break, the colour reddens with stellar age. It is known for every galaxy here.
     out["colour"] = models.fit(high[high.joint == 1], "colour", DISTANCE)
     out["weights"] = group_weights.compare(t, SM.KPC, DISTANCE)
+    out["weight_checks"] = group_weights.parent_checks(raw, calipers=CALIPERS)
+    out["density"] = parent_density.diagnostics(raw)
     out["surface_brightness"] = _by_surface_brightness(raw)
     out["next_neighbour"] = _next_neighbour(t)
     out["direct"] = parent_matching.diagnostics(t, complete, CALIPERS, t.in_lim & ~t.central)
     out["missing"] = parent_missing.diagnostics(raw, complete)
     out["trend"], bins = parent_trend.diagnostics(raw)
     out["trend"]["bins"] = bins.to_dict("records")
+    companions = t[t.cg == 1]
+    out["factorial"] = parent_coverage.factorial(companions)
+    out["trend"]["slopes"]["conditional"] = parent_coverage.conditional_slope(companions)
     return out

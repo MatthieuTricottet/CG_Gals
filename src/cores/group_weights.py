@@ -5,7 +5,9 @@ are more often quenched early types. Here we repeat the contrasts with equal wei
 which we only know for the primary sample, these weights apply to both samples.
 """
 
-from . import halo, stellar_mass as sm
+import numpy as np
+
+from . import halo, parent_missing, stellar_mass as sm
 
 RICH = 8  # classified massive satellites in one host
 # Mass range, outcome and further covariates of each contrast.
@@ -48,6 +50,30 @@ def _companions(high, terms):
     for name in ("joint", "E_at_fixed_Q", "quenched_spiral"):
         _, y, more = CONTRASTS[name]
         out["without_single"][name] = halo._interval(sm._diff(rest, y, terms + more, weights=per_group(rest)))
+    return out
+
+
+def parent_checks(raw, *, calipers):
+    """Reweight one population at a time and check single massive companions in the parent sample."""
+    high = raw[raw.classified & (raw.mass >= 10)]
+    inverse_size = per_group(high)
+    out = {}
+    for name, population in (("ordinary_only", 0), ("cg_only", 1)):
+        weights = np.where(high.cg == population, inverse_size, 1.0)
+        out[name] = {model: halo._interval(sm._diff(high, "joint", terms, weights=weights))
+                     for model, terms in (("radial", sm.KPC), ("distance", parent_missing.TERMS))}
+
+    # Require classifications for every companion, including those without a measured mass.
+    measured = raw.groupby("host").classified.all()
+    single = high[high.host.map(measured) & ~high.host.duplicated(keep=False)]
+    cg, ordinary = single[single.cg == 1], single[single.cg == 0]
+    counts = {name: dict(n=len(t), quenched_spirals=int((t.Q * (1 - t.E)).sum()))
+              for name, t in (("cg", cg), ("ordinary", ordinary))}
+    # Each control now represents a distinct host. Count targets with at least three eligible matches.
+    x, z = (t[list(calipers)].to_numpy(float) / list(calipers.values()) for t in (cg, ordinary))
+    eligible = (np.abs(x[:, None] - z) <= 1).all(axis=2)
+    counts["matched"] = int((eligible.sum(axis=1) >= 3).sum())
+    out["single_all_classified"] = counts
     return out
 
 

@@ -17,7 +17,7 @@ from . import completeness, halo as H, models, stellar_mass as SM
 TERMS = SM.KPC + ["ld", "ld2"]
 
 
-def _contrasts(t, y):
+def _contrasts(t, y, *, thresholds=False):
     """Massive companions of all, complete and incomplete CGs against the common controls."""
     out, scores = {}, {}
     for key, keep in (("all", t.cg.eq(1)), ("complete", t.complete), ("incomplete", t.incomplete)):
@@ -27,6 +27,10 @@ def _contrasts(t, y):
         out[key] = dict(n=len(a), hosts=int(a.host.nunique()), events=int(events) if float(events).is_integer() else events,
                         **H._interval(scores[key]))
     out["difference"] = H._interval(H._difference(scores["incomplete"], scores["complete"]))
+    if thresholds:
+        estimate, influences = scores["complete"]
+        out["threshold"] = _threshold(t, estimate)
+        out["upper_threshold"] = _threshold(t, estimate, complete_scores=influences)
     return out
 
 
@@ -62,11 +66,12 @@ def _photometric(t):
                        scatter=float((t.mass[fit] - predicted[fit]).std()), extrapolated=int(extra.outside.sum()))
 
 
-def _threshold(t, complete_estimate):
-    """Mean imputed percentage yielding a zero difference, at fixed assigned masses.
+def _threshold(t, complete_estimate, *, complete_scores=None):
+    """Mean imputed percentage at which the difference or its upper 95% limit is zero.
 
     Shift the log odds only for the added companions of incompletely matched CGs.
-    Leave the measured companions, ordinary controls and complete CGs unchanged.
+    Keep the assigned masses and calibration fixed. For the upper limit, recompute
+    the paired host influences at each shift to account for the shared controls.
     """
     v = t[~t.complete].copy()
     change = v.incomplete & v.missing_both
@@ -76,7 +81,12 @@ def _threshold(t, complete_estimate):
 
     def gap(shift):
         v.loc[change, "joint"] = expit(eta + shift)
-        return SM._diff(v, "joint", TERMS)[0] - complete_estimate
+        estimate, scores = SM._diff(v, "joint", TERMS)
+        difference = estimate - complete_estimate
+        if complete_scores is None:
+            return difference
+        paired = scores.subtract(complete_scores, fill_value=0)
+        return difference + models.Z95 * np.linalg.norm(paired)
 
     limit = 40 + eta.abs().max()
     if gap(-limit) * gap(limit) > 0:
@@ -92,6 +102,8 @@ def _census(v, extra):
     return dict(n=len(v), hosts=int(v.host.nunique()), missing_q=int(v.Q.isna().sum()),
                 missing_both=int(v.missing_both.sum()), no_colour=int((v.missing_both & ~v.usable).sum()),
                 high=len(high), missing_e=len(missing), quenched_missing_e=int(missing.Q.sum()),
+                classified_ge106=int((high.mass.ge(10.6) & high.E.notna()).sum()),
+                added_ge106=int(added.mass.ge(10.6).sum()),
                 added=len(added), probability=float(100 * added.joint.mean()) if len(added) else None)
 
 
@@ -120,8 +132,7 @@ def diagnostics(raw, complete):
 
     classified = high[high.E.notna()]
     augmented = pd.concat([classified, extra], ignore_index=True)
-    photo = _contrasts(augmented, "joint")
+    photo = _contrasts(augmented, "joint", thresholds=True)
     inside = pd.concat([classified, extra[~extra.outside]], ignore_index=True)
-    out["photo"] = dict(**photo, **calibration, inside=_contrasts(inside, "joint")["difference"],
-                        threshold=_threshold(augmented, photo["complete"]["estimate"]))
+    out["photo"] = dict(**photo, **calibration, inside=_contrasts(inside, "joint")["difference"])
     return out
