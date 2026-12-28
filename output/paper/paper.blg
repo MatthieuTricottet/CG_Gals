@@ -4,44 +4,44 @@ The top-level auxiliary file: paper.aux
 The style file: aa.bst
 Database file #1: paper.bib
 Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
-You've used 54 entries,
+You've used 65 entries,
             3039 wiz_defined-function locations,
-            1051 strings with 23130 characters,
-and the built_in function-call counts, 44124 in all, are:
-= -- 3323
-> -- 5465
-< -- 9
-+ -- 1836
-- -- 1761
-* -- 4162
-:= -- 8281
-add.period$ -- 54
-call.type$ -- 54
-change.case$ -- 798
-chr.to.int$ -- 53
-cite$ -- 54
-duplicate$ -- 1006
-empty$ -- 1428
-format.name$ -- 1918
-if$ -- 8583
+            1126 strings with 26255 characters,
+and the built_in function-call counts, 51712 in all, are:
+= -- 3913
+> -- 6310
+< -- 11
++ -- 2122
+- -- 2034
+* -- 4857
+:= -- 9709
+add.period$ -- 65
+call.type$ -- 65
+change.case$ -- 933
+chr.to.int$ -- 64
+cite$ -- 65
+duplicate$ -- 1204
+empty$ -- 1718
+format.name$ -- 2213
+if$ -- 10063
 int.to.chr$ -- 2
 int.to.str$ -- 1
-missing$ -- 54
-newline$ -- 166
-num.names$ -- 216
-pop$ -- 807
+missing$ -- 65
+newline$ -- 199
+num.names$ -- 260
+pop$ -- 938
 preamble$ -- 1
-purify$ -- 798
+purify$ -- 933
 quote$ -- 0
-skip$ -- 863
+skip$ -- 1038
 stack$ -- 0
-substring$ -- 1189
+substring$ -- 1434
 swap$ -- 2
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 483
+type$ -- 582
 warning$ -- 0
-while$ -- 215
+while$ -- 259
 width$ -- 0
-write$ -- 542
+write$ -- 652

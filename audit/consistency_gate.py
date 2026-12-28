@@ -544,6 +544,10 @@ def check_headline_traceability(tex: str) -> None:
             expect_signed(pair["high"]["joint"]["direct"], f"matched quartets, {cut}, {aperture}", section=veto)
     for arm, y in (("low", "Q"), ("high", "Q"), ("high", "E")):
         expect_signed(stellar["isolation"]["isolated_hosts"][arm][y], f"isolated hosts, {arm}, {y}", section=contrasts)
+    for arm in ("low", "high"):
+        field = stellar["field"]["joint"][arm]
+        expect_signed(dict(estimate=field["field_d"], low=field["field_lo"], high=field["field_hi"]),
+                      f"quenched early types against the field, {arm}", section=contrasts)
 
     # Matched cores and brightest galaxies in Appendix C.
     for key in ("cg75_broad", "cg75_cores"):
@@ -580,6 +584,9 @@ def check_headline_traceability(tex: str) -> None:
         expect_signed(physical["auto"][key], f"massive quenched early types by {key}", section=selection)
     expect_signed(pooled["high"]["e_given_q"], "early types at fixed quenching", section=origin)
     expect_signed(physical["weights"]["groups"]["distance"]["E_at_fixed_Q"], "the same with equal weight per group", section=origin)
+    expect_signed(physical["weights"]["companions"]["without_single"]["E_at_fixed_Q"],
+                  "the same without CGs that have one massive satellite", section=origin)
+    expect_signed(physical["weights"]["groups"]["radial"]["joint"], "massive joint with equal weight per group", section=abstract)
     expect_signed(physical["dn4000"], "4000 A break of massive quenched early types", 3, origin)
     expect_signed(parent["colour"], "colour of massive quenched early types", 3, origin)
     expect_signed(parent["same_composition"]["free"], "massive companions, with minus without missing members", section=models)

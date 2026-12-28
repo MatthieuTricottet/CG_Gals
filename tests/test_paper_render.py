@@ -213,6 +213,10 @@ def test_samples_and_sensitivity_rows():
             assert result(x["isolation"]["isolated_hosts"][side][y]) in table
             if side != "change":
                 assert result(x["physical"]["pooled"][side][y]) in headline
+        if side != "change":
+            rows = [line for line in table.splitlines() if "Matched field" in line and line.startswith(side.capitalize())]
+            field = [x["field"][y][side] for y in ("Q", "E", "joint")]
+            assert len(rows) == 1 and all(interval(f["field_d"], f["field_lo"], f["field_hi"]) in rows[0] for f in field)
     for side in ("low", "high"):
         for sample in ("pooled", "catalogue", "recovered"):
             row = x["physical"][sample][side]
@@ -309,6 +313,23 @@ def test_physical_discussion_and_projected_velocity_limits():
     ):
         assert study in discussion
     intro = tex.split(r"\section{Introduction}")[1].split(r"\section{Samples")[0]
+    # The question by stellar mass and the closest earlier studies appear before the samples.
+    assert "stellar mass" in intro and "low and high masses separately" in intro
+    for study in ("Coenda+12", "Taverna+23", "Montaguth2023", "Montaguth2025", "Sohn+15"):
+        assert study in intro
+    assert "Sohn+16" in tex.split(r"\label{app:selection}")[1].split(r"\label{app:models}")[0]
+    # Earlier excesses of early types come first in the comparison, with what they leave free.
+    previous = discussion.split(r"\label{sec:previous}")[1].split(r"\subsection{")[0]
+    first = previous.strip().split("\n\n")[0]
+    assert all(study in first for study in ("Coenda+12", "Taverna+23", "Callen+26")) and "Zheng+22" not in first
+    assert "did not fix the projected distance from the group centre" in first
+    assert "leave the projected radius free" in intro and "Zheng+22" in intro
+    for sample in ("primary", "parent"):
+        row, fixed = x["radial_effect"][sample]["without"], x["joint"]["high"]["radial"] if sample == "primary" else x["parent_sample"]["all"]["high"]["radial"]
+        assert 0.4 < fixed["estimate"] / row["estimate"] < 0.6
+    # Their low-mass result has the opposite sign to ours, which depends on the choice of CGs.
+    assert x["combined"]["low"]["Q"]["high"] < 0 < x["parent_sample"]["left_out"]["low"]["distance"]["low"]
+    assert "has the opposite sign" in discussion.split("Zandivarez+24")[1].split(r"\subsection{")[0]
     assert "Borthakur+10" in intro and "Cluver+13" in intro and "green valley" not in discussion
     measurements = tex.split(r"\paragraph{Galaxy properties.}")[1].split(r"\label{app:models}")[0]
     for arm in ("low", "high"):
@@ -564,6 +585,12 @@ def test_interpretation_follows_the_four_classes():
     conclusions = tex.split(r"\label{sec:conclusion}")[1].split(r"\section*{Data availability}")[0]
     assert "both intervals include zero" in abstract
     assert "each group equal weight" in conclusions and "each group equal weight" in abstract
+    weighted = x["physical"]["weights"]["groups"]["radial"]["joint"]
+    assert weighted["low"] > 0 and result(weighted) in abstract and result(weighted) in conclusions
+    # Both ends of the paper answer the question of the title.
+    for text in (abstract, conclusions):
+        assert "no firm evidence that satellites in CGs are special" in text
+    assert "whose members are all in the group catalogue" in abstract and "which CGs we select" in abstract
 
 
 def test_three_adjustments_follow_the_same_massive_satellites():
@@ -650,8 +677,13 @@ def test_weight_of_rich_groups_is_reported_in_both_directions():
     assert rest["estimate"] < groups["E_at_fixed_Q"]["estimate"] / 2
     assert f"Giving each group equal weight raises it to {result(groups['E_at_fixed_Q'])} points" in origin
     assert single["quenched_spirals"] == 1 and single["cgs"] == single["satellites"]
-    assert (f"only one of {single['satellites']} such satellites in CGs is a quenched spiral, compared with {hosts['single']['quenched_spirals']} of "
-            f"{hosts['single']['satellites']} in ordinary groups") in origin
+    assert f"returns to {result(rest)} without the {single['cgs']} CGs" in origin
+    assert (f"Only one of these {single['satellites']} satellites is a quenched spiral, compared with {hosts['single']['quenched_spirals']} of "
+            f"{hosts['single']['satellites']} in ordinary groups with one such satellite") in origin
+    cuts = [pair["high"]["joint"]["radial"] for cut in ("strict", "relaxed") for pair in x["common_quartets"][cut].values()]
+    smallest = min(cuts, key=lambda row: row["estimate"])
+    assert smallest["low"] < 0 and [row["low"] < 0 for row in cuts].count(True) == 1
+    assert "interval of the smallest includes zero" in surroundings
     table = appendix.split(r"\label{tab:weights}")[1].split(r"\end{table}")[0]
     rows = [("radial", "joint"), ("radial", "E"), ("distance", "joint"), ("distance", "Q"), ("distance", "E"), ("distance", "E_at_fixed_Q"),
             ("distance", "quenched_spiral"), ("radial", "low_Q"), ("distance", "low_Q"), ("distance", "Q_change")]
@@ -685,6 +717,9 @@ def test_parent_selection_checks_are_in_the_relevant_sections():
     missing = models.split(r"\paragraph{Missing measurements")[1].split(r"\paragraph{")[0]
     assert f"r< {bright['limit']:.1f}" in coverage and f"r={bright['limit']:.1f}" in missing
     assert "little effect on the quenching slopes" in coverage
+    centre = parent["checks"]["centre_only"]["incomplete"]["groups"]
+    assert f"In {centre} of the {parent['incomplete']['cgs']} CGs with missing members, only the brightest galaxy" in coverage
+    assert "the BGG of an ordinary group is always in Lim" in coverage
     assert result(bright["slope"], 2) in missing and result(bright["slope"], 2) not in coverage
     assert all(result(bright[key]) in missing for key in ("joint", "joint_change"))
     assert bright["slope"]["high"] < 0 and bright["slope_change"]["low"] < 0 < bright["slope_change"]["high"]
