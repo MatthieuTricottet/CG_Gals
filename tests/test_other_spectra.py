@@ -183,6 +183,19 @@ def test_predictions_rest_on_ordinary_satellites_alone(raw):
     assert first.joint[first.E == 1].between(0, 1, inclusive="neither").all()
 
 
+def test_measured_masses_are_kept(raw, votes, stored):
+    """Only the galaxies without a mass need one from the photometry. Most of the added classes rest on raw votes."""
+    added, _ = os_._predicted(raw)
+    measured = raw.mass[added.index]
+    assert measured.notna().sum() > 20 and added.mass[measured.notna()].equals(measured.dropna())
+    # A measured mass below the limit keeps its galaxy out, whatever the photometry says.
+    assert not added.index.intersection(raw.index[raw.mass < 10]).size
+    row = stored["parent"]["census"]["all"]
+    cg = added[added.cg.eq(1) & added.ld.notna()]
+    assert row["predicted"] == len(cg)
+    assert row["predicted_from_raw_votes"] == votes.p_el_debiased.reindex(cg.objid).isna().sum() > 0.9 * len(cg)
+
+
 def test_predicted_fractions_recover_a_known_relation():
     """Hide a tenth of the rates. Mass and quenched fraction follow from the photometry, up to sampling errors."""
     rng = np.random.default_rng(5)

@@ -669,17 +669,72 @@ def _unselected_hmcg_check(P, reg, gal, uniform, sdss, hmcgs=None):
     return out
 
 
-def _radial_profile(t):
-    """Direct radial profiles f_Q(x) for CGs and ordinary satellites, plus continuous model curve."""
+def _profile_rows(a, b, side, outcome):
+    """Radial profile of ``outcome`` for the CG satellites ``a`` and the ordinary ones ``b`` of one mass range."""
     cg_edges = [0.0, *H.CG_RADIAL_EDGES, np.inf]
     ord_edges = [0.0, 0.15, 0.30, 0.50, 0.80, 1.20, np.inf]
-    grid_x = np.geomspace(0.05, 1.8, 60)
-    rows_prof = []
-    dist_frames = []
-    summary = {}
-    for side, mask in [("low", t.mass < 10), ("high", t.mass >= 10)]:
-        sub = t[mask].copy()
-        sub["x"] = sub.r / sub.r200
+    label, rows = dict(mass_bin=side, outcome=outcome), []
+    # 1) For each CG bin also predict the ordinary fraction at the actual
+    # radii and covariates in that bin. The continuous curve below instead
+    # fixes the mix of satellites across radii. Both use the same fit.
+    xc_b = b[COMBINED].to_numpy(float)
+    mu_c, sd_c = xc_b.mean(0), xc_b.std(0)
+    Xc = np.column_stack([np.ones(len(b)), (xc_b - mu_c) / sd_c])
+    obs_b = b[outcome].to_numpy(float)
+    beta_c = M.glm(Xc, obs_b, np.ones(len(b)), True)
+    cov_c = M.robust_cov(Xc, obs_b, np.ones(len(b)), beta_c, b.host.to_numpy(), True)
+
+    def average_prediction(frame):
+        design = np.column_stack([np.ones(len(frame)), (frame[COMBINED].to_numpy(float) - mu_c) / sd_c])
+        p = expit(design @ beta_c)
+        avg = 100 * p.mean()
+        grad = 100 * (p * (1 - p)) @ design / len(frame)
+        half = M.Z95 * np.sqrt(grad @ cov_c @ grad)
+        return avg, max(0., avg - half), min(100., avg + half)
+
+    for k, (lo, hi) in enumerate(zip(cg_edges[:-1], cg_edges[1:])):
+        sc = a[(a.x >= lo) & (a.x < hi)]
+        ci_lo, ci_hi = _fraction_interval(sc[outcome], sc.host)
+        local, local_lo, local_hi = average_prediction(sc)
+        rows.append(dict(label, kind="cg_bin", idx=k, x=float(sc.x.median()), n=int(len(sc)), events=int(sc[outcome].sum()),
+                         frac=float(100 * sc[outcome].mean()), lo=float(ci_lo), hi=float(ci_hi),
+                         local=local, local_lo=local_lo, local_hi=local_hi))
+    # 2) Ordinary radial bins standardised to the CG covariate mix (mass, m2, zbg, halo, extra).
+    bin_idx = np.clip(np.digitize(b.x, ord_edges[1:-1]), 0, len(ord_edges) - 2)
+    cov_cols = ["mass", "m2", "zbg", "halo", "extra"]
+    xm_b = b[cov_cols].to_numpy(float)
+    mu, sd = xm_b.mean(0), xm_b.std(0)
+    xb_std = (xm_b - mu) / sd
+    xa_std = (a[cov_cols].to_numpy(float) - mu) / sd
+    k_bins = len(ord_edges) - 1
+    des_b = np.column_stack([np.eye(k_bins)[bin_idx], xb_std])
+    beta_b = M.glm(des_b, obs_b, np.ones(len(b)), True)
+    cov_b = M.robust_cov(des_b, obs_b, np.ones(len(b)), beta_b, b.host.to_numpy(), True)
+    for k in range(k_bins):
+        so = b[bin_idx == k]
+        mat_k = np.column_stack([np.tile(np.eye(k_bins)[k], (len(xa_std), 1)), xa_std])
+        pk = expit(mat_k @ beta_b)
+        est = float(100 * pk.mean())
+        grad = 100 * (pk * (1 - pk)) @ mat_k / len(xa_std)
+        half = float(M.Z95 * np.sqrt(grad @ cov_b @ grad))
+        rows.append(dict(label, kind="ord_bin", idx=k, x=float(so.x.median()), n=int(len(so)), events=int(so[outcome].sum()),
+                         frac=est, lo=max(0.0, est - half), hi=min(100.0, est + half)))
+    # 3) Continuous ordinary halo-model curve evaluated across a grid of radii at CG covariates.
+    for k, xg in enumerate(np.geomspace(0.05, 1.8, 60)):
+        lx = np.log10(xg)
+        ag = a.assign(log_x=lx, bend_x=max(0.0, lx + 0.5), cross_x=(a.halo - 13.2) * (lx + 0.5))
+        est, lower, upper = average_prediction(ag)
+        rows.append(dict(label, kind="ord_curve", idx=k, x=float(xg), n=int(len(b)), events=int(obs_b.sum()),
+                         frac=est, lo=lower, hi=upper))
+    return rows
+
+
+def _radial_profile(t):
+    """Radial profiles of the quenched fraction, and at high mass of quenched early types (``joint``) too."""
+    t = t.assign(joint=t.Q * t.E, x=t.r / t.r200)
+    rows, dist_frames, summary = [], [], {}
+    for side, mask, outcomes in (("low", t.mass < 10, ("Q",)), ("high", t.mass >= 10, ("Q", "joint"))):
+        sub = t[mask]
         a = sub[sub.cg == 1].reset_index(drop=True)
         b = sub[sub.cg == 0].reset_index(drop=True)
         dist_frames.append(sub[["cg", "x"]].assign(mass_bin=side))
@@ -691,78 +746,9 @@ def _radial_profile(t):
             ord_q25_x=float(b.x.quantile(0.25)),
             ord_q75_x=float(b.x.quantile(0.75)),
         )
-        # 1) For each CG bin also predict the ordinary fraction at the actual
-        # radii and covariates in that bin. The continuous curve below instead
-        # fixes the mix of satellites across radii. Both use the same fit.
-        xc_b = b[COMBINED].to_numpy(float)
-        mu_c, sd_c = xc_b.mean(0), xc_b.std(0)
-        Xc = np.column_stack([np.ones(len(b)), (xc_b - mu_c) / sd_c])
-        obs_b = b.Q.to_numpy(float)
-        beta_c = M.glm(Xc, obs_b, np.ones(len(b)), True)
-        cov_c = M.robust_cov(Xc, obs_b, np.ones(len(b)), beta_c, b.host.to_numpy(), True)
-
-        def average_prediction(frame):
-            design = np.column_stack([np.ones(len(frame)), (frame[COMBINED].to_numpy(float) - mu_c) / sd_c])
-            p = expit(design @ beta_c)
-            avg = 100 * p.mean()
-            grad = 100 * (p * (1 - p)) @ design / len(frame)
-            half = M.Z95 * np.sqrt(grad @ cov_c @ grad)
-            return avg, max(0., avg - half), min(100., avg + half)
-
-        for k, (lo, hi) in enumerate(zip(cg_edges[:-1], cg_edges[1:])):
-            sc = a[(a.x >= lo) & (a.x < hi)]
-            ci_lo, ci_hi = _fraction_interval(sc.Q, sc.host)
-            local, local_lo, local_hi = average_prediction(sc)
-            rows_prof.append(
-                dict(
-                    mass_bin=side, kind="cg_bin", idx=k, x=float(sc.x.median()),
-                    n=int(len(sc)), events=int(sc.Q.sum()),
-                    frac=float(100 * sc.Q.mean()), lo=float(ci_lo), hi=float(ci_hi),
-                    local=local, local_lo=local_lo, local_hi=local_hi,
-                )
-            )
-        # 2) Ordinary radial bins standardised to the CG covariate mix (mass, m2, zbg, halo, extra).
-        bin_idx = np.clip(np.digitize(b.x, ord_edges[1:-1]), 0, len(ord_edges) - 2)
-        cov_cols = ["mass", "m2", "zbg", "halo", "extra"]
-        xm_b = b[cov_cols].to_numpy(float)
-        mu, sd = xm_b.mean(0), xm_b.std(0)
-        xb_std = (xm_b - mu) / sd
-        xa_std = (a[cov_cols].to_numpy(float) - mu) / sd
-        k_bins = len(ord_edges) - 1
-        des_b = np.column_stack([np.eye(k_bins)[bin_idx], xb_std])
-        beta_b = M.glm(des_b, obs_b, np.ones(len(b)), True)
-        cov_b = M.robust_cov(des_b, obs_b, np.ones(len(b)), beta_b, b.host.to_numpy(), True)
-        for k, (lo, hi) in enumerate(zip(ord_edges[:-1], ord_edges[1:])):
-            so = b[bin_idx == k]
-            mat_k = np.column_stack([np.tile(np.eye(k_bins)[k], (len(xa_std), 1)), xa_std])
-            pk = expit(mat_k @ beta_b)
-            est = float(100 * pk.mean())
-            grad = 100 * (pk * (1 - pk)) @ mat_k / len(xa_std)
-            half = float(M.Z95 * np.sqrt(grad @ cov_b @ grad))
-            rows_prof.append(
-                dict(
-                    mass_bin=side, kind="ord_bin", idx=k, x=float(so.x.median()),
-                    n=int(len(so)), events=int(so.Q.sum()),
-                    frac=est, lo=max(0.0, est - half), hi=min(100.0, est + half),
-                )
-            )
-        # 3) Continuous ordinary halo-model curve evaluated across grid_x at CG covariates.
-        for k, xg in enumerate(grid_x):
-            lx = np.log10(xg)
-            bx = max(0.0, lx + 0.5)
-            ag = a.copy()
-            ag["log_x"] = lx
-            ag["bend_x"] = bx
-            ag["cross_x"] = (ag.halo - 13.2) * (lx + 0.5)
-            est, lower, upper = average_prediction(ag)
-            rows_prof.append(
-                dict(
-                    mass_bin=side, kind="ord_curve", idx=k, x=float(xg),
-                    n=int(len(b)), events=int(obs_b.sum()),
-                    frac=est, lo=lower, hi=upper,
-                )
-            )
-    return summary, pd.DataFrame(rows_prof), pd.concat(dist_frames, ignore_index=True)
+        for outcome in outcomes:
+            rows += _profile_rows(a, b, side, outcome)
+    return summary, pd.DataFrame(rows), pd.concat(dist_frames, ignore_index=True)
 
 
 def _referee_checks(P, parent, extra, b_ext, t, uniform, ts, sp_scaled, sdss):

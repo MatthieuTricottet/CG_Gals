@@ -230,12 +230,6 @@ def test_samples_and_sensitivity_rows():
         row = x["field"]["Q"][mass]
         assert f"{row['events']}/{row['n']}" in table
         assert interval(row["field_d"], row["field_lo"], row["field_hi"]) in table
-    wh = K["within_host"]
-    assert f"the {wh['hosts_with_both_memberships']} main-volume hosts" in main
-    if wh["hosts_with_radial_overlap"] == 0:
-        assert "never overlap in projected radius" in main
-    else:
-        assert f"overlap in projected radius in only {wh['hosts_with_radial_overlap']} hosts" in main
 
 
 def test_surroundings_lead_with_the_physical_distance():
@@ -328,7 +322,7 @@ def test_physical_discussion_and_projected_velocity_limits():
     for sample in ("primary", "parent"):
         row, fixed = x["radial_effect"][sample]["without"], x["joint"]["high"]["radial"] if sample == "primary" else x["parent_sample"]["all"]["high"]["radial"]
         assert 0.3 < fixed["estimate"] / row["estimate"] < 0.5
-    assert "In our samples it accounts for more than half of the excess" in first
+    assert "In our samples, doing so more than halves the estimated excess" in first
     # Their low-mass result has the opposite sign to ours, which depends on the choice of CGs.
     assert x["combined"]["low"]["Q"]["high"] < 0 < x["parent_sample"]["left_out"]["low"]["distance"]["low"]
     assert "has the opposite sign" in discussion.split("Zandivarez+24")[1].split(r"\subsection{")[0]
@@ -432,8 +426,8 @@ def test_rise_with_stellar_mass_depends_on_missing_members():
     for value in (parent["all"]["low"]["distance"], parent["all"]["high"]["distance"]):
         assert result(value) in conclusions
     assert "remains uncertain" in conclusions
-    # The catalogue of Lim et al. uses DR13 redshifts, and the votes come from the DR16 tables.
-    assert "DR7" not in tex and "DR13" in tex
+    # The catalogue of Lim et al. uses DR13 redshifts. The archive of DR7 only supplies votes for the galaxies of Paper I.
+    assert tex.count("DR7") == 1 and "missing GZ1 votes through unique DR7 positional matches" in selection and "DR13" in tex
 
 
 def test_joint_inference_and_completeness_are_traceable():
@@ -586,12 +580,15 @@ def test_interpretation_follows_the_four_classes():
         assert row["low"] < 0 and result(row) in abstract and result(row) in section
     conclusions = tex.split(r"\label{sec:conclusion}")[1].split(r"\section*{Data availability}")[0]
     assert "both intervals include zero" in abstract
-    assert "each group equal weight" in conclusions and "each group equal weight" in abstract
+    assert "Giving each group equal weight" in conclusions and "with equal weight per group" in abstract
     weighted = x["physical"]["weights"]["groups"]["radial"]["joint"]
     assert weighted["low"] > 0 and result(weighted) in abstract and result(weighted) in conclusions
-    # Both ends of the paper answer the question of the title.
+    # Both ends of the paper answer the question of the title, with the excess that the interval still allows.
+    allowed = x["joint"]["high"]["radial"]["high"]
+    assert allowed > x["parent_sample"]["all"]["high"]["radial"]["high"]
     for text in (abstract, conclusions):
-        assert "no firm evidence that satellites in CGs are special" in text
+        assert "Relative to all ordinary satellites at the same" in text and "no firm evidence that satellites in CGs are special" in text
+        assert f"an excess of up to {allowed:.0f} points remains possible" in text
     assert "whose members are all in the group catalogue" in abstract and "which CGs we select" in abstract
 
 
@@ -639,7 +636,7 @@ def test_three_adjustments_follow_the_same_massive_satellites():
     complete = x["parent_sample"]["complete"]
     assert f"concentrated in the {complete['cgs']} CGs with all members identified" in conclusions
     gap = a["incomplete_minus_complete"]
-    assert gap["without"]["high"] < 0 and result(gap["without"]) in tex.split(r"\label{app:models}")[1]
+    assert gap["without"]["high"] < 0 and f"{result(gap['without'])} before either distance enters the fit" in scope
     assert all(gap[key]["low"] < 0 < gap[key]["high"] for key in ("radius_shift", "distance_shift"))
     assert all(result(gap[key]) not in scope for key in ("radius_shift", "distance_shift"))
     assert all(result(a[key]["radius_after_neighbour"]) in tex for key in ("primary", "parent"))
@@ -674,6 +671,22 @@ def test_weight_of_rich_groups_is_reported_in_both_directions():
             assert row["low"] > 0 and result(row) in surroundings
     groups = env["weights"]["groups"]["distance"]
     assert groups["low_Q"]["low"] < 0 < groups["low_Q"]["high"] and result(groups["low_Q"]) in surroundings
+    # At fixed radius in the parent sample, weighting the ordinary groups alone gives most of the increase.
+    start, both = parent["all"]["high"]["radial"]["estimate"], parent["weights"]["groups"]["radial"]["joint"]["estimate"]
+    parts = {arm: parent["weight_checks"][arm]["radial"]["estimate"] - start for arm in ("ordinary_only", "cg_only")}
+    assert parts["ordinary_only"] > 0.8 * (both - start) > 2 > parts["cg_only"]
+    assert "most of the increase at fixed radius relative to equal weight per satellite comes from the lower weight of rich" in surroundings
+    # Satellites, unlike hosts, have closer neighbours in ordinary groups.
+    medians, hosts = env["medians"]["high"], env["groups"]
+    assert f"Per massive satellite the medians are {medians['cg']:.0f} and {medians['ordinary']:.0f}~kpc" in surroundings
+    assert medians["cg"] - medians["ordinary"] > 3 * abs(hosts["cg"]["median"] - hosts["ordinary"]["median"])
+    # The discussion draws on both adjustments and on the two kinds of ordinary hosts.
+    choice = main.split(r"\label{sec:reference}")[1].split(r"\subsection{")[0]
+    assert "The excess is larger when we give each group equal weight or also fix" in choice
+    for sample, radial, distance in ((env, x["joint"]["high"]["radial"], env["pooled"]["high"]["joint"]),
+                                     (parent, parent["all"]["high"]["radial"], parent["all"]["high"]["distance"])):
+        assert min(sample["weights"]["groups"]["radial"]["joint"]["estimate"], distance["estimate"]) > radial["estimate"] + 2
+    assert env["weights"]["hosts"]["rich"]["joint"] > env["weights"]["hosts"]["single"]["joint"] + 10
     # Few CGs carry the group-weighted change in morphology, and the text says which.
     companions, hosts = env["weights"]["companions"], env["weights"]["hosts"]
     single, rest = companions["single"], companions["without_single"]["E_at_fixed_Q"]
@@ -728,7 +741,7 @@ def test_parent_selection_checks_are_in_the_relevant_sections():
     assert result(bright["slope"], 2) in missing and result(bright["slope"], 2) not in coverage
     assert all(result(bright[key]) in missing for key in ("joint", "joint_change"))
     assert bright["slope"]["high"] < 0 and bright["slope_change"]["low"] < 0 < bright["slope_change"]["high"]
-    assert "interval then includes zero" in coverage
+    assert "the direct difference in massive quenched early types weakens and its interval then includes zero" in coverage
     assert bright["joint"]["estimate"] < 0 < min(bright["joint"]["high"], bright["joint_change"]["estimate"])
     # The low-mass contrast between the two selections belongs with the low-mass deficit.
     selected = parent["factorial"]["low_Q"]["distance"]["contrasts"]["selection"]
@@ -932,33 +945,51 @@ def _wide_of_zero(row):
     return row["low"] > 0 or row["high"] < 0
 
 
-def test_compactness_isolation_and_position_in_the_host():
-    """Each reading of Sect. 3.6 holds for the numbers that it quotes."""
+def test_compactness_and_isolation_of_the_ordinary_cores():
+    """Each reading of the first half of Sect. 3.6 and of Sect. 4.1 holds for the numbers that it quotes."""
     tex, k = render()
     x = k["completed"]
     main, appendix = tex.split(r"\begin{appendix}")
     abstract = main.split(r"\abstract")[1].split(r"\keywords")[0]
     section = main.split(r"\label{sec:criteria}")[1].split(r"\section{Discussion}")[0]
+    choice = main.split(r"\label{sec:reference}")[1].split(r"\subsection{")[0]
     conclusions = main.split(r"\label{sec:conclusion}")[1].split(r"\section*{Data availability}")[0]
     one, parent = x["one_criterion"]["primary"], x["one_criterion"]["parent"]
-    compact, isolated, additive = one["compact"], one["isolated"], one["additive"]
-    for row in (compact["joint"], isolated["joint"], one["difference"]["joint"], parent["difference"]["joint"],
-                compact["low_Q"], isolated["low_Q"], additive, additive["effects"]["isolated"], additive["effects"]["compact"]):
+    compact, isolated, neither, additive, effects = (one[key] for key in ("compact", "isolated", "neither", "additive", "effects"))
+    for row in (compact["joint"], isolated["joint"], neither["joint"], one["difference"]["joint"], parent["difference"]["joint"],
+                compact["low_Q"], isolated["low_Q"], additive, effects["isolated"], effects["compact"]):
         assert result(row) in section
-    # CGs differ from isolated cores that are less compact, not from compact ones that are less isolated.
-    assert result(compact["joint"]) in abstract and "similarly compact ordinary cores that are not isolated" in abstract
-    assert all(result(row["joint"]) in conclusions for row in (compact, isolated)) and "about as often as" in conclusions
+    # The abstract and the conclusions give both references together, never one of them alone.
+    for text in (abstract, conclusions):
+        assert text.index(result(compact["joint"])) < text.index(result(isolated["joint"]))
+    assert "similarly compact ordinary cores that are not isolated" in abstract and "isolated, less compact ones" in abstract
     for sample in (one, parent):
         assert not _wide_of_zero(sample["compact"]["joint"]) and sample["isolated"]["joint"]["low"] > 0
-        assert sample["difference"]["joint"]["estimate"] > 5
-    assert parent["difference"]["joint"]["low"] > 0 > one["difference"]["joint"]["low"]
+        gap = sample["difference"]["joint"]
+        assert 0.8 < gap["estimate"] / (gap["high"] - gap["estimate"]) < 1.2
+    assert all("about as large as its uncertainty" in text for text in (choice, conclusions))
     assert compact["low_Q"]["high"] < 0 and not _wide_of_zero(isolated["low_Q"])
-    assert additive["low"] > 0 > additive["effects"]["isolated"]["high"] and not _wide_of_zero(additive["effects"]["compact"])
-    assert rf"\({additive['expected']:.1f}\%\) of quenched early types in CGs instead of the observed \({additive['observed']:.1f}\%\)" in section
-    # The compact quartets have the radii of the CGs, as printed, and nearly the same surface brightness.
-    assert f"({compact['high']['median_x']:.2f})" in section and f"({isolated['high']['median_x']:.2f})" in section
+    # No clear effect of either cut within ordinary groups, nor any clear excess over their sum.
+    assert not any(_wide_of_zero(row) for row in (*effects.values(), *parent["effects"].values(), additive, parent["additive"]))
+    assert "neither criterion has a clear effect on its own" in section and "no clear evidence that the two criteria reinforce each other" in section
+    assert (rf"\({additive['expected']:.1f}\%\) of quenched early types in CGs, compared with \({additive['observed']:.1f}\%\) observed") in section
+    # The few quartets that pass both cuts serve nowhere, and the appendix says why.
+    assert "We leave out the few quartets that meet both criteria" in section and result(one["both"]["joint"]) in appendix
+    assert f"provide {one['both']['high']['n']} classified massive satellites in {one['both']['high']['hosts']} ordinary hosts" in appendix
+    # How the two kinds of quartets differ from the CGs: radius, richness and neighbour distance.
+    words = {4: "four", 6: "six", 9: "nine"}
+    richness = {key: words[int(one[key]["high"]["median_richness"])] for key in ("compact", "isolated")}
+    cg = words[int(x["referee_checks"]["covariates"]["high"]["cg"]["Nelig"][1])]
+    assert f"with a median of {richness['compact']} eligible galaxies against {cg} (BGG included)" in section
+    assert f"in poorer groups ({richness['isolated']})" in section
+    assert "compact quartets lie in richer groups than CGs and isolated ones in poorer groups" in choice
+    assert f"same median \\(x\\) as those of CGs ({compact['high']['median_x']:.2f})" in section
+    assert f"farther out ({isolated['high']['median_x']:.2f})" in section
     assert f"{compact['high']['median_x']:.2f} and" in main.split("Dashed lines mark median")[1].split("at high mass")[0]
     assert abs(x["radial_profile"]["high"]["cg_med_x"] - compact["high"]["median_x"]) < 0.01
+    assert (f"{compact['high']['median_kpc']:.0f}~kpc for compact and {isolated['high']['median_kpc']:.0f}~kpc for isolated quartets") in section
+    # Fixing the neighbour distance would extrapolate for the compact quartets.
+    assert compact["high"]["cg_beyond"] > 50 and rf"\({compact['high']['cg_beyond']:.0f}\%\) of the massive CG satellites have more distant" in appendix
     same = one["same_brightness"]["joint"]
     assert 0 < same["ordinary"] - same["cg"] < 0.3 and abs(same["estimate"] - compact["joint"]["estimate"]) < 1 and result(same) in appendix
     # The other forms of the comparison lead to the same reading.
@@ -970,15 +1001,43 @@ def test_compactness_isolation_and_position_in_the_host():
     names = ("surface_brightness", "size", "dispersion", "crossing_time")
     assert "no clear trend with surface brightness, size, velocity dispersion or crossing time" in section
     assert not any(_wide_of_zero(trends[key]) for key in names) and all(result(trends[key], 2) in appendix for key in names)
-    # The excess and the low-mass deficit lie inside the CGs.
-    hosts = x["primary_checks"]["inside_outside"]
-    for y, sign in (("joint", 1), ("low_Q", -1)):
-        inside, outside = (hosts[y]["all"][zone] for zone in ("inside", "outside"))
-        assert result(inside) in section and result(outside) in section
-        assert _wide_of_zero(inside) and sign * inside["estimate"] > 0 and not _wide_of_zero(outside)
-    for scope in ("all", "shared"):
-        assert hosts["joint"][scope]["difference"]["low"] > 0 and result(hosts["joint"][scope]["difference"]) in section
-    assert "only inside the CG" in abstract and "inside the CG but not outside it" in conclusions
+
+
+def test_position_in_the_host():
+    """The main text compares the two sides of the same hosts. The appendix has all hosts and the ordinary ones."""
+    tex, k = render()
+    main, appendix = tex.split(r"\begin{appendix}")
+    section = main.split(r"\label{sec:criteria}")[1].split(r"\section{Discussion}")[0]
+    conclusions = main.split(r"\label{sec:conclusion}")[1].split(r"\section*{Data availability}")[0]
+    details = appendix.split(r"\paragraph{Satellites outside the CG.}")[1].split(r"\label{app:open}")[0]
+    hosts = k["completed"]["primary_checks"]["inside_outside"]
+    row, low = hosts["joint"]["shared"], hosts["low_Q"]["shared"]
+    assert f"{row['hosts']} have classified massive satellites both inside and outside the CG" in section
+    for value in (row["inside"], row["outside"], row["difference"], row["equal_weights"]["difference"], low["difference"],
+                  hosts["joint"]["compact_hosts"]["difference"]):
+        assert result(value) in section
+    assert f"points in {low['hosts']} hosts" in section
+    # An excess inside and none outside, but at other radii in every host. The difference survives without any one host.
+    assert row["inside"]["low"] > 0 > row["outside"]["estimate"] and row["difference"]["low"] > 0
+    assert row["overlapping"] == 0 and "in each host the satellites outside the CG all lie farther from the BGG" in section
+    assert f"In the {row['hosts']} fully matched hosts" in conclusions and "we find the excess inside but not outside" in conclusions
+    assert "However, the outer satellites also lie farther from the BGG" in conclusions
+    assert row["without_one"]["excluding_zero"] == row["hosts"] and "its interval excludes zero" in details
+    low_end, high_end = row["without_one"]["estimates"]
+    assert rf"between \({low_end:+.1f}\) and \({high_end:+.1f}\) points" in details
+    assert f"{row['largest']['n']} belong to only six hosts" in details and row["largest"]["hosts"] == 6
+    for zone in ("inside", "outside"):
+        whole = hosts["joint"]["all"][zone]
+        assert result(whole) in details and f"the {whole['n']} " in details and f"({whole['hosts']} hosts)" in details
+        assert str(row[zone]["n"]) in details and f"{row[zone]['median_x']:.2f}" in details
+    # Hosts of ordinary compact cores show no clear difference, though not clearly less than those of the CGs.
+    control = hosts["joint"]["compact_hosts"]
+    assert not _wide_of_zero(control["difference"]) and not _wide_of_zero(control["change"])
+    assert f"the {control['hosts']} ordinary hosts that have a compact quartet without local isolation" in details
+    assert all(result(control[key]) in details for key in ("inside", "outside", "change"))
+    assert "A compact core need not produce such a difference" in section
+    # The abstract leaves this comparison out.
+    assert "inside the CG" not in main.split(r"\abstract")[1].split(r"\keywords")[0]
 
 
 def test_table_of_ordinary_cores():
@@ -988,8 +1047,8 @@ def test_table_of_ordinary_cores():
     table = tex.split(r"\label{tab:criteria}")[1].split(r"\bottomrule")[0].split(r"\midrule")[1]
     rows = [re.split(r"\s*&\s*", line.split(r"\\")[0]) for line in table.splitlines() if "&" in line]
     expected = []
-    for block, names in ((one, ("all", "compact", "isolated")), (x["parent"], ("all", "compact", "isolated")),
-                         (one["distance"], ("compact", "isolated")), (one["strict"], ("compact", "isolated"))):
+    kinds = ("compact", "isolated", "neither")
+    for block, names in ((one, ("all", *kinds)), (x["parent"], ("all", *kinds)), (one["distance"], kinds), (one["strict"], kinds)):
         expected += [[str(block[n]["high"]["n"]), result(block[n]["joint"]), str(block[n]["low"]["n"]), result(block[n]["low_Q"])] for n in names]
         expected.append(["", result(block["difference"]["joint"]), "", result(block["difference"]["low_Q"])])
     for n in ("compact", "isolated"):
@@ -999,6 +1058,8 @@ def test_table_of_ordinary_cores():
         joint, low = (one["checks"][n][y]["direct"] for y in ("joint", "low_Q"))
         expected.append([str(joint["n"]), result(joint), str(low["n"]), result(low)])
     assert [row[1:] for row in rows] == expected
+    note = tex.split(r"\label{tab:criteria}")[1].split(r"\end{table}")[0].split(r"\tablefoot{")[1]
+    assert r"Direct matching omits \(D_\perp\), keeps the two BGG luminosity ranges separate" in note
 
 
 def test_ordinary_satellites_that_reach_the_cg_fraction():
@@ -1012,11 +1073,17 @@ def test_ordinary_satellites_that_reach_the_cg_fraction():
     assert (2, 0) in reach and reach <= {(0, 0), (1, 0), (2, 0)}
     second = next(row for row in rows["halo"] if (row["halo_bin"], row["radius_bin"]) == (2, 1))
     assert 0 < rows["observed"] - second["fraction"] < 1
-    assert rf"come close to it between 0.2 and \(0.4\,r_{{200{{\rm c}}}}\) (\({second['fraction']:.1f}\%\))" in section
+    assert rf"come close to it at \(0.2\le x< 0.4\) (\({second['fraction']:.1f}\%\))" in section
     inner = rows["all"][0]
-    assert rf"where \({inner['fraction']:.1f}\%\) are quenched early types" in section
-    total = x["physical"]["pooled"]["high"]["n"]
-    assert f"{total - inner['cg']} of the {total} CG satellites lie beyond" in section and total - inner["cg"] > total / 2
+    assert rf"reach the overall CG fraction only in our innermost bin, \(x< 0.2\), where \({inner['fraction']:.1f}\%\) are quenched early types" in section
+    # The CG fraction falls with radius as well, so the overall one is not a fair standard for each bin.
+    whole = x["physical"]["pooled"]["high"]
+    outer = dict(n=whole["n"] - inner["cg"], events=whole["joint_count"] - inner["cg_events"])
+    assert sum(row["cg_events"] for row in rows["all"]) == whole["joint_count"] and sum(row["cg"] for row in rows["all"]) == whole["n"]
+    fractions = [100 * inner["cg_events"] / inner["cg"], 100 * outer["events"] / outer["n"]]
+    assert fractions[0] > rows["observed"] > fractions[1]
+    assert (rf"from \({fractions[0]:.1f}\%\) of the {inner['cg']} satellites in the innermost bin to "
+            rf"\({fractions[1]:.1f}\%\) of the {outer['n']} farther out") in section
     assert "includes zero, but only just" in section and -1 < x["joint"]["high"]["radial"]["low"] < 0
 
 
@@ -1030,7 +1097,7 @@ def test_trend_in_ordinary_groups_alone():
     assert abs(trend["richness"]["estimate"]) < abs(trend["fixed"]["estimate"])
 
 
-def test_missing_measurements_explain_a_third_of_the_coverage_difference():
+def test_missing_measurements_reduce_the_coverage_difference():
     tex, k = render()
     x = k["completed"]
     main, appendix = tex.split(r"\begin{appendix}")
@@ -1039,7 +1106,11 @@ def test_missing_measurements_explain_a_third_of_the_coverage_difference():
     before, new = x["parent_sample"]["incomplete_minus_complete"]["high"], x["other_spectra"]["parent"]
     after = new["predicted"]["difference"]["distance"]
     assert rf"from {result(before)} to {result(after)} points" in coverage
-    assert "about a third of the difference" in conclusions and 0.28 < 1 - after["estimate"] / before["estimate"] < 0.4
+    # Two methods, given together. Neither share of the difference can be ascribed to the missing measurements.
+    photo = x["parent_sample"]["missing"]["photo"]
+    assert before["estimate"] < photo["difference"]["estimate"] < after["estimate"] < 0
+    assert (rf"reduces this difference to \({after['estimate']:.1f}\) or \({photo['difference']['estimate']:.1f}\) points, depending on the method") in conclusions
+    assert result(before) in conclusions and result(photo["difference"]) in coverage and "a third" not in main
     # Neither the predictions nor the least favourable case removes the rest.
     worst = new["all_quenched"]["distance"]
     assert after["high"] < 0 and worst["high"] < 0 and worst["estimate"] > after["estimate"] and result(worst) in appendix
@@ -1053,8 +1124,16 @@ def test_missing_measurements_explain_a_third_of_the_coverage_difference():
     assert (f"Of the {lost['lacking']} companions without a usable sSFR in CGs with missing members, {lost['boss']} have only BOSS spectra "
             f"and {lost['no_spectrum']} have no SDSS spectrum. In the other CGs {whole['boss']} of {whole['lacking']} have only BOSS spectra.") in appendix
     # Whatever the class of the unmeasured companions, the difference vanishes only in the extreme case.
-    photo = x["parent_sample"]["missing"]["photo"]
     assert photo["difference"]["high"] < 0 and abs(photo["all_joint"]["estimate"]) < 0.5 and "only if all" in appendix
+    # That case makes quenched early types of galaxies that Galaxy Zoo calls spirals.
+    spirals = photo["all_but_spirals"]
+    others = x["parent_sample"]["missing"]["census"]["incomplete"]["added"] - spirals["spirals"]
+    assert f"However, {spirals['spirals']} of them are GZ1 spirals" in appendix
+    assert f"counting only the other {others} as quenched early types leaves a difference of {result(spirals)} points" in appendix
+    assert photo["difference"]["estimate"] < spirals["estimate"] < photo["all_joint"]["estimate"]
+    whole_census = new["census"]["all"]
+    assert f"For {whole_census['predicted_from_raw_votes']} of these {whole_census['predicted']} galaxies the class rests on raw votes" in appendix
+    assert "and their stellar mass where we lack it" in coverage
     calibration = new["calibration"]["cg"]
     assert abs(calibration["observed"] - calibration["predicted"]) < 5
 
@@ -1105,7 +1184,11 @@ def test_recent_quenching_and_other_checks_at_high_mass():
     origin = main.split(r"\label{sec:origin}")[1].split(r"\subsection{")[0]
     young = x["physical"]["dn4000"]["young"]
     assert all(young[key]["events"] / young[key]["n"] < 0.02 for key in ("cg", "ordinary")) and "too few to account" in origin
-    assert f"Only three of the {young['cg']['n']} massive quenched early types in CGs" in origin and young["cg"]["events"] == 3
+    assert f"Only three of the {young['cg']['n']} in CGs" in origin and young["cg"]["events"] == 3
+    # Far fewer than the excess at fixed radius, about 17 satellites. The index says nothing on when star formation ended.
+    high = x["joint"]["high"]["radial"]["estimate"] * x["physical"]["pooled"]["high"]["n"] / 100
+    assert young["cg"]["events"] < high / 4 and "Recently quenched" not in tex
+    assert "young stellar populations" in origin and "This index does not date the end of star formation" in origin
     bright = x["surface_brightness"]["high"]
     assert f"Omitting the {bright['removed']} massive satellites" in appendix and result(bright) in appendix
     assert bright["n"] + bright["removed"] == x["physical"]["pooled"]["high"]["n"]
@@ -1124,6 +1207,39 @@ def test_next_neighbour_of_ordinary_satellites():
     assert f"{env['self_count']} of the {env['pooled']['low']['controls']} low-mass ordinary satellites" in appendix
     assert f"{env['self_count_high']} of the {env['pooled']['high']['controls']} massive ones" in appendix
     assert all(result(row) in appendix for row in (env["leave"], env["leave_high"], x["parent_sample"]["next_neighbour"]["high"]))
+
+
+def test_first_figure_compares_the_ordinary_satellites():
+    """The caption of Fig. 1 defines its rows, markers and counts. The text cites it for each part."""
+    tex, k = render()
+    x = k["completed"]
+    main = tex.split(r"\begin{appendix}")[0]
+    caption = main.split("fig_cores_references.pdf")[1].split(r"\end{figure*}")[0]
+    pooled, parent = x["physical"]["pooled"]["high"], x["parent_sample"]["direct"]
+    assert (rf"{pooled['direct']['n']} of the {pooled['n']} CG satellites in \textit{{(a)}} and {parent['n']} of the {parent['of']} in \textit{{(b)}}") in caption
+    assert "The open square in the first row is our main comparison" in caption and "Numbers count ordinary satellites" in caption
+    assert "meet one or neither of the two HMCG criteria" in caption and "which includes the former" in caption
+    assert main.index("fig_cores_references.pdf") < main.index("fig_cores_parent.pdf") < main.index("fig_cores_mass_field.pdf")
+    for label in ("joint", "visibility", "criteria", "reference"):
+        assert r"\ref{fig:ref}" in main.split(rf"\label{{sec:{label}}}")[1].split(r"\subsection{")[0], label
+    # The main comparison counts each ordinary satellite once, whatever its host and core.
+    methods = main.split(r"\label{sec:stats}")[1].split(r"\section{Results}")[0]
+    assert r"Our main comparison is at fixed \(x\) and counts each ordinary satellite once, whatever its host and core" in methods
+
+
+def test_radial_figure_shows_quenched_early_types_at_high_mass():
+    """Fig. 4b holds the class of the subtitle, whose fraction exceeds the ordinary prediction in every bin."""
+    tex, k = render()
+    main = tex.split(r"\begin{appendix}")[0]
+    profile = pd.read_csv(Path(co.OUTPUT_PATH) / "cores" / "completed_radial_profile.csv")
+    bins = profile[profile.kind.eq("cg_bin") & profile.mass_bin.eq("high") & profile.outcome.eq("joint")]
+    pooled = k["completed"]["physical"]["pooled"]["high"]
+    assert len(bins) == 4 and (bins.n.sum(), bins.events.sum()) == (pooled["n"], pooled["joint_count"])
+    assert (bins.frac > bins.local).all() and ((bins.lo < bins.local) & (bins.local < bins.hi)).all()
+    section = main.split(r"\label{sec:missing}")[1].split(r"\subsection")[0]
+    assert r"The fraction also exceeds the ordinary prediction in all four radial bins of Fig.~\ref{fig:radial}b" in section
+    caption = main.split("fig_cores_radial.pdf")[1].split(r"\end{figure*}")[0]
+    assert r"the fractions of quenched satellites \textit{(a)} and quenched early types \textit{(b)} in CGs" in caption
 
 
 def test_mass_figure_shows_the_class_of_the_subtitle():

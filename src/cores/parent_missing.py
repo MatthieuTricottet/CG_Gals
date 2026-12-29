@@ -102,7 +102,11 @@ def diagnostics(raw, complete):
     photo = _contrasts(augmented, "joint")
     # The largest effect: every companion added to CGs with missing members is a quenched early type.
     certain = augmented.assign(joint=np.where(augmented.incomplete & augmented.missing_both, 1.0, augmented.joint))
+    # The photometry ignores the Galaxy Zoo classes. A spiral cannot be a quenched early type, in either population.
+    spiral = augmented.missing_both & augmented.E.eq(0)
+    plausible = certain.assign(joint=certain.joint.where(~spiral, 0.0))
     inside = pd.concat([classified, extra[~extra.outside]], ignore_index=True)
     out["photo"] = dict(**photo, **calibration, inside=_contrasts(inside, "joint")["difference"],
-                        all_joint=_contrasts(certain, "joint")["difference"])
+                        all_joint=_contrasts(certain, "joint")["difference"],
+                        all_but_spirals=dict(spirals=int((spiral & augmented.incomplete).sum()), **_contrasts(plausible, "joint")["difference"]))
     return out

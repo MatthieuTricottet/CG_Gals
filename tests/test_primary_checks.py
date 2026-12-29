@@ -11,6 +11,7 @@ from scipy.special import expit
 from src.cores import primary_checks as pc
 from src.cores.common import COSMO, DATA, OTHER_SPECTRA, OUT, dr16, hmcg_members, hmcg_table, parent_catalogue
 from src.cores.hickson import MU_MAX
+from tests.test_group_weights import _per_group_scores
 from tests.test_radial_effect import _check, _difference, _fit, sample  # noqa: F401
 
 BASE = ["mass", "m2", "zbg", "halo", "extra"]
@@ -86,6 +87,59 @@ def test_contrasts_inside_and_outside_the_cgs(primary, members, stored):
             _check(stored["inside_outside"][y][scope]["difference"], *_difference(fits["inside"], fits["outside"]))
 
 
+def _shared(primary, members, y):
+    """Outcome, ordinary satellites, and the classified satellites of the CG hosts that have some on both sides."""
+    outcome, keep = _sides(primary)[y]
+    v = members[_sides(members)[y][1]].dropna(subset=["Q", "E"])
+    return outcome, primary[primary.cg.eq(0) & keep], v[v.groupby("host").inside.transform("nunique") == 2]
+
+
+def _inside_minus_outside(v, ordinary, outcome, fit=_fit):
+    """The two contrasts, then their difference. ``fit`` takes a frame, the columns and the outcome."""
+    frames = (pd.concat([a.assign(cg=1), ordinary.assign(cg=0)], ignore_index=True) for a in (v[v.inside], v[~v.inside]))
+    a, b = (fit(frame, RADIUS, frame[outcome]) for frame in frames)
+    return a, b, _difference(a, b)
+
+
+def test_shared_hosts_with_equal_weights_and_without_each_host(primary, members, stored):
+    for y in ("joint", "low_Q"):
+        outcome, ordinary, v = _shared(primary, members, y)
+        row = stored["inside_outside"][y]["shared"]
+        x = v.r / v.r200
+        inner, outer = x[v.inside].groupby(v.host).max(), x[~v.inside].groupby(v.host).min()
+        assert row["hosts"] == len(inner) == len(outer) and row["overlapping"] == (inner > outer).sum()
+        largest = v[~v.inside].groupby("host").size().sort_values()[-6:]
+        assert row["largest"] == dict(hosts=6, n=largest.sum())
+        equal = _inside_minus_outside(v, ordinary, outcome, lambda t, columns, _: _per_group_scores(t, outcome, terms=columns))
+        for key, (estimate, scores) in zip(("inside", "outside", "difference"), equal):
+            half = Z95 * np.linalg.norm(scores)
+            assert _values(row["equal_weights"][key]) == pytest.approx([estimate, estimate - half, estimate + half], abs=1e-3)
+        # Leave out the hosts that weigh most, then compare with the stored range.
+        low, high = row["without_one"]["estimates"]
+        for host in largest.index[-3:]:
+            estimate, scores = _inside_minus_outside(v[v.host != host], ordinary, outcome)[2]
+            assert low - 1e-6 <= estimate <= high + 1e-6
+            assert row["without_one"]["excluding_zero"] < row["hosts"] or abs(estimate) > Z95 * np.linalg.norm(scores)
+    joint = stored["inside_outside"]["joint"]["shared"]
+    assert joint["overlapping"] == 0 and joint["without_one"]["excluding_zero"] == joint["hosts"]
+
+
+def test_the_same_split_in_ordinary_hosts_with_a_compact_core(primary, members, stored):
+    """Inside means the central quartet. Its hosts leave the reference, for the CGs as well."""
+    q = pd.read_csv(OUT / "completed_ordinary_quartets.csv")
+    for y in ("joint", "low_Q"):
+        outcome, ordinary, cgs = _shared(primary, members, y)
+        a = ordinary[ordinary.host.isin(q.host[q.compact & ~q.isolated])]
+        a = a.assign(inside=a.objid.isin(q.objid))
+        a = a[a.groupby("host").inside.transform("nunique") == 2]
+        others = ordinary[~ordinary.host.isin(a.host)]
+        row, fits = stored["inside_outside"][y]["compact_hosts"], _inside_minus_outside(a, others, outcome)
+        for key, fit in zip(("inside", "outside", "difference"), fits):
+            _check(row[key], *fit)
+        assert (row["hosts"], row["inside"]["n"], row["outside"]["n"]) == (a.host.nunique(), a.inside.sum(), (~a.inside).sum())
+        _check(row["change"], *_difference(_inside_minus_outside(cgs, others, outcome)[2], fits[2]))
+
+
 def test_ordinary_fractions_by_radius_at_the_cg_masses(primary, stored):
     edges, haloes = (0.2, 0.4, 0.8), (13.0, 13.4)
     rows = stored["by_radius"]
@@ -107,6 +161,7 @@ def test_ordinary_fractions_by_radius_at_the_cg_masses(primary, stored):
                 assert row["fraction"] == pytest.approx(100 * q.mean(), abs=1e-4)
                 assert _values(row) == pytest.approx([estimate, estimate - half, estimate + half], abs=1e-3)
                 assert (row["n"], row["cg"]) == ((~cg & (cell == i)).sum(), (cg & (cell == i)).sum())
+                assert row["cg_events"] == v[outcome][cg & (cell == i)].sum()
                 assert (row["halo_bin"], row["radius_bin"]) == (i // 4 if name == "halo" else None, i % 4)
 
 
@@ -172,6 +227,12 @@ def test_trend_with_neighbour_distance_in_ordinary_groups(primary, completed):
         estimate, half = 100 * (p - q).mean(), 100 * Z95 * np.sqrt(gradient @ fit.cov_params() @ gradient)
         assert [row[key]["near"], row[key]["far"]] == pytest.approx([100 * q.mean(), 100 * p.mean()], abs=1e-4)
         assert _values(row[key]) == pytest.approx([estimate, estimate - half, estimate + half], abs=1e-3)
+
+
+def test_median_neighbour_distance_per_satellite(primary, completed):
+    for side, keep in (("low", primary.mass < 10), ("high", primary.mass >= 10)):
+        medians = (10 ** primary.ld[keep]).groupby(primary.cg).median()
+        assert completed["physical"]["medians"][side] == pytest.approx(dict(cg=medians[1], ordinary=medians[0]))
 
 
 def test_few_quenched_early_types_are_young(primary, completed):

@@ -110,10 +110,14 @@ def test_photometric_contrasts_from_the_table():
     v = t.assign(mass=t.mass.where(~added, mass), joint=(t.Q * t.E).where(~added, chance))[added | measured]
     v = v.assign(m2=(v.mass - 10.5) ** 2)
     sure = v.assign(joint=v.joint.where(~(v.complete.eq(False) & v.cg.eq(1) & v.Q.isna()), 1.0))
-    for frame, row in ((v, stored["difference"]), (sure, stored["all_joint"])):
+    # GZ1 spirals cannot be quenched early types, among the companions or among the ordinary satellites.
+    spiral = v.Q.isna() & v.E.eq(0)
+    kept = sure.assign(joint=sure.joint.where(~spiral, 0.0))
+    assert stored["all_but_spirals"]["spirals"] == (spiral & v.cg.eq(1) & v.complete.eq(False)).sum() > 0
+    for frame, row in ((v, stored["difference"]), (sure, stored["all_joint"]), (kept, stored["all_but_spirals"])):
         fits = [_fit(u, pm.TERMS, u.joint) for u in (frame[frame.cg.eq(0) | frame.complete.eq(arm)] for arm in (False, True))]
         _check(row, *_difference(*fits))
-    assert stored["difference"]["estimate"] < stored["all_joint"]["estimate"]
+    assert stored["difference"]["estimate"] < stored["all_but_spirals"]["estimate"] < stored["all_joint"]["estimate"]
 
 
 def test_parent_table_reproduces_the_catalogue_sensitivity():

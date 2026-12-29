@@ -12,6 +12,12 @@ ROWS = (
     ("complete", "No missing member"),
     ("incomplete", "Missing members"),
 )
+# What the comparison holds fixed: marker, colour, fill and label. Figure 1 uses the same ones.
+MARKERS = dict(
+    without=("^", ".62", "white", r"Neither $R$ nor $D_\perp$"),
+    radial=("s", ".36", "white", r"$R$ only"),
+    distance=("o", "#222222", "#222222", r"$R$ and $D_\perp$"),
+)
 
 
 def _figure(parent):
@@ -31,11 +37,7 @@ def _figure(parent):
         ax.grid(axis="x", color=".88", lw=.45)
         ax.axvline(0, color=".32", lw=.85, zorder=2)
         rows = [sample[side] for sample in samples]
-        for key, offset, marker, colour, fill, label in [
-            ("without", .25, "^", ".62", "white", r"Neither $R$ nor $D_\perp$"),
-            ("radial", 0, "s", ".36", "white", r"$R$ only"),
-            ("distance", -.25, "o", "#222222", "#222222", r"$R$ and $D_\perp$"),
-        ]:
+        for offset, (key, (marker, colour, fill, label)) in zip((.25, 0, -.25), MARKERS.items()):
             lo, values, hi = np.array([[row[key][k] for k in ("low", "estimate", "high")] for row in rows]).T
             ax.errorbar(values, y + offset, xerr=[values - lo, hi - values], label=label,
                         color=colour, mfc=fill, fmt=marker, ms=4, mew=.9, capsize=1.6, lw=1, zorder=3)

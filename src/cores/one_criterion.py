@@ -3,7 +3,11 @@
 Every HMCG passes a cut on surface brightness and another on local isolation. The central quartet of an ordinary group,
 its BGG and three nearest eligible satellites, can pass either. The ``compact`` reference has quartets that pass the
 first cut only, so they differ from the CGs by isolation. The ``isolated`` reference has quartets that pass the second
-only and differ by compactness. Only the satellites of the quartets enter these references. Exploratory.
+only and differ by compactness. Those of ``neither`` pass none. Only the satellites of the quartets enter these
+references. Exploratory.
+
+Our ordinary groups exclude every host of an HMCG. The few quartets that still pass ``both`` cuts are therefore not
+typical of compact isolated cores, and we never use them to estimate the effect of a cut.
 """
 
 import numpy as np
@@ -32,20 +36,27 @@ def _references(t):
     ordinary = t.cg.eq(0)
     return dict(all=ordinary, compact=ordinary & t.compact.eq(1) & t.isolated.eq(0),
                 isolated=ordinary & t.isolated.eq(1) & t.compact.eq(0),
+                neither=ordinary & t.compact.eq(0) & t.isolated.eq(0),
                 both=ordinary & t.compact.eq(1) & t.isolated.eq(1))
+
+
+def _describe(u, cg):
+    """Counts, fractions and medians of the reference ``u``, and how many CG satellites have more distant neighbours.
+
+    ``cg_beyond`` is the share of the CG satellites ``cg`` beyond the 95th percentile of the neighbour distance in ``u``.
+    A fit with that distance extrapolates for them.
+    """
+    return dict(n=len(u), hosts=int(u.host.nunique()), Q=100 * u.Q.mean(), joint=100 * u.joint.mean(), events=int(u.joint.sum()),
+                median_x=float((u.r / u.r200).median()) if "r200" in u else None,
+                median_richness=float(u.Nelig.median()) if "Nelig" in u else None,
+                median_kpc=float((10**u.ld).median()), cg_beyond=float(100 * (cg.ld > u.ld.quantile(0.95)).mean()))
 
 
 def _contrasts(t, columns):
     """CG satellites against each reference, and the first single-criterion contrast minus the second."""
     sides, out, scores = dict(low=t.mass < 10, high=t.mass >= 10), {}, {}
     for name, keep in _references(t).items():
-        out[name] = {}
-        for side, mass in sides.items():
-            u = t[keep & mass]
-            out[name][side] = dict(n=len(u), hosts=int(u.host.nunique()), Q=100 * u.Q.mean(), joint=100 * u.joint.mean(),
-                                   events=int(u.joint.sum()), median_x=float((u.r / u.r200).median()) if "r200" in u else None)
-        if name == "both":
-            continue  # too few satellites for the radial terms, see ``_both``
+        out[name] = {side: _describe(t[keep & mass], t[t.cg.eq(1) & mass]) for side, mass in sides.items()}
         for y, (side, outcome) in OUTCOMES.items():
             v = t[sides[side] & (t.cg.eq(1) | keep)]
             scores[name, y] = SM._diff(v, outcome, columns)
@@ -54,37 +65,34 @@ def _contrasts(t, columns):
     return out
 
 
-def _both(t, columns):
-    """Ordinary quartets that pass both cuts, without the radial terms because there are so few."""
-    v = t[t.mass.ge(10) & (t.cg.eq(1) | _references(t)["both"])]
-    return H._interval(SM._diff(v, "joint", columns))
+def _effects(t, columns):
+    """Massive quenched early types in ordinary quartets that pass one cut only, minus those that pass neither."""
+    refs, out = _references(t), {}
+    for name in CRITERIA:
+        v = t[t.mass.ge(10) & (refs[name] | refs["neither"])]
+        out[name] = H._interval(SM._diff(v.assign(cg=v[name].astype(int)), "joint", columns))
+    return out
 
 
 def _additive(t, columns, outcome="joint"):
     """Massive CG satellites minus the prediction for a quartet passing both cuts, whose effects add in log odds.
 
-    ``effects`` averages the effect of each cut, at fixed radius and for the same other cut, over the ordinary quartets.
+    The ordinary quartets that pass one cut or none set the effects.
     """
-    v = t[t.mass.ge(10) & t.compact.notna()]
+    v = t[t.mass.ge(10) & t.compact.notna() & ~_references(t)["both"]]
     x = v[columns].to_numpy(float)
     x = np.column_stack([np.ones(len(v)), v[CRITERIA], v.cg, (x - x.mean(0)) / x.std(0)])
     y, w = v[outcome].to_numpy(float), np.ones(len(v))
     beta = M.glm(x, y, w)
     cov = M.robust_cov(x, y, w, beta, v.host.to_numpy(), True)
-
-    def switch(rows, column):
-        """Predictions for the same satellites with one of the indicators on, then off."""
-        on, off = rows.copy(), rows.copy()
-        on[:, column], off[:, column] = 1, 0
-        p, q = expit(on @ beta), expit(off @ beta)
-        gradient = 100 * ((p * (1 - p)) @ on - (q * (1 - q)) @ off) / len(rows)
-        estimate, half = 100 * (p - q).mean(), M.Z95 * np.sqrt(gradient @ cov @ gradient)
-        return 100 * p.mean(), 100 * q.mean(), dict(estimate=estimate, low=estimate - half, high=estimate + half)
-
     cg = v.cg.to_numpy() == 1
-    observed, expected, excess = switch(x[cg], 1 + len(CRITERIA))
-    return dict(n=int(cg.sum()), controls=int((~cg).sum()), observed=observed, expected=expected, **excess,
-                effects={c: switch(x[~cg], 1 + i)[2] for i, c in enumerate(CRITERIA)})
+    on, off = x[cg], x[cg].copy()
+    off[:, 1 + len(CRITERIA)] = 0
+    p, q = expit(on @ beta), expit(off @ beta)
+    gradient = 100 * ((p * (1 - p)) @ on - (q * (1 - q)) @ off) / len(on)
+    estimate, half = 100 * (p - q).mean(), M.Z95 * np.sqrt(gradient @ cov @ gradient)
+    return dict(n=int(cg.sum()), controls=int((~cg).sum()), observed=100 * p.mean(), expected=100 * q.mean(),
+                estimate=estimate, low=estimate - half, high=estimate + half)
 
 
 def _checks(t, columns):
@@ -122,10 +130,9 @@ def compare(satellites, quartets, parent, unit):
     """
     parent = parent[parent.classified]
     out = {}
-    for name, frame, columns, base in (("primary", satellites, SM.COMBINED, H.HALO + ["extra"]),
-                                       ("parent", parent, SM.KPC, H.MASS_Z + ["extra"])):
+    for name, frame, columns in (("primary", satellites, SM.COMBINED), ("parent", parent, SM.KPC)):
         t = flag(frame, quartets)
-        out[name] = dict(_contrasts(t, columns), both_without_radius=_both(t, base), additive=_additive(t, columns),
+        out[name] = dict(_contrasts(t, columns), effects=_effects(t, columns), additive=_additive(t, columns),
                          strict=_contrasts(flag(frame, quartets, "isolated_strict"), columns),
                          distance=_contrasts(t, columns + ["ld", "ld2"]))
     t = flag(satellites, quartets)

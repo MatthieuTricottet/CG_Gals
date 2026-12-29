@@ -424,8 +424,7 @@ def check_headline_traceability(tex: str) -> None:
         expect_signed(stellar["thresholds"][key]["ssfr"]["-11.0"], f"fixed sSFR, {key}", section=selection)
     for where in (abstract, scope):
         expect_signed(radius["parent"]["without"], "massive joint without radius, parent", section=where)
-    for key in ("complete", "incomplete", "incomplete_minus_complete"):
-        expect_signed(radius[key]["without"], f"massive joint without radius, {key}", section=models)
+    expect_signed(radius["incomplete_minus_complete"]["without"], "difference by missing members without radius", section=scope)
 
     # The massive quenched early types and their extension to the parent sample.
     for key in ("Q", "E", "joint"):
@@ -691,20 +690,26 @@ def check_new_comparisons(x: dict, tex: str, section, expect_signed) -> None:
     for name in ("compact", "isolated"):
         for y in ("joint", "low_Q"):
             expect_signed(one["primary"][name][y], f"CGs against {name} cores, {y}", section=criteria)
-        expect_signed(one["primary"][name]["joint"], f"CGs against {name} cores, conclusions", section=conclusions)
-        expect_signed(one["primary"]["additive"]["effects"][name], f"effect of {name} cores", section=criteria)
-    expect_signed(one["primary"]["compact"]["joint"], "CGs against compact cores, abstract", section=abstract)
+        for where, label in ((abstract, "abstract"), (conclusions, "conclusions")):
+            expect_signed(one["primary"][name]["joint"], f"CGs against {name} cores, {label}", section=where)
+        expect_signed(one["primary"]["effects"][name], f"{name} cores against those that meet neither criterion", section=criteria)
+    expect_signed(one["primary"]["neither"]["joint"], "CGs against cores that meet neither criterion", section=criteria)
     for sample in ("primary", "parent"):
         expect_signed(one[sample]["difference"]["joint"], f"isolated minus compact reference, {sample}", section=criteria)
     expect_signed(one["primary"]["additive"], "excess over the additive prediction", section=criteria)
     expect_signed(one["parent"]["additive"], "the same in the parent sample", section=models)
-    expect_signed(one["primary"]["both_without_radius"], "cores that meet both criteria", section=models)
+    expect_signed(one["primary"]["both"]["joint"], "cores that meet both criteria", section=models)
     expect_signed(one["primary"]["same_brightness"]["joint"], "compact cores of equal surface brightness", section=models)
-    for y in ("joint", "low_Q"):
-        for zone in ("inside", "outside"):
-            expect_signed(checks["inside_outside"][y]["all"][zone], f"satellites {zone} the CG, {y}", section=criteria)
-    for key in ("all", "shared"):
-        expect_signed(checks["inside_outside"]["joint"][key]["difference"], f"inside minus outside, {key}", section=criteria)
+    split = checks["inside_outside"]["joint"]
+    for zone in ("inside", "outside"):
+        expect_signed(split["shared"][zone], f"satellites {zone} the CG, hosts with both", section=criteria)
+        expect_signed(split["all"][zone], f"satellites {zone} the CG, all hosts", section=models)
+        expect_signed(split["compact_hosts"][zone], f"satellites {zone} the compact quartet", section=models)
+    expect_signed(split["shared"]["difference"], "inside minus outside the CG", section=criteria)
+    expect_signed(split["shared"]["equal_weights"]["difference"], "the same with equal weight per group", section=criteria)
+    expect_signed(split["compact_hosts"]["difference"], "inside minus outside the compact quartet", section=criteria)
+    expect_signed(split["compact_hosts"]["change"], "CGs minus compact quartets, inside minus outside", section=models)
+    expect_signed(checks["inside_outside"]["low_Q"]["shared"]["difference"], "inside minus outside the CG, low mass", section=criteria)
     for key in ("surface_brightness", "size", "dispersion", "crossing_time"):
         expect_signed(checks["group_trends"]["joint"][key], f"trend with {key}", 2, models)
     expect_signed(checks["group_trends"]["low_Q"]["crossing_time"], "low-mass trend with crossing time", 2, section("sec:previous"))
@@ -714,6 +719,7 @@ def check_new_comparisons(x: dict, tex: str, section, expect_signed) -> None:
         expect_signed(spectra[sample]["main_query"]["all"]["radial"], f"main DR16 query alone, {sample}", section=selection)
     expect_signed(spectra["parent"]["predicted"]["difference"]["distance"], "coverage with predicted classes", section=coverage)
     expect_signed(spectra["parent"]["all_quenched"]["distance"], "the same with all early types quenched", section=models)
+    expect_signed(x["parent_sample"]["missing"]["photo"]["all_but_spirals"], "extreme case that keeps the GZ1 spirals", section=models)
     expect_signed(x["surface_brightness"]["high"], "without satellites that make their CG bright", section=selection)
     expect_signed(x["referee_checks"]["bgg_conformity"]["change_high"], "BGG properties at high mass", 2, appendix)
     expect_signed(x["referee_checks"]["high_velocity"]["speed"], "velocity offset at high mass", 2, appendix)
@@ -724,13 +730,20 @@ def check_new_comparisons(x: dict, tex: str, section, expect_signed) -> None:
 
     parent, quartets, hosts = (read(f"completed_{name}.csv") for name in ("parent", "ordinary_quartets", "host_satellites"))
     massive = parent[parent.cg.eq(0) & parent.classified & parent.mass.ge(10)].merge(quartets[["objid", "compact", "isolated"]], on="objid")
-    for name, keep in (("compact", massive.compact & ~massive.isolated), ("isolated", massive.isolated & ~massive.compact)):
+    for name, keep in (("compact", massive.compact & ~massive.isolated), ("isolated", massive.isolated & ~massive.compact),
+                       ("neither", ~massive.compact & ~massive.isolated), ("both", massive.compact & massive.isolated)):
         if one["parent"][name]["high"]["n"] != keep.sum():
             fail(f"wrong number of satellites in {name} cores")
     known = hosts[hosts[["mass", "Q", "E"]].notna().all(axis=1) & hosts.mass.ge(10)]
+    shared = known[known.groupby("host").inside.transform("nunique") == 2]
     for zone, keep in (("inside", known.inside), ("outside", ~known.inside)):
-        if checks["inside_outside"]["joint"]["all"][zone]["n"] != keep.sum() or f"{keep.sum()} massive satellites" not in criteria:
+        both = (shared.inside == (zone == "inside")).sum()
+        if (split["all"][zone]["n"], split["shared"][zone]["n"]) != (keep.sum(), both):
             fail(f"wrong number of massive satellites {zone} the CGs")
+        elif not re.search(rf"the {keep.sum()} (?:satellites )?{zone}", models) or not re.search(rf"\b{both} (?:satellites )?{zone}", models):
+            fail(f"number of massive satellites {zone} the CGs missing from Appendix B")
+    if split["shared"]["hosts"] != shared.host.nunique() or f"{shared.host.nunique()} have classified massive satellites both" not in criteria:
+        fail("wrong number of hosts with massive satellites on both sides")
     companions, additions = parent[parent.cg.eq(1)], spectra["parent"]["census"]["all"]
     if additions["lacking"] != companions.Q.isna().sum():
         fail("wrong number of CG companions without an sSFR")

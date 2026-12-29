@@ -430,10 +430,10 @@ def physical(t, bgg, core, ordinary, sky, sdss):
                 int(frame.internal.sum()) if frame.internal.notna().all() else None
             ),
         )
-    low = v[v.mass < 10]
+    # The medians in ``groups`` count each host once, these ones each satellite.
     out["medians"] = {
-        k: float((10**p.ld).median())
-        for k, p in [("cg", low[low.cg == 1]), ("ordinary", low[low.cg == 0])]
+        side: {arm: float((10**p.ld[p.cg == flag]).median()) for arm, flag in (("cg", 1), ("ordinary", 0))}
+        for side, p in (("low", v[v.mass < 10]), ("high", v[v.mass >= 10]))
     }
     # An ordinary satellite can be the nearest bright galaxy itself. Use the next one for those.
     is_target = v.objid.eq(v.near)

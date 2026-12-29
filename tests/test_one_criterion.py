@@ -8,7 +8,7 @@ import pytest
 import statsmodels.api as api
 
 from src.cores import one_criterion as oc
-from src.cores.common import OUT, hmcg_table
+from src.cores.common import OUT, hmcg_members, hmcg_table
 from src.cores.hickson import MU_MAX
 from tests.test_radial_effect import _check, _difference, _fit, sample  # noqa: F401
 
@@ -17,7 +17,7 @@ RADIUS = BASE + ["log_x", "bend_x", "cross_x"]
 KPC = ["mass", "m2", "zbg", "extra", "log_r", "bend_r"]
 FLAGS = ["compact", "isolated"]
 # Outcome of the two cuts for the quartets of each reference.
-REFERENCES = dict(compact=(1, 0), isolated=(0, 1))
+REFERENCES = dict(compact=(1, 0), isolated=(0, 1), neither=(0, 0), both=(1, 1))
 
 
 @pytest.fixture(scope="module")
@@ -77,9 +77,11 @@ def test_primary_contrasts_and_shared_cg_satellites(primary, stored):
                 v = _keep(primary[keep], *flags, cut)
                 fits[name] = _fit(v, columns, outcome[v.index])
                 _check(block[name][y], *fits[name])
-                row, u = block[name][side], v[v.cg == 0]
-                assert (row["n"], row["hosts"]) == (len(u), u.host.nunique())
+                row, u, satellites = block[name][side], v[v.cg == 0], v[v.cg == 1]
+                assert (row["n"], row["hosts"], row["events"]) == (len(u), u.host.nunique(), (u.Q * u.E).sum())
                 assert row["median_x"] == pytest.approx((u.r / u.r200).median())
+                assert row["median_kpc"] == pytest.approx((10 ** u.ld).median())
+                assert row["cg_beyond"] == pytest.approx(100 * (satellites.ld > np.quantile(u.ld, 0.95)).mean())
             _check(block["difference"][y], *_difference(fits["isolated"], fits["compact"]))
 
 
@@ -100,30 +102,52 @@ def test_all_ordinary_satellites_give_the_results_of_the_paper(stored):
         assert [mine[k] for k in ("estimate", "low", "high")] == pytest.approx([paper[k] for k in ("estimate", "low", "high")], abs=1e-6)
 
 
-def test_quartets_that_pass_both_cuts(primary, stored):
-    v = _keep(primary[primary.mass >= 10], 1, 1)
-    _check(stored["primary"]["both_without_radius"], *_fit(v, BASE, v.Q * v.E))
-    assert (v.cg == 0).sum() == stored["primary"]["both"]["high"]["n"]
+def test_median_richness_of_the_references(primary, stored):
+    """Count the eligible galaxies of each host again, BGG included."""
+    raw = pd.read_csv(OUT / "completed_parent.csv")
+    richness = raw[raw.cg == 0].groupby("host").size() + 1
+    for name, flags in REFERENCES.items():
+        v = _keep(primary[primary.mass >= 10], *flags)
+        assert stored["primary"][name]["high"]["median_richness"] == v.host[v.cg == 0].map(richness).median()
 
 
-def test_additive_prediction_and_the_effect_of_each_cut(primary, stored):
-    v = primary[primary.mass.ge(10) & (primary.cg.eq(1) | primary.compact.notna())]
+def test_quartets_that_pass_both_cuts_are_leftovers(primary, quartets):
+    """Many hosts of HMCGs pass both cuts, but none of them is an ordinary group. The few others are not typical."""
+    v = quartets[quartets.host.isin(primary.host[primary.cg == 0])]
+    assert not v.objid.isin(hmcg_members().objid).any()
+    ordinary, excluded = (u.drop_duplicates("host").eval("compact and isolated").mean() for u in (v, quartets.drop(v.index)))
+    assert 0 < ordinary < 0.05 < 0.3 < excluded
+
+
+def test_effect_of_each_cut_within_ordinary_groups(primary, sample, quartets, stored):  # noqa: F811
+    """Quartets that pass one cut only against those that pass neither, at fixed radius."""
+    parent = sample[1].join(quartets.set_index("objid")[FLAGS], on="objid")
+    for name, t, columns in (("primary", primary[primary.mass >= 10], RADIUS), ("parent", parent, KPC)):
+        for cut, other in (FLAGS, FLAGS[::-1]):
+            v = t[t.cg.eq(0) & t[other].eq(False)]
+            assert v[cut].isin([True, False]).all() and v[cut].nunique() == 2
+            v = v.assign(cg=v[cut].astype(int))
+            _check(stored[name]["effects"][cut], *_fit(v, columns, v.Q * v.E))
+
+
+def test_additive_prediction(primary, stored):
+    """CGs and the quartets that pass one cut or none, with one term per cut and one for the CGs."""
+    v = primary[primary.mass.ge(10) & (primary.cg.eq(1) | (primary.compact.notna() & ~(primary.compact.eq(True) & primary.isolated.eq(True))))]
     x, cg = v[RADIUS], v.cg.to_numpy() == 1
     flags = v[FLAGS].where(v.cg.eq(0), True).astype(float)
     design = np.column_stack([np.ones(len(v)), flags, cg, (x - x.mean()) / x.std()])
     fit = api.Logit((v.Q * v.E).to_numpy(), design).fit(disp=False, cov_type="cluster", cov_kwds=dict(groups=v.host.to_numpy()))
     row = stored["primary"]["additive"]
     assert (row["n"], row["controls"]) == (cg.sum(), (~cg).sum())
-    for column, rows, result in ((3, cg, row), (1, ~cg, row["effects"]["compact"]), (2, ~cg, row["effects"]["isolated"])):
-        on, off = design[rows].copy(), design[rows].copy()
-        on[:, column], off[:, column] = 1, 0
-        p, q = fit.predict(on), fit.predict(off)
-        gradient = ((p * (1 - p)) @ on - (q * (1 - q)) @ off) / len(on)
-        estimate, half = 100 * (p - q).mean(), 195.9964 * np.sqrt(gradient @ fit.cov_params() @ gradient)
-        assert [result[k] for k in ("estimate", "low", "high")] == pytest.approx([estimate, estimate - half, estimate + half], abs=1e-4)
-        if column == 3:
-            assert [row["observed"], row["expected"]] == pytest.approx([100 * p.mean(), 100 * q.mean()], abs=1e-6)
-            assert row["observed"] == pytest.approx(100 * (v.Q * v.E)[cg].mean(), abs=1e-6)
+    assert row["controls"] == sum(stored["primary"][name]["high"]["n"] for name in ("compact", "isolated", "neither"))
+    on, off = design[cg].copy(), design[cg].copy()
+    off[:, 3] = 0
+    p, q = fit.predict(on), fit.predict(off)
+    gradient = ((p * (1 - p)) @ on - (q * (1 - q)) @ off) / len(on)
+    estimate, half = 100 * (p - q).mean(), 195.9964 * np.sqrt(gradient @ fit.cov_params() @ gradient)
+    assert [row[k] for k in ("estimate", "low", "high")] == pytest.approx([estimate, estimate - half, estimate + half], abs=1e-4)
+    assert [row["observed"], row["expected"]] == pytest.approx([100 * p.mean(), 100 * q.mean()], abs=1e-6)
+    assert row["observed"] == pytest.approx(100 * (v.Q * v.E)[cg].mean(), abs=1e-6)
 
 
 def _cores(excess, seed=3):
@@ -137,7 +161,7 @@ def _cores(excess, seed=3):
     eta = 0.3 * t.x + 0.8 * t.compact - 0.9 * t.isolated + excess * t.cg
     # Every quenched galaxy is an early type and so are half the others.
     t["Q"] = (rng.random(len(t)) < 1 / (1 + np.exp(-eta))).astype(float)
-    return t.assign(E=np.maximum(t.Q, rng.integers(2, size=len(t))), joint=lambda v: v.Q * v.E)
+    return t.assign(E=np.maximum(t.Q, rng.integers(2, size=len(t))), joint=lambda v: v.Q * v.E, ld=2.6)
 
 
 def _massive(t):
@@ -150,10 +174,15 @@ def test_known_effects_are_recovered():
     plain = _cores(0.0)
     rows = oc._contrasts(_massive(plain), ["x"])
     assert rows["compact"]["joint"]["high"] < -10 and rows["isolated"]["joint"]["low"] > 10
-    additive = oc._additive(plain, ["x"])
+    additive, effects = oc._additive(plain, ["x"]), oc._effects(plain, ["x"])
     assert additive["low"] < 0 < additive["high"] and abs(additive["estimate"]) < 4
-    assert additive["effects"]["compact"]["low"] > 0 > additive["effects"]["isolated"]["high"]
+    assert effects["compact"]["low"] > 0 > effects["isolated"]["high"]
     assert oc._additive(_cores(0.8), ["x"])["low"] > 10
+    # Ordinary quartets that pass both cuts change nothing, whatever their outcome.
+    leftovers = plain.cg.eq(0) & plain.compact.eq(1) & plain.isolated.eq(1)
+    changed = plain.assign(joint=plain.joint.where(~leftovers, 0.0))
+    assert oc._additive(changed, ["x"]) == additive and oc._effects(changed, ["x"]) == effects
+    assert changed.joint[leftovers].sum() == 0 < plain.joint[leftovers].sum()
 
 
 def test_contrast_at_equal_surface_brightness(primary, stored):
@@ -168,8 +197,8 @@ def test_contrast_at_equal_surface_brightness(primary, stored):
 def test_direct_matching_finds_every_satellite_with_three_hosts(primary, stored):
     calipers = dict(mass=0.18, zbg=0.008, halo=0.25, log_x=0.20, extra=0.5)
     for y, (_, keep, _) in _outcomes(primary).items():
-        for name, flags in REFERENCES.items():
-            v = _keep(primary[keep], *flags)
+        for name in FLAGS:
+            v = _keep(primary[keep], *REFERENCES[name])
             ordinary, matched = v[v.cg == 0], 0
             for row in v[v.cg == 1].itertuples():
                 near = np.logical_and.reduce([(ordinary[c] - getattr(row, c)).abs() <= limit for c, limit in calipers.items()])

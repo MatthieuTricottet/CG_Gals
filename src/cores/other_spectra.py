@@ -8,9 +8,9 @@ one, or the galaxy has a BOSS spectrum or none. Two extracts of DR16 cover all g
 * ``GZ1_VOTES`` gives the votes by photometric identifier. Galaxies without debiased votes have raw ones only.
 
 ``common.dr16`` and ``common.parent_catalogue`` fill the gaps with them, so all samples include these galaxies.
-``compare`` repeats the main contrasts without them. It then adds the galaxies with votes but no MPA-JHU values, with a
-mass predicted from the photometry and, for early types, the quenched fraction of ordinary early types of the same
-colour and mass. CG and ordinary satellites are treated alike.
+``compare`` repeats the main contrasts without them. It then adds the galaxies with votes but no usable sSFR. Those
+without a measured mass get one from the photometry, and early types the quenched fraction of ordinary early types of
+the same colour and mass. CG and ordinary satellites are treated alike.
 
 ``python -m src.cores.other_spectra`` queries SDSS again and rewrites the two files.
 """
@@ -101,14 +101,14 @@ def additions(objid, paper1=None):
 def _predicted(t):
     """Add the galaxies that have a Galaxy Zoo class but no sSFR, using ordinary satellites for both calibrations.
 
-    The mass uses the same quadratic in luminosity and colour as ``parent_missing``. The quenched fraction of
-    early types is logistic in colour and mass. A spiral is never a quenched early type, whatever its sSFR.
+    Measured masses are kept. The others follow the quadratic in luminosity and colour of ``parent_missing``. The
+    quenched fraction of early types is logistic in colour and mass. A spiral is never a quenched early type.
     """
     usable = t.colour.between(*completeness.COLOURS) & np.isfinite(t.M_r)
     a, b = t.M_r + 21, (t.colour - 0.7) / 0.1
     design = np.column_stack([np.ones(len(t)), a, b, a * a, b * b, a * b])
     ordinary = usable & t.cg.eq(0) & t.mass.notna() & t.Q.notna()
-    mass = design @ np.linalg.lstsq(design[ordinary], t.mass[ordinary], rcond=None)[0]
+    mass = t.mass.fillna(pd.Series(design @ np.linalg.lstsq(design[ordinary], t.mass[ordinary], rcond=None)[0], index=t.index))
 
     def terms(colour, mass):
         return np.column_stack([np.ones(len(colour)), (colour - 0.75) / 0.1, mass - 10.5])
@@ -164,7 +164,7 @@ def compare(t, radial, distance, *, sets):
     more = pd.concat([high, predicted], ignore_index=True)
     out = dict(main_query=_contrasts(high[~high.added], radial, distance, sets),
                predicted=_contrasts(more, radial, distance, sets), calibration=calibration, agreement=_agreement(high.objid))
-    kind = surveys()
+    kind, raw = surveys(), recovered_votes().debiased.eq(False)
 
     def census(keep):
         a, b = keep(t), keep(predicted)
@@ -173,7 +173,8 @@ def compare(t, radial, distance, *, sets):
         return dict(n=int(a.sum()), found=int((t.new_spectrum & a).sum()), lacking=int(lacking.sum()), boss=int(why.boss.eq(True).sum()),
                     no_spectrum=int(why.none.eq(True).sum()), classified=int((known & a).sum()),
                     added=int((known & t.added & a).sum()), added_high=int((high.added & keep(high)).sum()),
-                    predicted=int(b.sum()), predicted_early=int(predicted.E[b].sum()), unclassified=int((~known & a).sum() - b.sum()))
+                    predicted=int(b.sum()), predicted_early=int(predicted.E[b].sum()), unclassified=int((~known & a).sum() - b.sum()),
+                    predicted_from_raw_votes=int(raw.reindex(predicted.objid[b], fill_value=False).sum()))
 
     out["census"] = {key: census(keep) for key, keep in dict(sets, ordinary=lambda v: v.cg.eq(0)).items()}
     if "incomplete" in sets:

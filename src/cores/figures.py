@@ -492,7 +492,7 @@ def fig_mass_field(res, *, by_match=False):
 
 
 def fig_radial(res):
-    """Radial profiles and the fraction of targets with direct matches in each bin."""
+    """Radial profiles of the quenched fraction at low mass and of quenched early types at high mass, with the direct matches."""
     from .halo import CG_RADIAL_EDGES
 
     prof = pd.read_csv(OUT / f"{SAMPLE}radial_profile.csv")
@@ -506,12 +506,12 @@ def fig_radial(res):
         )
         fig.subplots_adjust(left=.080, right=.992, bottom=.105, top=.93)
         bins_log = np.linspace(np.log10(0.045), np.log10(2.2), 19)
-        for j, (side, title) in enumerate([
-            ("low", r"(a) $M_\star < 10^{10}\,\mathrm{M}_\odot$"),
-            ("high", r"(b) $M_\star \geq 10^{10}\,\mathrm{M}_\odot$"),
+        for j, (side, outcome, title) in enumerate([
+            ("low", "Q", r"(a) Quenched, $M_\star < 10^{10}\,\mathrm{M}_\odot$"),
+            ("high", "joint", r"(b) Quenched early types, $M_\star \geq 10^{10}\,\mathrm{M}_\odot$"),
         ]):
             ax, mx, hx = axes[:, j]
-            p = prof[prof.mass_bin == side]
+            p = prof[(prof.mass_bin == side) & (prof.outcome == outcome)]
             curve = p[p.kind == "ord_curve"].sort_values("x")
             cb = p[p.kind == "cg_bin"].sort_values("x")
             ax.fill_between(curve.x, curve.lo, curve.hi, color=blue, alpha=.20, lw=0, zorder=1)
@@ -556,7 +556,7 @@ def fig_radial(res):
             hx.set_xticklabels(["0.05", "0.1", "0.2", "0.5", "1", "2"])
             hx.set_xlabel(r"Projected BGG distance $x = R/r_{200{\rm c}}$", labelpad=3)
             hx.tick_params(axis="x", which="minor", length=0)
-        axes[0, 0].set(ylim=(0, 112), yticks=range(0, 101, 20), ylabel="Quenched fraction (%)")
+        axes[0, 0].set(ylim=(0, 92), yticks=range(0, 81, 20), ylabel="Fraction (%)")
         axes[1, 0].set_ylabel("Matched (%)")
         axes[2, 0].set(ylim=(0, 1.98), yticks=[0, 1.0], ylabel="Density")
         axes[0, 0].legend(loc="upper right", bbox_to_anchor=(0.99, 0.98), frameon=False,
@@ -565,56 +565,68 @@ def fig_radial(res):
         plt.close(fig)
 
 
-def fig_references(res):
-    """Plot marginal and joint outcomes for the primary sample, then for its matchable satellites under three references."""
-    from matplotlib.lines import Line2D
+def _references(x):
+    """Excess of massive quenched early types for each choice of ordinary satellites, in both samples (Fig. 1).
 
-    data = res["completed"]["physical"]["pooled"]
-    styles = [
-        ("Q", 0.225, "s", EDGE, EDGE, "Quenched"),
-        ("E", 0., "o", "#155781", "white", "Early type"),
-        ("joint", -0.225, "D", "#9d3e0c", "#9d3e0c", "Quenched early type"),
-    ]
-    labels = ["Primary sample", "All controls", "Matched controls", "Direct matching"]
-    # A heading sets apart the last three rows, which use the same CG satellites.
-    levels = [3.5, 2., 1., 0.]
-    with plt.rc_context({"savefig.bbox": "standard", "font.size": 8.5, "axes.titlesize": 9.5}):
-        fig, axes = plt.subplots(1, 2, sharex=True, figsize=(DOUBLE, 2.88))
-        fig.subplots_adjust(left=.210, right=.985, top=.80, bottom=.163, wspace=.23)
-        for ax, side, sign in zip(axes, ("low", "high"), ("<", r"\geq")):
-            ax.set_title(rf"$M_\star {sign} 10^{{10}}\,\mathrm{{M}}_\odot$", pad=4)
-            ax.axvline(0, color=".32", lw=.85, zorder=1)
-            ax.axhline(3., color=".72", lw=.55)
-            ax.grid(axis="x", lw=.42, color=".88")
-            ax.tick_params(axis="x", length=2.6, labelsize=8, pad=4)
-            ax.tick_params(axis="y", length=0, pad=4, labelsize=8)
-            ax.set(xlim=(-21, 26), ylim=(-.52, 4.), xticks=[-20, -10, 0, 10, 20])
-            rows = [data[side]]
-            direct = data[side]["direct"]
-            for key in ("matched", "restricted"):
-                rows.append(dict(n=direct["n"], **{
-                    y: direct["support"][key][y]["distance"] for y in ("Q", "E", "joint")
-                }))
-            rows.append({**direct, **{y: direct[y]["after"] for y in ("Q", "E", "joint")}})
-            ylabels = [f"{lab}  ({r['n']})" if side == "low" else f"({r['n']})"
-                       for lab, r in zip(labels, rows)]
-            ax.set_yticks(levels, ylabels)
-            if side == "low":
-                ax.annotate("Matchable satellites", (0, 2.62), (-4, 0), xycoords=ax.get_yaxis_transform(),
-                            textcoords="offset points", ha="right", va="center", style="italic", fontsize=8)
-            for y, sample in zip(levels, rows):
-                for outcome, dy, marker, colour, fill, _ in styles:
-                    row = sample[outcome]
-                    m = row["estimate"]
-                    ax.errorbar(m, y + dy,
-                                xerr=[[m - row["low"]], [row["high"] - m]],
-                                color=colour, marker=marker, mfc=fill, ms=4, mew=.9,
-                                capsize=1.75, lw=1.05, zorder=3)
-        handles = [Line2D([], [], marker=marker, color=c, mfc=fill, label=label, lw=1.1, ms=4)
-                   for _, _, marker, c, fill, label in styles]
-        fig.legend(handles=handles, frameon=False, loc="upper center", ncol=3, fontsize=8.5,
-                   bbox_to_anchor=(.56, 1.01), handlelength=1.8)
-        fig.text(.59, .018, "CG minus ordinary fraction (percentage points)", ha="center", fontsize=8.8)
+    Each row holds the number of ordinary satellites and the contrasts, by the distances that they hold fixed. We only
+    fix the radius for the central quartets, because the neighbour distance nearly defines their isolation.
+    """
+    primary, parent = x["physical"], x["parent_sample"]
+    high, matched = primary["pooled"]["high"], primary["pooled"]["high"]["direct"]
+    direct = parent["direct"]
+    out = {}
+    for name, satellites, weights, matching in (
+        ("primary", dict(without=x["radial_effect"]["primary"]["without"], radial=x["joint"]["high"]["radial"], distance=high["joint"]),
+         primary["weights"], (matched["support"]["controls"], matched["joint"]["before"], matched["joint"]["after"])),
+        ("parent", {key: parent["all"]["high"][key] for key in ("without", "radial", "distance")},
+         parent["weights"], (direct["controls"], direct["radial_same"], direct)),
+    ):
+        one = x["one_criterion"][name]
+        n = one["all"]["high"]["n"]
+        out[name] = [
+            [("Equal weight per satellite", n, satellites),
+             ("Equal weight per group", n, {key: weights["groups"][key]["joint"] for key in ("radial", "distance")}),
+             ("Direct matching", matching[0], dict(zip(("radial", "distance"), matching[1:])))],
+            [(label, one[key]["high"]["n"], dict(radial=one[key]["joint"]))
+             for key, label in (("compact", "Compact, not isolated"), ("isolated", "Isolated, not compact"), ("neither", "Neither"))],
+        ]
+    return out
+
+
+def fig_references(res):
+    """Excess of massive quenched early types in both samples, for each choice of ordinary satellites."""
+    x = res["completed"]
+    rows = _references(x)
+    levels = [(6.4, 5.4, 4.4), (2.55, 1.7, .85)]
+    headings = [(7.2, "All ordinary satellites"), (3.32, "Central quartets of ordinary groups")]
+    cgs = dict(primary=x["parent_sample"]["selected"]["cgs"], parent=x["parent_sample"]["all"]["cgs"])
+    with plt.rc_context({"savefig.bbox": "standard"}):
+        fig = plt.figure(figsize=(DOUBLE, 2.86))
+        for name, left, title in (("primary", .322, "(a) Primary sample"), ("parent", .700, "(b) Parent sample")):
+            ax = fig.add_axes([left, .156, .287, .685])
+            ax.set_title(f"{title}, {cgs[name]} CGs", fontsize=8.6, pad=5)
+            ax.set(xlim=(-12, 26), xticks=[-10, 0, 10, 20], ylim=(.35, 7.55), yticks=[])
+            ax.tick_params(axis="x", top=True, direction="in", length=2.6, pad=3, labelsize=8)
+            ax.grid(axis="x", color=".88", lw=.45)
+            ax.axvline(0, color=".32", lw=.85, zorder=2)
+            for block, heights in zip(rows[name], levels):
+                for y, (label, n, contrasts) in zip(heights, block):
+                    for i, (key, contrast) in enumerate(contrasts.items()):
+                        marker, colour, fill, legend = parent_figure.MARKERS[key]
+                        value, low, high = (contrast[k] for k in ("estimate", "low", "high"))
+                        ax.errorbar(value, y + .125 * (len(contrasts) - 1) - .25 * i, xerr=[[value - low], [high - value]], color=colour,
+                                    mfc=fill, fmt=marker, ms=4, mew=.9, capsize=1.6, lw=1, zorder=3, label=legend)
+                    ax.text(-.12, y, str(n), transform=ax.get_yaxis_transform(), ha="center", va="center")
+                    if name == "primary":
+                        ax.text(-1.06, y, label, transform=ax.get_yaxis_transform(), va="center")
+            ax.axhline(3.8, xmin=-1.09 if name == "primary" else -.24, color=".73", lw=.55, clip_on=False)
+            if name == "primary":
+                for y, heading in headings:
+                    ax.text(-1.09, y, heading, transform=ax.get_yaxis_transform(), va="center", style="italic")
+                handles, names = ax.get_legend_handles_labels()
+                fig.legend(handles[:3], names[:3], loc="upper center", bbox_to_anchor=(.655, 1.012), ncol=3, frameon=False,
+                           handlelength=2.2, fontsize=8.5)
+        fig.text(.655, .018, "CG minus ordinary fraction (percentage points)", ha="center", fontsize=8.8)
         fig.savefig(FIGURES / "fig_cores_references.pdf", metadata={"CreationDate": None})
         plt.close(fig)
 

@@ -57,8 +57,8 @@ def test_weights_only_matter_when_groups_differ_in_size():
     assert a == pytest.approx(b)
 
 
-def _per_group(v, outcome, more=(), *, terms=parent_sample.DISTANCE, weighted_population=None):
-    """Contrast and half-width from statsmodels, weighting one or both populations by group."""
+def _per_group_scores(v, outcome, more=(), *, terms=parent_sample.DISTANCE, weighted_population=None):
+    """Contrast and score of every host from statsmodels, weighting one or both populations by group."""
     cols = terms + list(more)
     x = (v[cols] - v[cols].mean()) / v[cols].std(ddof=0)
     X = np.column_stack([np.ones(len(v)), v.cg, x])
@@ -79,8 +79,13 @@ def _per_group(v, outcome, more=(), *, terms=parent_sample.DISTANCE, weighted_po
     influence = fit.model.score_obs(fit.params) @ np.linalg.solve(-fit.model.hessian(fit.params), gradient)
     by_host = pd.Series(influence).groupby(v.host.to_numpy()).sum()
     h, (n, k) = len(by_host), X.shape
-    half = 1.959963984540054 * np.linalg.norm(by_host) * np.sqrt(h / (h - 1) * (n - 1) / (n - k))
-    return 100 * (p[1][0] - p[0][0]), 100 * half
+    return 100 * (p[1][0] - p[0][0]), 100 * by_host * np.sqrt(h / (h - 1) * (n - 1) / (n - k))
+
+
+def _per_group(v, outcome, more=(), **options):
+    """Contrast and half-width of its interval."""
+    estimate, scores = _per_group_scores(v, outcome, more, **options)
+    return estimate, 1.959963984540054 * np.linalg.norm(scores)
 
 
 @pytest.mark.parametrize("side, outcome, name", [("high", "joint", "joint"), ("low", "Q", "low_Q")])

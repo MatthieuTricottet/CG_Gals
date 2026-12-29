@@ -885,7 +885,7 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     info = pd.concat([published.assign(sample=np.where(published.index.isin(P.cg.unit), "main", "extension")),
                       groups[["n", "host", "sample", "z1", "M1", "lm180", "missing", "bgg_missing", "nlim", "contrast", "Nelig", "Ntot"]]])
     members_of_hosts = primary_checks.host_members(P, gal, extra, first, sdss)
-    out["primary_checks"] = primary_checks.compare(t, unit, members_of_hosts)
+    out["primary_checks"] = primary_checks.compare(t, unit, members_of_hosts, quartets)
     keep = ["unit", "host", "objid", "extra", "mass", "Q", "E", "lssfr", "halo", "r", "r200", "zbg", "M_BGG"]
     sat = t[t.cg == 1].assign(unit=lambda x: x.host.map(unit))[keep].merge(
         targets[["objid", "pQ", "pE", "mixed", "matched_isolated", "other_members"]], on="objid", validate="1:1")

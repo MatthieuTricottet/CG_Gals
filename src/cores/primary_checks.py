@@ -2,6 +2,7 @@
 
 ``by_radius`` finds the ordinary satellites that resemble those of CGs, at fixed stellar mass and redshift only.
 ``inside_outside`` splits the hosts of the CGs matched in full, each part against ordinary satellites at its own radii.
+It does the same for ordinary hosts with a compact core, which tells whether any compact core gives such a result.
 ``group_trends`` relates what remains at fixed radius to the properties of the CGs.
 """
 
@@ -9,13 +10,14 @@ import numpy as np
 import pandas as pd
 from scipy.special import expit
 
-from . import halo as H, models as M, stellar_mass as SM
+from . import group_weights, halo as H, models as M, stellar_mass as SM
 from .common import COSMO, hmcg_members, hmcg_table
 
 # Mass range and outcome of each contrast.
 OUTCOMES = dict(joint=("high", "joint"), low_Q=("low", "Q"))
 EDGES = H.RADIUS_EDGES["scaled"]
 MIN_SIGMA = 30.0  # km/s, floor on the velocity dispersion for the crossing time
+LARGEST = 6  # hosts with the most satellites outside the CG
 
 
 def _side(t, side):
@@ -23,7 +25,10 @@ def _side(t, side):
 
 
 def by_radius(t):
-    """Ordinary fractions per bin of x, for all hosts and per range of halo mass, at the CG masses and redshifts."""
+    """Ordinary fractions per bin of x, for all hosts and per range of halo mass, at the CG masses and redshifts.
+
+    ``cg`` and ``cg_events`` count the CG satellites of each bin and those with the outcome.
+    """
     out = dict(edges=EDGES, halo_edges=H.LOG_HALO_EDGES)
     for key, (side, outcome) in OUTCOMES.items():
         v = _side(t, side)
@@ -33,7 +38,8 @@ def by_radius(t):
             reference, *ordinary = H._predictions(v, outcome, H.MASS_Z, np.where(cg, 0, cell + 1))
             out[key][name] = [
                 dict(halo_bin=i // bins if name == "halo" else None, radius_bin=i % bins, n=int((~cg & (cell == i)).sum()),
-                     cg=int((cg & (cell == i)).sum()), fraction=p[0], **H._interval(H._difference(reference, p)))
+                     cg=int((cg & (cell == i)).sum()), cg_events=int(v[outcome][cg & (cell == i)].sum()), fraction=p[0],
+                     **H._interval(H._difference(reference, p)))
                 for i, p in enumerate(ordinary)]
         out[key]["observed"] = reference[0]
     return out
@@ -49,22 +55,66 @@ def host_members(P, gal, extra, first, sdss):
     return SM.halo_terms(v.assign(zbg=v.host.map(first.z)))
 
 
-def inside_outside(t, members):
+def _zones(v, ordinary, outcome, *, equal=False):
+    """Contrasts of the satellites inside and outside the core with ``ordinary`` ones at their radii, and the difference.
+
+    ``equal`` gives each group the same weight in both contrasts.
+    """
+    scores = {}
+    for zone, a in (("inside", v[v.inside]), ("outside", v[~v.inside])):
+        frame = pd.concat([a.assign(cg=1), ordinary.assign(cg=0)], ignore_index=True)
+        weights = group_weights.per_group(frame) if equal else None
+        scores[zone] = SM._diff(frame, outcome, SM.COMBINED, weights=weights)
+    return dict(scores, difference=H._difference(scores["inside"], scores["outside"]))
+
+
+def _summary(v, scores, outcome):
+    counts = {zone: dict(n=len(a), hosts=int(a.host.nunique()), events=int(a[outcome].sum()), median_x=float((a.r / a.r200).median()))
+              for zone, a in (("inside", v[v.inside]), ("outside", v[~v.inside]))}
+    return {key: dict(counts.get(key, {}), **H._interval(score)) for key, score in scores.items()}
+
+
+def _on_both_sides(v):
+    return v[v.groupby("host").inside.transform("nunique") == 2]
+
+
+def _sensitivity(v, ordinary, outcome):
+    """How far the comparison depends on a few rich hosts, and how many hosts have overlapping radii."""
+    x, hosts = v.r / v.r200, v.host.unique()
+    overlap = x[v.inside].groupby(v.host).max() > x[~v.inside].groupby(v.host).min()
+    without = [H._interval(_zones(v[v.host != host], ordinary, outcome)["difference"]) for host in hosts]
+    return dict(hosts=len(hosts), overlapping=int(overlap.sum()),
+                equal_weights={key: H._interval(score) for key, score in _zones(v, ordinary, outcome, equal=True).items()},
+                without_one=dict(estimates=[float(f(row["estimate"] for row in without)) for f in (min, max)],
+                                 excluding_zero=int(sum(row["low"] > 0 or row["high"] < 0 for row in without))),
+                largest=dict(hosts=LARGEST, n=int(v[~v.inside].groupby("host").size().nlargest(LARGEST).sum())))
+
+
+def _compact_hosts(v, ordinary, quartets, outcome):
+    """The same split of the ordinary hosts whose central quartet is compact but not isolated, for comparison.
+
+    The satellites of all other ordinary hosts serve as reference for them and for the hosts of the CGs in ``v``.
+    ``change`` is the difference between inside and outside in the latter minus that in the former.
+    """
+    q = pd.concat(quartets, ignore_index=True)
+    a = ordinary[ordinary.host.isin(q.host[q.compact & ~q.isolated])]
+    a = _on_both_sides(a.assign(inside=a.objid.isin(q.objid)))
+    others = ordinary[~ordinary.host.isin(a.host)]
+    scores, cgs = _zones(a, others, outcome), _zones(v, others, outcome)
+    return dict(_summary(a, scores, outcome), hosts=int(a.host.nunique()),
+                change=H._interval(H._difference(cgs["difference"], scores["difference"])))
+
+
+def inside_outside(t, members, quartets):
     """Contrasts inside and outside the CG at fixed radius, then for the hosts with satellites on both sides."""
     out = {}
     for key, (side, outcome) in OUTCOMES.items():
         ordinary = _side(t[t.cg == 0], side)
-        v = _side(members, side).assign(joint=lambda d: d.Q * d.E, cg=1).dropna(subset=["Q", "E", *SM.COMBINED])
-        shared = v.host.map(v.groupby("host").inside.nunique()) == 2
-        out[key] = {}
-        for name, u in (("all", v), ("shared", v[shared])):
-            row, scores = {}, {}
-            for zone, a in (("inside", u[u.inside]), ("outside", u[~u.inside])):
-                scores[zone] = SM._diff(pd.concat([a, ordinary]), outcome, SM.COMBINED)
-                row[zone] = dict(n=len(a), hosts=int(a.host.nunique()), events=int(a[outcome].sum()),
-                                 median_x=float((a.r / a.r200).median()), **H._interval(scores[zone]))
-            row["difference"] = H._interval(H._difference(scores["inside"], scores["outside"]))
-            out[key][name] = row
+        v = _side(members, side).assign(joint=lambda d: d.Q * d.E).dropna(subset=["Q", "E", *SM.COMBINED])
+        shared = _on_both_sides(v)
+        out[key] = {name: _summary(u, _zones(u, ordinary, outcome), outcome) for name, u in (("all", v), ("shared", shared))}
+        out[key]["shared"].update(_sensitivity(shared, ordinary, outcome))
+        out[key]["compact_hosts"] = _compact_hosts(shared, ordinary, quartets, outcome)
     return out
 
 
@@ -107,7 +157,7 @@ def group_trends(t, unit):
     return out
 
 
-def compare(t, unit, members):
+def compare(t, unit, members, quartets):
     """``unit`` maps the hosts of ``t`` to HMCG numbers. ``members`` comes from ``host_members``."""
     t = t.assign(joint=t.Q * t.E)
-    return dict(by_radius=by_radius(t), inside_outside=inside_outside(t, members), group_trends=group_trends(t, unit))
+    return dict(by_radius=by_radius(t), inside_outside=inside_outside(t, members, quartets), group_trends=group_trends(t, unit))

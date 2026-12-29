@@ -133,23 +133,27 @@ def test_local_radial_prediction_uses_each_bins_actual_satellites():
         host=host, cg=(host < 150).astype(int), extra=host % 2, Nelig=5,
         mass=rng.uniform(9, 11, n), r=10 ** rng.uniform(1, 3, n), r200=450,
         halo=rng.normal(13, 0.3, 600).repeat(4), zbg=rng.uniform(0.01, 0.045, 600).repeat(4),
-        Q=rng.integers(2, size=n),
+        Q=rng.integers(2, size=n), E=rng.integers(2, size=n),
     )))
     _, profile, _ = stellar._radial_profile(frame)
-    for side, sub in frame.groupby(frame.mass.ge(10).map({False: "low", True: "high"})):
+    # Quenched early types have a profile at high mass only.
+    assert profile.groupby("mass_bin").outcome.unique().map(list).to_dict() == dict(low=["Q"], high=["Q", "joint"])
+    frame["joint"] = frame.Q * frame.E
+    for (side, outcome), table in profile.groupby(["mass_bin", "outcome"]):
+        sub = frame[frame.mass.ge(10) == (side == "high")]
         ordinary, cg = sub[sub.cg == 0], sub[sub.cg == 1]
         design = sm.add_constant(sub[stellar.COMBINED])
-        fit = sm.GLM(ordinary.Q, design.loc[ordinary.index], family=sm.families.Binomial()).fit(
+        fit = sm.GLM(ordinary[outcome], design.loc[ordinary.index], family=sm.families.Binomial()).fit(
             cov_type="cluster", cov_kwds={"groups": ordinary.host}
         )
-        rows = profile[(profile.kind == "cg_bin") & (profile.mass_bin == side)].set_index("idx")
+        rows = table[table.kind == "cg_bin"].set_index("idx")
         for idx, part in cg.groupby(np.digitize(cg.r / cg.r200, halo.CG_RADIAL_EDGES)):
             z = design.loc[part.index]
             p = fit.predict(z)
             grad = 100 * (p * (1 - p)) @ z / len(z)
             half = 1.959963984540054 * np.sqrt(grad @ fit.cov_params() @ grad)
             mean = 100 * p.mean()
-            assert rows.at[idx, "n"] == len(part)
+            assert (rows.at[idx, "n"], rows.at[idx, "events"]) == (len(part), part[outcome].sum())
             np.testing.assert_allclose(rows.loc[idx, ["local", "local_lo", "local_hi"]].to_numpy(float),
                                        [mean, mean - half, mean + half])
 
@@ -310,6 +314,6 @@ def test_referee_diagnostics_and_radial_profiles(samples):
     rd = pd.read_csv(OUT / "radial_distribution.csv")
     assert set(rp["kind"]) == {"cg_bin", "ord_bin", "ord_curve"}
     for mass in ("low", "high"):
-        cg_bins = rp[(rp["mass_bin"] == mass) & (rp["kind"] == "cg_bin")]
+        cg_bins = rp[(rp["mass_bin"] == mass) & (rp["kind"] == "cg_bin") & (rp["outcome"] == "Q")]
         assert int(cg_bins["n"].sum()) == x["combined"][mass]["n"]
         assert len(rd[(rd["mass_bin"] == mass) & (rd["cg"] == 1)]) == x["combined"][mass]["n"]

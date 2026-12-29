@@ -81,7 +81,7 @@ def test_support_agrees_with_radial_profile_and_direct_comparison(
     direct = rows[side]["direct"]
     support = direct["support"]
     profile = pd.read_csv(OUT / "completed_radial_profile.csv")
-    bins = profile[(profile.mass_bin == side) & (profile.kind == "cg_bin")].sort_values("idx")
+    bins = profile[(profile.mass_bin == side) & (profile.kind == "cg_bin") & (profile.outcome == outcome)].sort_values("idx")
     assert [row["n"] for row in support["radial"]] == bins.n.tolist()
     assert [row["matched"] for row in support["radial"]] == coverage
     assert support["host_counts"] == hosts
