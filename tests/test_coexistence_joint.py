@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from src.cores import completed as C, completeness as K, within_cg
-from src.cores.common import DATA, OUT
+from src.cores.common import OUT, dr16
 from src.cores.registry import load_registry
 
 
@@ -43,12 +43,12 @@ def test_joint_coexistence_in_the_combined_sample():
     active = set(sat.loc[(sat.mass < 10) & (sat.Q == 0), "host"])
     massive = sat[(sat.mass >= 10) & (sat.Q == 1)]
     paired = _comparisons(sat)["paired"]
-    assert paired["hosts"] == 84
-    assert paired["coexist"] == len(active.intersection(massive.host)) == 55
+    assert paired["hosts"] == 86
+    assert paired["coexist"] == len(active.intersection(massive.host)) == 56
     joint = paired["joint"]
-    assert joint["coexist"] == len(active.intersection(massive.loc[massive.E == 1, "host"])) == 50
-    assert joint["expected"] == pytest.approx(47.085406, abs=1e-6)
-    assert joint["sd"] == pytest.approx(2.894746, abs=1e-6)
+    assert joint["coexist"] == len(active.intersection(massive.loc[massive.E == 1, "host"])) == 51
+    assert joint["expected"] == pytest.approx(47.875516, abs=1e-6)
+    assert joint["sd"] == pytest.approx(2.941186, abs=1e-6)
 
 
 def test_full_reconstruction_rule_on_catalogue_matches():
@@ -66,7 +66,7 @@ def test_full_reconstruction_rule_on_catalogue_matches():
 def test_magnitude_limit_counts_only_the_satellites_retained(monkeypatch):
     reg = load_registry()
     s = C.load_restored(reg)
-    sdss = pd.read_pickle(DATA / "processed_sample.pkl")["SDSS_withAGN"].set_index("objid")
+    sdss = dr16()
     added = C.restored_satellites(C.beyond_limit(s, reg), s, sdss).dropna(subset=["Q", "E"])
     members = C.members().set_index("objid")
     gap = members.gap

@@ -22,7 +22,7 @@ def comparison():
     return observed, json.loads((OUT / "results.json").read_text())["halo"]
 
 
-@pytest.mark.parametrize("label,n,controls", [("low", 60, 1019), ("high", 163, 2604)])
+@pytest.mark.parametrize("label,n,controls", [("low", 60, 1046), ("high", 163, 2660)])
 def test_standardisation_and_cluster_intervals(comparison, label, n, controls):
     galaxies, stored = comparison
     t = galaxies[(galaxies.mass < 10) == (label == "low")]
@@ -48,7 +48,7 @@ def test_paired_contrasts_and_direct_matching(comparison):
     assert out["high_minus_low"]["Q_minus_E"]["low"] < 0
     low = out["low"]
     assert low["matched"]["n"] == 54
-    assert low["matched"]["Q"]["estimate"] == pytest.approx(-14.04, abs=.01)
+    assert low["matched"]["Q"]["estimate"] == pytest.approx(-13.67, abs=.01)
     assert low["matched"]["Q"]["high"] < 0
     assert low["quartets"]["Q"]["n_cg"] < low["n"]
     assert low["physical"]["Q"]["high"] < 0

@@ -36,12 +36,13 @@ from . import hickson as HK
 from . import models as M
 from . import parent_trend
 from . import stellar_mass as SM
-from . import completeness, joint, neighbourhood, parent_sample, quartet_control, radial_effect
+from . import completeness, joint, neighbourhood, one_criterion, other_spectra, parent_missing, parent_sample
+from . import primary_checks, quartet_control, radial_effect
 from .within_cg import ordinary_prediction
 from .host_membership import classify_hosts
 from .common import (
-    BASE, COSMO, DATA, DELTA_MAG, INPUTS, M_LIM, SEED, Z_MAX, Z_MIN, configuration_frame, halpha_width, hmcg_members,
-    hmcg_table, projected_kpc,
+    BASE, COSMO, DATA, DELTA_MAG, INPUTS, M_LIM, SEED, Z_MAX, Z_MIN, configuration_frame, dr16, halpha_width,
+    hmcg_members, hmcg_table, projected_kpc,
 )
 from ..sample_construction import _c_lcdm, lmass_200, r_200_kpc
 
@@ -602,27 +603,35 @@ def _parent_sample(reg, s, sdss, eligible, near, selected):
         M_r=raw.objid.map(sky_ids.absmag_r), colour=raw.objid.map(sky_ids.mag_g - sky_ids.mag_r),
         ew_halpha=raw.objid.map(halpha_width(sdss)), mu=(-raw.host).map(mu).where(raw.cg == 1),
         next_kpc=(10**raw.ld).where(~own, raw.host.map(near.second_kpc)),
+        **other_spectra.additions(raw.objid),
     )
     assert raw.host[raw.cg == 1].nunique() == len(s)
     return parent_sample.compare(raw), raw
 
 
-def _primary_overlap(satellites, parent, sdss):
+def _other_spectra(eligible, kpc, parent):
+    """Effect of the measurements that the main DR16 query leaves out, on both samples."""
+    sky = quartet_control._sky().set_index("objid", verify_integrity=True)
+    ld = np.log10(eligible.host.map(kpc))
+    paper1 = eligible.extra.eq(0) & eligible.host.gt(0)
+    primary = eligible.assign(ld=ld, ld2=ld**2, M_r=eligible.objid.map(sky.absmag_r),
+                              colour=eligible.objid.map(sky.mag_g - sky.mag_r), **other_spectra.additions(eligible.objid, paper1))
+    cg = dict(all=lambda v: v.cg.eq(1))
+    match = dict(complete=lambda v: v.cg.eq(1) & v.complete.eq(True), incomplete=lambda v: v.cg.eq(1) & v.complete.eq(False))
+    return dict(primary=other_spectra.compare(primary, SM.COMBINED, neighbourhood.COLUMNS, sets=cg),
+                parent=other_spectra.compare(parent, SM.KPC, parent_missing.TERMS, sets=cg | match))
+
+
+def _primary_overlap(satellites, parent):
     """Reconcile the classified CG galaxies in Tables 2 and B.6 by SDSS identifier."""
     a = satellites[satellites.cg == 1].set_index("objid", verify_integrity=True)
     rows = parent[parent.cg.eq(1) & parent.selected]
     b = rows[rows.classified].set_index("objid", verify_integrity=True)
-    common = a.index.intersection(b.index)
-    removed = a.index.difference(b.index)
-    centres = removed.intersection(rows.centre_objid.unique())
-    absent = removed.difference(centres)
-    added = b.index.difference(a.index)
+    common, removed, added = a.index.intersection(b.index), a.index.difference(b.index), b.index.difference(a.index)
     # Keep the explanation in the table note conditional on these checks.
-    assert absent.isin(rows.objid).all() and not absent.isin(sdss.index).any()
-    assert not b.loc[added, "same_centre"].any()
+    assert removed.isin(rows.centre_objid.unique()).all() and not b.loc[added, "same_centre"].any()
     assert a.loc[common, "mass"].ge(10).equals(b.loc[common, "mass"].ge(10))
-    return dict(shared=len(common), absent_dr16=len(absent), became_centre=len(centres),
-                became_companion=len(added))
+    return dict(shared=len(common), became_centre=len(removed), became_companion=len(added))
 
 
 def _colour(satellites, recovered, whole) -> dict:
@@ -759,7 +768,7 @@ def _distance_checks(t, kpc, cg_members, quartets, reconstructed, overlap):
 def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None, rebuild=False):
     """The halo analysis with the recovered CGs and an ordinary reference free of wrong BGGs."""
 
-    sdss = pd.read_pickle(DATA / "processed_sample.pkl")["SDSS_withAGN"].set_index("objid", verify_integrity=True)
+    sdss = dr16()
     _, gal, paper, _, first, *_ = SM._catalogues(P, reg, extra, sdss)
     s = load_restored(reg, rebuild)
     units = s.index[s.recovered]
@@ -797,7 +806,7 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     out["velocity"]["interlopers"] = _interlopers(low, out["field"]["Q"]["low"]["field"])
     eligible = SM.eligible_satellites(parent2, fainter2)
     out["parent_sample"], parent_rows = _parent_sample(reg2, s, sdss, eligible, near, set(-units) | set(-published.index))
-    out["parent_sample"]["primary_overlap"] = _primary_overlap(t, parent_rows, sdss)
+    out["parent_sample"]["primary_overlap"] = _primary_overlap(t, parent_rows)
     out["radial_effect"] = radial_effect.compare(t, kpc, parent_rows)
     out["selection"]["audit"] = completeness.selection_audit(s, published, meets_criteria(s))
     # A recovered system can still share an original Lim assignment with
@@ -813,6 +822,10 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     whole = s.index[s.recovered & (s.missing == s.bgg_missing)]
     out["colour"] = _colour(eligible, set(-units), set(-whole))
     out["common_quartets"], vetoes = quartet_control.compare(cg_members, quartets, first2, t, kpc)
+    ld = np.log10(t.host.map(kpc))
+    unit = pd.Series(published.index, index=published.host).to_dict() | {-c: c for c in units}
+    out["one_criterion"] = one_criterion.compare(t.assign(ld=ld, ld2=ld**2), quartets, parent_rows, unit)
+    out["other_spectra"] = _other_spectra(eligible, kpc, parent_rows)
     for key, v in [("main", t[t.extra == 0]), ("extension", t[t.extra == 1]), ("combined", t)]:
         out[key]["hosts"] = int(v[v.cg == 0].host.nunique())
     ha = t.objid.map(halpha_width(sdss))
@@ -871,13 +884,16 @@ def completed_comparison(P, reg, extra, quartets, log_ml, log_ml_p84, hick=None,
     groups = s.loc[units].assign(sample="recovered", host=-units.to_numpy())
     info = pd.concat([published.assign(sample=np.where(published.index.isin(P.cg.unit), "main", "extension")),
                       groups[["n", "host", "sample", "z1", "M1", "lm180", "missing", "bgg_missing", "nlim", "contrast", "Nelig", "Ntot"]]])
-    unit = pd.Series(published.index, index=published.host).to_dict() | {-c: c for c in units}
+    members_of_hosts = primary_checks.host_members(P, gal, extra, first, sdss)
+    out["primary_checks"] = primary_checks.compare(t, unit, members_of_hosts)
     keep = ["unit", "host", "objid", "extra", "mass", "Q", "E", "lssfr", "halo", "r", "r200", "zbg", "M_BGG"]
     sat = t[t.cg == 1].assign(unit=lambda x: x.host.map(unit))[keep].merge(
         targets[["objid", "pQ", "pE", "mixed", "matched_isolated", "other_members"]], on="objid", validate="1:1")
     tables = dict(groups=info.rename_axis("cg").reset_index(), satellites=sat, parent=parent_rows,
                   mass_field=cells, neighbours=distances,
-                  quartet_vetoes=vetoes, radial_profile=profile, radial_distribution=distribution, halo_cells=grid)
+                  quartet_vetoes=vetoes, radial_profile=profile, radial_distribution=distribution, halo_cells=grid,
+                  ordinary_quartets=pd.concat(quartets)[["host", "objid", "mu", "compact", "isolated", "isolated_strict"]],
+                  host_satellites=members_of_hosts[["host", "objid", "inside", "extra", "mass", "Q", "E", "r", "r200", "halo", "zbg"]])
     return out, tables, t
 
 

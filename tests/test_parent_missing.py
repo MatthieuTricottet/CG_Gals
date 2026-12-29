@@ -5,10 +5,11 @@ import json
 import numpy as np
 import pandas as pd
 import pytest
-from scipy.special import expit
+import statsmodels.api as api
 
 from src.cores import halo, parent_missing as pm, stellar_mass as sm
 from src.cores.common import OUT
+from tests.test_radial_effect import _check, _difference, _fit
 
 
 @pytest.fixture(scope="module")
@@ -31,6 +32,7 @@ def samples():
     raw.loc[[1, 2, 201, 202, 401], "M_r"] = [-21, -19, -21, -21, -21]
     raw.loc[202, "colour"] = 1.4  # unusable colour
     raw.loc[201, "colour"] = 1.1  # valid, outside the ordinary calibration support
+    raw.loc[1, "E"] = 1.0  # a GZ1 class but no spectrum
     raw.loc[3, "Q"] = np.nan  # known mass and GZ1 class
     raw.loc[[4, 204, 404], ["M_r", "mass", "m2", "Q", "E"]] = [-21, 10.5, 0, 1, np.nan]
     raw.loc[raw.host == 400, ["ld", "ld2"]] = np.nan
@@ -65,7 +67,7 @@ def test_common_controls_in_the_gz1_sensitivity(samples):
     assert out["adverse"]["difference"] == pytest.approx(halo._interval(halo._difference(no, yes)))
 
 
-def test_photometry_only_adds_massive_companions_without_any_measurements(samples):
+def test_photometry_only_adds_massive_companions_without_mass_and_ssfr(samples):
     raw, complete, out = samples
     p = out["photo"]
     assert p["scatter"] == pytest.approx(0, abs=1e-10)
@@ -93,29 +95,25 @@ def test_photometry_only_adds_massive_companions_without_any_measurements(sample
         assert check["predicted"] == reversed_classes["photo"]["check"][key]["predicted"]
 
 
-def test_break_even_shifts_only_imputed_incomplete_logits(monkeypatch):
-    """A fixed reference gives a closed-form mean probability at the crossing."""
-    t = pd.DataFrame(dict(complete=[True, False, False, False, False], incomplete=[False, True, True, True, False],
-                          missing_both=[True, False, True, True, True], eta=[0, np.nan, -1, 1, -2],
-                          joint=[0.5, 0.0, expit(-1), expit(1), expit(-2)]))
-    original = t.copy()
-
-    def contrast(v, y, cols):
-        assert v.index.tolist() == [1, 2, 3, 4]
-        assert v.joint[1] == 0 and v.joint[4] == expit(-2)
-        return 100 * v.loc[v.incomplete, y].mean(), pd.Series({-1: 3.0, 1: 20.0})
-
-    monkeypatch.setattr(pm.SM, "_diff", contrast)
-    # One fixed zero and two imputed values must average 50% over three cases.
-    assert pm._threshold(t, 50.0) == pytest.approx(75.0)
-    assert pm._threshold(t, 70.0) is None
-    assert pm._threshold(t[~t.incomplete], 50.0) is None
-    # The influence of shared ordinary host 1 cancels, leaving a 3-4-5 norm.
-    scores = pd.Series({-2: 4.0, 1: 20.0})
-    upper = pm._threshold(t, 50.0, complete_scores=scores)
-    assert upper == pytest.approx(1.5 * (50.0 - 5.0 * pm.models.Z95))
-    assert pm._threshold(t, 1.0, complete_scores=scores) is None
-    pd.testing.assert_frame_equal(t, original)
+def test_photometric_contrasts_from_the_table():
+    """Repeat both calibrations and the fits with statsmodels, then the case where every addition is a quenched early type."""
+    t = pd.read_csv(OUT / "completed_parent.csv").dropna(subset=["ld"])
+    stored = json.loads((OUT / "results.json").read_text())["completed"]["parent_sample"]["missing"]["photo"]
+    usable, ordinary = t.colour.between(0, 1.3) & t.M_r.notna(), t.cg.eq(0)
+    x = api.add_constant(pd.DataFrame(dict(m=t.M_r, c=t.colour, mm=t.M_r**2, cc=t.colour**2, mc=t.M_r * t.colour)))
+    known = usable & ordinary & t.mass.notna() & t.Q.notna()
+    mass = api.OLS(t.mass[known], x[known]).fit().predict(x)
+    both = known & t.E.notna()
+    chance = api.GLM((t.Q * t.E)[both], x[both], family=api.families.Binomial()).fit().predict(x)
+    added = usable & t.mass.isna() & t.Q.isna() & mass.ge(10)
+    measured = t.mass.ge(10) & t.Q.notna() & t.E.notna()
+    v = t.assign(mass=t.mass.where(~added, mass), joint=(t.Q * t.E).where(~added, chance))[added | measured]
+    v = v.assign(m2=(v.mass - 10.5) ** 2)
+    sure = v.assign(joint=v.joint.where(~(v.complete.eq(False) & v.cg.eq(1) & v.Q.isna()), 1.0))
+    for frame, row in ((v, stored["difference"]), (sure, stored["all_joint"])):
+        fits = [_fit(u, pm.TERMS, u.joint) for u in (frame[frame.cg.eq(0) | frame.complete.eq(arm)] for arm in (False, True))]
+        _check(row, *_difference(*fits))
+    assert stored["difference"]["estimate"] < stored["all_joint"]["estimate"]
 
 
 def test_parent_table_reproduces_the_catalogue_sensitivity():
@@ -132,10 +130,6 @@ def test_parent_table_reproduces_the_catalogue_sensitivity():
     for scenario in ("q_only", "all_early", "all_spiral", "adverse", "incomplete_early", "photo"):
         for key in ("all", "difference"):
             assert result[scenario][key] == pytest.approx(published["missing"][scenario][key], abs=1e-7)
-    assert result["photo"]["threshold"] == pytest.approx(published["missing"]["photo"]["threshold"], abs=1e-7)
-    assert result["photo"]["upper_threshold"] == pytest.approx(61.89208, abs=1e-5)
-    assert result["census"]["incomplete"]["probability"] < result["photo"]["upper_threshold"]
-    assert result["photo"]["upper_threshold"] < result["photo"]["threshold"] < 100
-    for key, counts in (("complete", (84, 21)), ("incomplete", (29, 31))):
-        census = result["census"][key]
-        assert (census["classified_ge106"], census["added_ge106"]) == counts
+    massive = raw[raw.cg.eq(1) & raw.classified & raw.mass.ge(10.6)]
+    for key, arm in (("complete", True), ("incomplete", False)):
+        assert result["census"][key]["classified_ge106"] == massive.complete.eq(arm).sum()

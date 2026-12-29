@@ -27,21 +27,45 @@ class Unestimable(ValueError):
     """Raised when a model is singular, separated or lacks support."""
 
 
+def _newton(X, y, w, b, max_iter, damped=False):
+    """Maximise a weighted logistic likelihood, or return None without convergence.
+
+    With ``damped``, a step that lowers the likelihood is halved until it no longer does.
+    """
+
+    def likelihood(b):
+        eta = X @ b
+        return w @ (y * eta - np.logaddexp(0, eta))
+
+    for _ in range(max_iter):
+        p = expit(X @ b)
+        try:
+            step = np.linalg.solve(X.T @ ((w * p * (1 - p))[:, None] * X), X.T @ (w * (y - p)))
+        except np.linalg.LinAlgError:
+            return None
+        while damped and np.max(np.abs(step)) > 1e-8 and not likelihood(b + step) >= likelihood(b):
+            step = step / 2
+        b = b + step
+        if np.max(np.abs(step)) < 1e-8:
+            return b
+    return None
+
+
 def glm(X, y, w, binary=True, b=None, max_iter=60):
     """Weighted logistic (Newton) or least-squares fit."""
 
     if not binary:
         return np.linalg.solve(X.T @ (w[:, None] * X), X.T @ (w * y))
-    b = np.zeros(X.shape[1]) if b is None else b.copy()
-    for _ in range(max_iter):
-        p = expit(X @ b)
-        step = np.linalg.solve(X.T @ ((w * p * (1 - p))[:, None] * X), X.T @ (w * (y - p)))
-        b = b + step
-        if np.max(np.abs(step)) < 1e-8:
-            if np.max(np.abs(b)) > 25:
-                raise Unestimable("separation")
-            return b
-    raise Unestimable("non-convergence")
+    start = np.zeros(X.shape[1]) if b is None else b
+    b = _newton(X, y, w, start, max_iter)
+    if b is None:
+        # A galaxy with a large weight and an extreme mass can make the plain iteration oscillate.
+        b = _newton(X, y, w, start, max_iter, damped=True)
+    if b is None:
+        raise Unestimable("non-convergence")
+    if np.max(np.abs(b)) > 25:
+        raise Unestimable("separation")
+    return b
 
 
 def robust_cov(X, y, w, b, clusters, binary, *, offset=0.0):

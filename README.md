@@ -9,22 +9,29 @@ special? Projected radius and the excess of massive quenched early types"* (Tric
 
 The long version is archived at commit `15fceaf` on `paper-ii-cores`.
 The analysis covers 160 compact groups (CGs), including 110 matched in full
-to a Lim–Tempel host and 50 with reconstructed membership. Of the 435
-classified satellites in 155 CGs, 157 of 285 massive satellites are both
-quenched and early type, and 121 of 150 low-mass satellites form stars. The
+to a Lim–Tempel host and 50 with reconstructed membership. Of the 444
+classified satellites in 159 CGs, 160 of 292 massive satellites are both
+quenched and early type, and 122 of 152 low-mass satellites form stars. The
 division at 10^10 solar masses is exploratory. The ordinary reference starts
 with 980 hosts. Removing 65 with a potentially misidentified brightest
-group galaxy (BGG) leaves 915, of which 898 contribute classified satellites.
+group galaxy (BGG) leaves 915, of which 911 contribute classified satellites.
 
-With halo mass, radius and neighbour distance in the model, the excess of
-massive quenched early types is +9.3 ± 6.3 percentage points (nominal 95%
-interval). The parent comparison includes all 257 unflagged HMCGs in the
-redshift window and uses proper kpc without halo masses. Among 411 classified
-massive companions in 208 CGs, 221 are quenched early types (+8.3 ± 5.6 points).
+With halo mass and radius in the model, the excess of massive quenched early
+types is +5.9 ± 6.2 percentage points (nominal 95% interval). Adding the
+neighbour distance gives +8.9 ± 6.2. The parent comparison includes all 257
+unflagged HMCGs in the redshift window and uses proper kpc without halo masses.
+Among 446 classified massive companions in 223 CGs, 236 are quenched early types
+(+4.0 ± 5.5 points at fixed radius, +6.9 ± 5.4 with the neighbour distance).
 The estimates differ between the 177 complete and 80 incomplete Lim–Tempel
-matches. The low-mass quenching contrast is −8.4 ± 6.7 points in the primary
-sample and −1.8 ± 6.6 in the parent sample. The parent comparison includes
-the primary CGs and is therefore not an independent replication.
+matches. With both distances the low-mass quenching contrast is −7.8 ± 6.7
+points in the primary sample and −0.7 ± 6.4 in the parent sample. The parent
+comparison includes the primary CGs and is therefore not an independent
+replication.
+
+Since 29 December 2026 the samples include the SDSS measurements that our main
+DR16 query leaves out: MPA-JHU values from other spectra of the same galaxies
+and Galaxy Zoo 1 votes found by photometric identifier. They add nine classified
+satellites to the primary sample and 62 companions to the parent sample.
 
 The projected radius locates each satellite in its host. The proper
 projected distance to the first bright galaxy outside the core describes
@@ -72,8 +79,10 @@ halo masses, `stellar_mass.py` the fainter extension and field comparison,
 `joint.py` the two main contrasts and sensitivity to missing morphologies,
 `neighbourhood.py` the neighbour distances and direct matching,
 `within_cg.py` the comparison within hosts, `host_membership.py` the
-exploratory tests in Appendix C, and `figures.py` the
-manuscript figures and the diagnostic plots).
+exploratory tests in Appendix C, `one_criterion.py` the ordinary cores that
+meet only one HMCG criterion, `primary_checks.py` the role of radius, host and
+group properties, `other_spectra.py` the SDSS measurements that the main DR16
+query leaves out, and `figures.py` the manuscript figures and the diagnostic plots).
 
 The individual stages can also be run separately.
 
@@ -137,7 +146,7 @@ multiplicity, a size difference of at most 0.08 dex and a richness difference
 of zero or at most one. Matched host IDs are in
 `sensitivity.richness_pairs` in the cores JSON. All paired contrasts require
 at least one satellite with mass and GZ1 class on each side. The ordinary
-group comparison has 206 assignments and 205 complete pairs. The stricter
+group comparison has 206 assignments, all with complete pairs. The stricter
 definition of whole groups retains 102 ordinary groups.
 
 ### The 160 CGs of the paper
@@ -167,7 +176,7 @@ The `completed` block of `output/cores/results.json` has the keys of
 * `variants`: the same headline when each choice of the recovery changes;
 * `unmeasured` gives missing-data scenarios at a fixed ordinary expectation, retaining measured masses and predicting missing masses from luminosity. `to_close` counts the additional quenched satellites that would erase the low-mass deficit at fixed radius, `to_close_distance` after adjustment for the neighbour distance.
 * `active_low` and `inner_low` compare the log sSFR of star-forming low-mass satellites and the quenched fractions inside half the halo radius.
-* `physical` uses `neighbourhood.py` for projected distances in proper kpc. It includes separate and pooled fits, joint early-type and quenched fractions, and fixed-target direct matching within each BGG luminosity range. `inner` repeats the fit inside half the halo radius, and `direct.model` applies the fit to the targets of the direct match (`model_unmatched` to the others). `self_count` and `self_count_high` count the ordinary satellites that are their own nearest neighbour below and above the mass division. `leave` and `leave_high` use the next neighbour for them. `auto` gives the excess of massive quenched early types with three morphological classifications, for the CGs matched in full in the main volume. `dn4000` compares the 4000 Å break of all massive quenched early types, known for all but one of them, and `dn4000.halpha` does so for early types with weak Hα emission. `richness` adds the host richness to the fits of massive quenched early types. `roles` uses `host_contrasts.py` to subtract the BGG contrast from the massive satellite contrast with host covariance retained.
+* `physical` uses `neighbourhood.py` for projected distances in proper kpc. It includes separate and pooled fits, joint early-type and quenched fractions, and fixed-target direct matching within each BGG luminosity range. `inner` repeats the fit inside half the halo radius, and `direct.model` applies the fit to the targets of the direct match (`model_unmatched` to the others). `self_count` and `self_count_high` count the ordinary satellites that are their own nearest neighbour below and above the mass division. `leave` and `leave_high` use the next neighbour for them. `auto` gives the excess of massive quenched early types with three morphological classifications, for the CGs matched in full in the main volume. `dn4000` compares the 4000 Å break of all massive quenched early types, known for all but one of them, and `dn4000.halpha` does so for early types with weak Hα emission. `dn4000.young` counts those with a break below 1.55. `ordinary_trend` gives the predicted fraction of massive quenched early types in ordinary groups alone at the quartiles of the neighbour distance, with and without the host richness. `richness` adds the host richness to the fits of massive quenched early types. `roles` uses `host_contrasts.py` to subtract the BGG contrast from the massive satellite contrast with host covariance retained.
 * `physical.weights` and `parent_sample.weights` (`group_weights.py`) repeat the contrasts with equal weight per satellite (`satellites`) and per group (`groups`), without (`radial`) and with the neighbour distance (Table B.9). `hosts` describes the ordinary hosts with one and with at least eight massive satellites. `companions` separates the CGs with a single classified massive satellite (`single`) from the others (`several`) and repeats the group-weighted contrasts without the former (`without_single`). `physical.weights_kpc` is the group-weighted excess of the primary sample with the covariates of the parent sample, which has no halo mass.
 * `physical.pooled.{low,high}.direct.support` reports the number of comparable hosts, radial coverage, covariate balance and fits on matched and unmatched targets. The restricted fits count each distinct matched control once. Direct matching gives each target unit weight, split among its matches. `unmatched_by_radius` describes the targets without a match inside and outside x = 0.15, and `far_ordinary` checks the ordinary model where neighbours are distant.
 * `physical.pooled.{low,high}.direct.tolerances` repeats the direct match with other tolerances on the neighbour distance (Table B.5).
@@ -180,20 +189,27 @@ The `completed` block of `output/cores/results.json` has the keys of
 * `parent_sample` adds the neighbour distance to the comparison in kpc and extends it to massive quenched early types. The 160 primary CGs and 97 others partition the same parent sample as the 177 CGs with no member missing from the Lim–Tempel catalogue (`complete`) and the 80 with missing members (`incomplete`). The suffixes `_complete` and `_incomplete` subdivide `selected` and `left_out`. A CG with no missing member can span multiple Lim hosts. Six of the 80 have all their members in Lim but lose a host at the Tempel cross-match. `classes` fits the four combinations of quenching and morphology for the massive companions (Table B.1), and `early_types` is defined as in `joint`. `colour` compares the g−r colour of massive quenched early types, which is known for all of them. `surface_brightness` splits the CGs at their median group surface brightness, and `next_neighbour` replaces the distance of the ordinary satellites that are their own nearest neighbour.
 * `parent_sample.checks` varies the stellar-mass cut, the requirement for Lim non-centrals, and the availability of measurements for **all** companions before the mass cut. `centre_only` compares CGs missing only the apparently brightest member in Lim with those that miss none. Each difference is with minus without missing members, with shared controls. `same_composition` instead compares CG companions alone, standardised to the CGs with no missing member. `measurement` repeats this at fixed g−r colour and with weak Hα emission in place of a low sSFR. `changed` counts the companions that change class with Hα.
 * `parent_sample.factorial` compares CG companions alone with the parent covariates, fitting a separate intercept for each of the four combinations of selection and coverage. Table B.10 reports other minus primary and missing minus no missing member after averaging predictions over the same companions. The interaction is the difference of coverage contrasts in percentage points. The `colour` fit also includes g−r.
-* `parent_sample.trend.slopes.conditional` conditions on each CG's quenched count. Only the 133 CGs with both active and quenched companions contribute. Both this and the preceding comparison use `parent_coverage.py`.
+* `parent_sample.trend.slopes.conditional` conditions on each CG's quenched count. Only the 146 CGs with both active and quenched companions contribute. Both this and the preceding comparison use `parent_coverage.py`.
 * `parent_sample.trend` (`parent_trend.py`) follows quenching with stellar mass in the CGs without and with missing members. `contrasts` gives both sets against one ordinary reference below and above 10¹⁰ M☉. `slopes` compares CG companions with one another: the difference per dex (with minus without missing members) in the slope of the log odds of quenching, for all CGs, the primary sample (`selected`), the others (`left_out`), the CGs with every companion measured (`measured`) and those where only the brightest member is missing from Lim (`centre_only`). `halpha` repeats this with weak Hα emission (equivalent width above −3 Å) in place of a low sSFR. `without_one` is the range when one CG is left out. `bins` holds the points of Figure 5.
 * `parent_sample.direct` uses three to ten distinct ordinary hosts per target. The tolerances are in `calipers`. The match in kpc uses absolute BGG magnitude in place of halo mass. `radial` omits neighbour distance and `radial_same` does so for the same targets as the five-variable match. The paired change and the differences between CGs with and without missing members share host bootstrap draws. `noncentral` rematches Lim non-centrals on both sides.
-* `parent_sample.missing` separates GZ1 assignments with known quenching status from photometric predictions for objects lacking mass, sSFR and morphology. The photo fit uses measured ordinary satellites. Its intervals condition on the predicted values. `photo.check` compares predicted and observed joint fractions in measured CG companions. `photo.threshold` gives the mean probability that would bring the estimated difference to zero by shifting the log odds only for the companions added in CGs with missing members. `photo.upper_threshold` finds the corresponding crossing of the upper 95% limit, recomputing the paired host variance. The two thresholds are 88% and 62%, respectively, at fixed assigned masses and calibration.
+* `parent_sample.missing` separates GZ1 assignments with known quenching status from photometric predictions for objects lacking mass, sSFR and morphology. The photo fit uses measured ordinary satellites. Its intervals condition on the predicted values. `photo.check` compares predicted and observed joint fractions in measured CG companions. `photo.all_joint` is the difference between the two sets of CGs if every companion added in those with missing members is a quenched early type.
 * `magnitude_limit` (`completeness.py`) puts back the 11 CGs dropped whole because one member lies just beyond the three-magnitude limit, and counts satellites within 3.0 or 2.7 mag on both sides. `scan` repeats this for common limits from 3.0 to 2.5 mag, and `edge` gives the share of low-mass satellites within 0.15 mag of the limit in our photometry, in that of the HMCG (`own`) and after putting the CGs back (`completed`). `retained` gives the counts added after each satellite cut. `selection.audit` compares the reconstruction criteria with catalogue selection on the CGs with no missing member.
 * `colour` (`completeness.py`) gives the satellites without a measured sSFR the quenched probability of ordinary satellites with the same colour and luminosity, and repeats the slopes of `heterogeneity`. `satellites_in_lim` does this for the recovered CGs whose satellites are all in Lim, and `no_colour` counts the satellites without a colour.
 * `common_quartets` uses the same Tempel photometry and neighbour search on both sides. The compact targets are held fixed before and after each ordinary veto. The `common_low` and `common_r100` blocks hold the CG targets fixed across angular and halo-scaled apertures (0.72 and 1.0 r200c respectively). The latter reports the angular minus fixed shift for both mass ranges. In each row of Table B.8, `high.joint` gives the excess of massive quenched early types without (`radial`) and with the neighbour distance, and by direct matching (`direct`). These matches omit neighbour distance and require the same BGG luminosity range, with all other tolerances unchanged.
+* `one_criterion` (`one_criterion.py`) compares the CG satellites of both samples with those of the central quartets of ordinary groups that meet only one HMCG criterion (Sect. 3.6 and Table B.11). The `compact` quartets meet the surface brightness limit but not the isolation criterion, and the `isolated` ones do the reverse. `all` uses every ordinary satellite and `both` describes the few quartets that meet the two. Each reference has its counts below (`low`) and above (`high`) the mass division and four contrasts at fixed radius: massive quenched early types (`joint`), massive quenched galaxies (`Q`), massive early types (`E`) and low-mass quenched galaxies (`low_Q`). `difference` is the contrast with the isolated reference minus that with the compact one, pairing the CG satellites. `additive` compares the CGs with the sum of the two criteria in log odds, whose `effects` are averages over the ordinary quartets. `strict` applies the isolation criterion down to 3.0 mag, `distance` adds the neighbour distance, `checks` has direct matching and equal weight per group, and `same_brightness` adds the surface brightness of the group.
+* `primary_checks` (`primary_checks.py`) looks for the origin of the excess in the primary sample. `by_radius` gives the ordinary fractions in bins of radius and halo mass at the stellar masses and redshifts of the CG satellites. `inside_outside` compares the satellites inside and outside the 110 CGs matched in full, each set with ordinary satellites at its own radii, and repeats this for the hosts that have both (`shared`). `group_trends` gives the slope per dex of the log odds in CGs with surface brightness, size, velocity dispersion and crossing time, relative to the ordinary fit.
+* `other_spectra` (`other_spectra.py`) shows how far the contrasts of massive quenched early types depend on the measurements that the main DR16 query leaves out, for the `primary` and `parent` samples. `main_query` repeats them without the galaxies that owe a value to the two SDSS extracts described under *External data caches*. `predicted` instead adds the galaxies with a GZ1 class but no MPA-JHU values, whose mass and quenched fraction come from ordinary satellites of the same colour and luminosity. `all_quenched` assumes that every early type added in this way to the 80 CGs with missing members is quenched. `calibration`, `agreement` and `census` describe the predictions, the raw and debiased votes, the number of additions and the spectra of the galaxies that still lack an sSFR.
+* `surface_brightness.high` repeats the contrast of massive quenched early types without the satellites whose light their CG needs to meet the surface brightness limit. `referee_checks.bgg_conformity.change_high` gives the change of this contrast on adding the mass and quenching status of the BGG.
 * `conservative_recovery` excludes recovered systems split over several known Lim hosts or with all members individually present in Lim.
 * `matched_cores` and `sound_cores`: the matched-core comparison with the recovered CGs added, or without the cores in hosts with a wrong BGG.
 
-The tables `output/cores/completed_*.csv` list the 160 CGs (`groups`), their 435
+The tables `output/cores/completed_*.csv` list the 160 CGs (`groups`), their 444
 classified satellites (`satellites`), the distance from each BGG to its nearest
 bright neighbour (`neighbours`), quartet radii and nearest vetoing neighbour
-distances (`quartet_vetoes`) and the figure data. In `completed_neighbours.csv`,
+distances (`quartet_vetoes`), the outcome of the two HMCG criteria for the
+quartets of ordinary groups (`ordinary_quartets`), the satellites inside and
+outside the CGs matched in full (`host_satellites`) and the figure data. In
+`completed_neighbours.csv`,
 `distance_kpc` measures the uncapped proper projected distance to the
 bright galaxy identified by `neighbour_objid` (64-bit integer), and
 `second_kpc` the distance to the next one. The flag
@@ -215,7 +231,7 @@ own pool of 358 ordinary hosts. See `output/cores/extension.csv` for all
 144 members, including BGGs and satellites without joint measurements.
 
 For the 110 CGs matched in full, the main and additional samples contribute
-60 + 56 low-mass and 163 + 36 higher-mass satellites. `stellar_mass.main`,
+60 + 57 low-mass and 163 + 37 higher-mass satellites. `stellar_mass.main`,
 `.extension` and `.combined` report the separate fits and a pooled fit with
 a catalogue indicator. The mass division was chosen after inspection.
 
@@ -245,7 +261,9 @@ nearest neighbour, and then gives the distance to the next one. `log_r` and
 `ld` are their base-10 logarithms. A blank D identifies an ordinary host
 without classified satellites in the comparison. `classified` requires
 stellar mass and both DR16 classifications. `Q`, `E` and `joint` mark quenching,
-early type and their intersection. The table contains the covariates for
+early type and their intersection. `new_spectrum` marks the galaxies that take
+their mass and sSFR from another spectrum than the main DR16 query, and
+`new_votes` those whose votes were found by photometric identifier. The table contains the covariates for
 the main fits and matches. The following call also reads the HMCG and Tempel
 catalogues for the brightness and environment checks.
 
@@ -290,7 +308,10 @@ Table B.1 gives the four classes of massive satellites in the primary and
 parent samples (`joint.multinomial` and `parent_sample.classes`). Table B.2
 separates the BGG luminosity ranges and the two routes into the sample. Tables
 B.4 and B.5 give the balance after matching and the sensitivity to the
-neighbour-distance tolerance.
+neighbour-distance tolerance. Three rows of Table B.7 vary the measurements: the
+main DR16 query alone, predicted classes (both in `other_spectra.parent`) and
+photometric estimates (`parent_sample.missing.photo`). Table B.11 uses
+`one_criterion`.
 
 Figure 3 uses `output/cores/completed_mass_field.csv`, for quenched galaxies
 (`outcome` `Q`) and quenched early types (`joint`). The file also holds the
@@ -311,10 +332,10 @@ longer in the paper. `python -m src.cores.figures --all` still draws it.
 ### Parallel calculations for the 110 CGs matched in full
 
 The `stellar_mass.within_cg` block uses the fitted probabilities and host
-influences from the corresponding smooth fit for 110 CGs. `output/cores/within_cg.csv` lists the 315 CG
+influences from the corresponding smooth fit for 110 CGs. `output/cores/within_cg.csv` lists the 317 CG
 satellites with both measurements. Read `objid` as a 64-bit integer.
 `extra` marks the extension, `upper` the high-mass range and `mixed` the
-63 CGs with both ranges. `pQ` and `pE` are individual probabilities on [0,1].
+64 CGs with both ranges. `pQ` and `pE` are individual probabilities on [0,1].
 The paired analysis gives each of these CGs equal weight on both sides.
 The Q minus E contrast retains the cross-outcome and cross-mass covariance.
 The coexistence expectation conditions on observed Q counts by catalogue
@@ -392,8 +413,8 @@ requirements remain available in the JSON.
 
 The halo map uses all 75 CGs and the full pool of 622 ordinary
 groups, without a D₄ cut. This original sample has 223 CG satellites and
-3,623 ordinary satellites. The paper uses the corresponding `completed.halo`
-calculation for 111 CGs and 603 ordinary groups, with 316 and 3,483 classified
+3,706 ordinary satellites. The paper uses the corresponding `completed.halo`
+calculation for 111 CGs and 603 ordinary groups, with 317 and 3,558 classified
 satellites, respectively. All radii are projected. The two comparisons
 answer different questions.
 
@@ -411,7 +432,7 @@ answer different questions.
 
 The analysis fits the central-quartet models separately in the main catalogue
 and in 436 additional hosts with fainter BGGs. The latter use sSFRs from
-`SDSS_withAGN` in the processed sample. Coverage and sSFR estimates differ
+`common.dr16`, i.e. `SDSS_withAGN` in the processed sample with its gaps filled. Coverage and sSFR estimates differ
 between the catalogues. The member data in `data/supplementary_hosts.csv.gz`
 allow an offline run. To regenerate this subset from the full Lim–Tempel
 file, use `python -m src.cores.run --rebuild-supplement` with the same
@@ -499,6 +520,21 @@ external catalogues fetched on first run and cached under `data/`:
   other massive quenched early types of the 160 CGs and their controls
   (`data/galspecindx_dr12_quenched_early.csv`). That second file holds a
   single class of galaxies. Never use it to compare classes.
+- **Other SDSS spectra** (`data/sdss_dr16_other_spectra.csv`): every DR16
+  spectrum within 3 arcsec of the galaxies that lack a stellar mass or an sSFR
+  in `processed_sample.pkl`, with their MPA-JHU values where they exist. It
+  covers the Paper I catalogue, the additional hosts and the members of the 257
+  CGs (1,611 galaxies). `processed_sample.pkl` holds only galaxies whose primary
+  spectrum has both MPA-JHU values and Galaxy Zoo votes of its own.
+- **Galaxy Zoo 1 votes by photometric identifier**
+  (`data/sdss_dr16_gz1_votes.csv`): raw and debiased votes of all galaxies of the
+  same catalogues, measured or not.
+
+  `common.dr16` and `common.parent_catalogue` fill the gaps of the two older
+  sources with these files and never change an existing value. Call them with
+  `complete=False` for the former state. We queried SDSS for both files on 29
+  December 2026. `python -m src.cores.other_spectra` repeats the queries and
+  overwrites the files. No other step needs the network for them.
 
 All fetches are idempotent: once the caches cover the sample's identifiers,
 reruns are fully offline. The SDSS spectroscopic sample itself is cached in

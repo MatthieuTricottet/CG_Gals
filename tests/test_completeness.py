@@ -116,7 +116,7 @@ def test_few_satellites_near_the_magnitude_limit(results, satellites):
     assert scan[0]["high"]["estimate"] == pytest.approx(first["high"]["joint"]["estimate"])
     assert all(a["n"] >= b["n"] for a, b in zip(scan, scan[1:]))
     estimates = [row["low"]["estimate"] for row in scan]
-    assert -8.1 < min(estimates) and max(estimates) < -4.6
+    assert -7.6 < min(estimates) and max(estimates) < -4.1
     assert all(8 < row["high"]["estimate"] < 10.5 and row["high"]["low"] > 0 for row in scan)
 
 

@@ -87,7 +87,7 @@ def test_primary_models_and_paired_shifts(sample):
     v, _, results = sample
     v = v[v.mass >= 10]
     row = results["primary"]
-    assert row["n"] == v.cg.sum() == 285 and (v.cg == 0).sum() == 2922
+    assert row["n"] == v.cg.sum() == 292 and (v.cg == 0).sum() == 2992
     base = ["mass", "m2", "zbg", "halo", "extra"]
     radius = base + ["log_x", "bend_x", "cross_x"]
     for y in ("Q", "E"):
@@ -99,14 +99,14 @@ def test_low_mass_contrasts_without_any_distance(sample):
     v, _, results = sample
     v = v[v.mass < 10]
     row = results["primary_low"]
-    assert row["n"] == v.cg.sum() == 150 and (v.cg == 0).sum() == 1555
+    assert row["n"] == v.cg.sum() == 152 and (v.cg == 0).sum() == 1614
     for key, y in (("without_Q", v.Q), ("without_E", v.E), ("without", v.Q * v.E)):
         _check(row[key], *_fit(v, ["mass", "m2", "zbg", "halo", "extra"], y))
 
 
 def test_parent_models_and_shared_ordinary_controls(sample):
     _, parent, results = sample
-    assert (parent.cg == 0).sum() == 2843
+    assert (parent.cg == 0).sum() == 2986
     base = ["mass", "m2", "zbg", "extra"]
     radius = base + ["log_r", "bend_r"]
     fits = {}

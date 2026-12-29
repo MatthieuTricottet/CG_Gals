@@ -1,14 +1,14 @@
 """Sensitivity of the parent-catalogue comparison to missing measurements.
 
 Vary the GZ1 class of massive companions with known quenching status. In a separate
-test add companions lacking all three measurements (mass, sSFR and morphology)
-using Tempel photometry. Keep the same ordinary reference for the two sets of CGs
-in each comparison, with paired host influences for their difference.
+test add companions without a stellar mass and an sSFR using Tempel photometry alone,
+whether or not they have a GZ1 class (``other_spectra`` uses that class instead). Keep
+the same ordinary reference for the two sets of CGs in each comparison, with paired
+host influences for their difference.
 """
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import brentq
 from scipy.spatial import Delaunay
 from scipy.special import expit
 
@@ -17,7 +17,7 @@ from . import completeness, halo as H, models, stellar_mass as SM
 TERMS = SM.KPC + ["ld", "ld2"]
 
 
-def _contrasts(t, y, *, thresholds=False):
+def _contrasts(t, y):
     """Massive companions of all, complete and incomplete CGs against the common controls."""
     out, scores = {}, {}
     for key, keep in (("all", t.cg.eq(1)), ("complete", t.complete), ("incomplete", t.incomplete)):
@@ -27,10 +27,6 @@ def _contrasts(t, y, *, thresholds=False):
         out[key] = dict(n=len(a), hosts=int(a.host.nunique()), events=int(events) if float(events).is_integer() else events,
                         **H._interval(scores[key]))
     out["difference"] = H._interval(H._difference(scores["incomplete"], scores["complete"]))
-    if thresholds:
-        estimate, influences = scores["complete"]
-        out["threshold"] = _threshold(t, estimate)
-        out["upper_threshold"] = _threshold(t, estimate, complete_scores=influences)
     return out
 
 
@@ -66,35 +62,6 @@ def _photometric(t):
                        scatter=float((t.mass[fit] - predicted[fit]).std()), extrapolated=int(extra.outside.sum()))
 
 
-def _threshold(t, complete_estimate, *, complete_scores=None):
-    """Mean imputed percentage at which the difference or its upper 95% limit is zero.
-
-    Shift the log odds only for the added companions of incompletely matched CGs.
-    Keep the assigned masses and calibration fixed. For the upper limit, recompute
-    the paired host influences at each shift to account for the shared controls.
-    """
-    v = t[~t.complete].copy()
-    change = v.incomplete & v.missing_both
-    if not change.any():
-        return None
-    eta = v.loc[change, "eta"]
-
-    def gap(shift):
-        v.loc[change, "joint"] = expit(eta + shift)
-        estimate, scores = SM._diff(v, "joint", TERMS)
-        difference = estimate - complete_estimate
-        if complete_scores is None:
-            return difference
-        paired = scores.subtract(complete_scores, fill_value=0)
-        return difference + models.Z95 * np.linalg.norm(paired)
-
-    limit = 40 + eta.abs().max()
-    if gap(-limit) * gap(limit) > 0:
-        return None
-    shift = brentq(gap, -limit, limit)
-    return float(100 * expit(eta + shift).mean())
-
-
 def _census(v, extra):
     high = v[v.mass.ge(10) & v.Q.notna()]
     missing = high[high.E.isna()]
@@ -112,7 +79,7 @@ def diagnostics(raw, complete):
 
     ``complete`` lists CG hosts with a full Lim–Tempel cross-identification. All fits
     require a neighbour distance. Photometric intervals condition on the predicted
-    masses and probabilities. Cases lacking a single classification stay out of the
+    masses and probabilities. Companions that lack only a GZ1 class stay out of the
     photometric check, so the GZ1 and photometric scenarios never compound.
     """
     t = raw[np.isfinite(raw.ld)].copy()
@@ -120,7 +87,7 @@ def diagnostics(raw, complete):
     t["incomplete"] = t.cg.eq(1) & ~t.complete
     t["joint"] = t.Q * t.E
     t["usable"] = t.colour.between(*completeness.COLOURS) & np.isfinite(t.M_r)
-    t["missing_both"] = t.mass.isna() & t.Q.isna() & t.E.isna()
+    t["missing_both"] = t.mass.isna() & t.Q.isna()
     extra, calibration = _photometric(t)
     census = {k: _census(t[mask], extra) for k, mask in (
         ("all", t.cg.eq(1)), ("complete", t.complete), ("incomplete", t.incomplete), ("ordinary", t.cg.eq(0)))}
@@ -132,7 +99,10 @@ def diagnostics(raw, complete):
 
     classified = high[high.E.notna()]
     augmented = pd.concat([classified, extra], ignore_index=True)
-    photo = _contrasts(augmented, "joint", thresholds=True)
+    photo = _contrasts(augmented, "joint")
+    # The largest effect: every companion added to CGs with missing members is a quenched early type.
+    certain = augmented.assign(joint=np.where(augmented.incomplete & augmented.missing_both, 1.0, augmented.joint))
     inside = pd.concat([classified, extra[~extra.outside]], ignore_index=True)
-    out["photo"] = dict(**photo, **calibration, inside=_contrasts(inside, "joint")["difference"])
+    out["photo"] = dict(**photo, **calibration, inside=_contrasts(inside, "joint")["difference"],
+                        all_joint=_contrasts(certain, "joint")["difference"])
     return out

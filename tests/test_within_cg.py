@@ -33,15 +33,15 @@ def test_coexistence_and_equal_host_weighting(data):
     assert t.upper.equals(t.mass.ge(10))
     assert t.mixed.equals(t.groupby("host").upper.transform("nunique").eq(2))
     assert t.groupby("host").extra.nunique().max() == 1
-    assert len(t) == 315 and t.host.nunique() == 108
+    assert len(t) == 317 and t.host.nunique() == 109
     w = x["within_cg"]
     assert w["paired"]["expected"] == pytest.approx(w["main"]["expected"] + w["extension"]["expected"])
     assert w["paired"]["sd"] ** 2 == pytest.approx(w["main"]["variance"] + w["extension"]["variance"])
-    assert w["paired"]["expected"] == pytest.approx(44.8221, abs=1e-4)
+    assert w["paired"]["expected"] == pytest.approx(45.6384, abs=1e-4)
     for name, flag, hosts, observed in [
         ("main", 0, 43, 29),
-        ("extension", 1, 20, 16),
-        ("paired", None, 63, 45),
+        ("extension", 1, 21, 17),
+        ("paired", None, 64, 46),
     ]:
         a = t[t.mixed] if flag is None else t[t.mixed & t.extra.eq(flag)]
         b = w[name]
@@ -70,7 +70,7 @@ def test_coexistence_and_equal_host_weighting(data):
     # Since the mass range was harmonised (8-12.5), the within-CG increase excludes zero.
     assert 0 < w["paired"]["Q"]["change"]["low"] < w["paired"]["Q"]["change"]["high"]
     assert w["paired"]["Q"]["low"]["high"] < 0
-    assert w["satellites"]["Q_minus_E"]["change"]["low"] == pytest.approx(4.1787, abs=1e-4)
+    assert w["satellites"]["Q_minus_E"]["change"]["low"] == pytest.approx(4.2079, abs=1e-4)
 
 
 def test_matched_comparisons_have_common_support(data):
@@ -86,10 +86,10 @@ def test_matched_comparisons_have_common_support(data):
             assert len(common) <= row["all"]["n"] <= len(a)
             if side == "low":
                 assert row["same_targets"]["Q"]["estimate"] < row["isolated"]["Q"]["estimate"] < 0
-    assert x["available_ssfr"]["low"]["n"] + x["available_ssfr"]["high"]["n"] == 332
-    assert x["fixed_ssfr"]["low"]["Q"]["estimate"] == pytest.approx(-12.7, abs=0.05)
-    assert x["available_ssfr"]["low"]["estimate"] == pytest.approx(-15.6, abs=0.05)
-    assert x["isolation"]["strict_rich"]["low"]["Q"]["estimate"] == pytest.approx(-4.76, abs=0.05)
+    assert x["available_ssfr"]["low"]["n"] + x["available_ssfr"]["high"]["n"] == 337
+    assert x["fixed_ssfr"]["low"]["Q"]["estimate"] == pytest.approx(-12.62, abs=0.05)
+    assert x["available_ssfr"]["low"]["estimate"] == pytest.approx(-16.12, abs=0.05)
+    assert x["isolation"]["strict_rich"]["low"]["Q"]["estimate"] == pytest.approx(-5.78, abs=0.05)
 
 
 def test_prediction_influences_reproduce_sandwich_covariance():

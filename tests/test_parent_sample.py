@@ -67,8 +67,10 @@ def test_statements_on_the_parent_catalogue(results):
     assert x["selected_minus_left_out"]["high"]["low"] < 0 < x["selected_minus_left_out"]["high"]["high"]
     # Complete matches show the excess inside and outside the sample, incomplete ones do not.
     for prefix in ("", "selected_", "left_out_"):
-        assert high[prefix + "complete"]["low"] > 0 > high[prefix + "incomplete"]["estimate"]
+        assert high[prefix + "complete"]["estimate"] > 8 > 0 > high[prefix + "incomplete"]["estimate"]
         assert x[prefix + "incomplete_minus_complete"]["high"]["high"] < 0
+    # In the 67 complete matches outside the primary sample alone, the interval just includes zero.
+    assert min(high["complete"]["low"], high["selected_complete"]["low"]) > 0 > high["left_out_complete"]["low"] > -1
     assert x["complete"]["high"]["radial"]["low"] > 0
     # Neither the BGG magnitude nor the closest pair of members explains it.
     assert all(row["high"] < 0 for row in x["same_composition"].values())
@@ -210,9 +212,9 @@ def test_classified_primary_overlap_by_galaxy(census, results):
     assert incoming.isin(old_centres).all()
     assert primary.loc[common, "mass"].ge(10).equals(parent.loc[common, "mass"].ge(10))
     changed = results["parent_sample"]["primary_overlap"]
-    assert changed == dict(shared=len(common), absent_dr16=outgoing.isin(companions.objid).sum(),
-                           became_centre=outgoing.isin(companions.centre_objid).sum(), became_companion=len(incoming))
-    assert changed == dict(shared=419, absent_dr16=14, became_centre=2, became_companion=1)
+    assert changed == dict(shared=len(common), became_centre=outgoing.isin(companions.centre_objid).sum(),
+                           became_companion=len(incoming))
+    assert changed == dict(shared=442, became_centre=2, became_companion=2)
 
 
 def test_four_classes_in_the_parent_sample(census, results):
@@ -238,8 +240,8 @@ def test_catalogue_match_sensitivity_uses_all_companions_to_select_groups(census
     v = census[census.classified & (census.mass >= 10)]
     check = results["parent_sample"]["checks"]
     for key, keep, counts in (
-        ("all_q", a.Q.notna(), (123, 29)),
-        ("all_classes", a.Q.notna() & a.E.notna(), (100, 23)),
+        ("all_q", a.Q.notna(), (142, 35)),
+        ("all_classes", a.Q.notna() & a.E.notna(), (113, 27)),
         ("centre_only", a.complete | (a.in_lim & ~a.centre_in_lim), (177, 42)),
         ("same_centre", a.same_centre, (175, 73)),
         ("single", a.nlim == 1, (131, 42)),
@@ -256,7 +258,10 @@ def test_catalogue_match_sensitivity_uses_all_companions_to_select_groups(census
             scores.append(SM._diff(sub, "joint", PS.DISTANCE))
         expected = PS.H._interval(PS.H._difference(scores[1], scores[0]))
         assert check[key]["difference"] == pytest.approx(expected)
-    assert check["all_q"]["difference"]["high"] < 0 < check["all_classes"]["difference"]["high"]
+    # Fewer CGs meet these two requirements. The difference stays the same and its interval just includes zero.
+    for key in ("all_q", "all_classes"):
+        assert abs(check[key]["difference"]["estimate"] - results["parent_sample"]["incomplete_minus_complete"]["high"]["estimate"]) < 1
+        assert 0 < check[key]["difference"]["high"] < 1
 
 
 def test_parent_estimates_survive_mass_and_centrality_checks(census, results):
@@ -265,8 +270,8 @@ def test_parent_estimates_survive_mass_and_centrality_checks(census, results):
     t = census[census.classified]
     high = t[t.mass >= 10]
     assert x["calipers"] == PS.CALIPERS
-    assert (x["all"]["high"]["n"], x["all"]["high"]["hosts"], x["all"]["high"]["events"]) == (411, 208, 221)
-    assert check["central"] == dict(cg=61, ordinary=18, unknown=1, changed=9)
+    assert (x["all"]["high"]["n"], x["all"]["high"]["hosts"], x["all"]["high"]["events"]) == (446, 223, 236)
+    assert check["central"] == dict(cg=67, ordinary=19, unknown=2, changed=9)
     for row, frame, y in (
         (check["Q"]["all"], high, "Q"), (check["E"]["all"], high, "E"),
         (check["exclude_central"]["all"], high[~high.central], "joint"),
@@ -277,8 +282,8 @@ def test_parent_estimates_survive_mass_and_centrality_checks(census, results):
         assert row["events"] == frame.loc[frame.cg == 1, y].sum()
         contrast = PS.H._interval(SM._diff(frame, y, PS.DISTANCE))
         assert {k: row[k] for k in contrast} == pytest.approx(contrast)
-        assert row["low"] > 0
-    assert check["noncentral"]["all"]["n"] == x["direct"]["noncentral"]["of"] == 349
+        assert row["estimate"] > 5 and row["low"] > (-1 if row is check["cuts"]["10.2"] else 0)
+    assert check["noncentral"]["all"]["n"] == x["direct"]["noncentral"]["of"] == 377
 
 
 def _contrast(frame, outcome="joint"):
@@ -363,7 +368,7 @@ def test_missing_members_matter_at_fixed_colour_and_with_halpha(census, results)
     a = census[census.classified & (census.mass >= 10) & (census.cg == 1)]
     a = a.assign(colour2=a.colour**2, weak=(a.ew_halpha > -3) * a.E)
     checks = results["parent_sample"]["checks"]["measurement"]
-    assert checks["n"] == len(a) == 411 and a[["colour", "ew_halpha"]].notna().all().all()
+    assert checks["n"] == len(a) == 446 and a[["colour", "ew_halpha"]].notna().all().all()
     assert checks["changed"] == (a.weak != a.joint).sum() < 20
     for key, outcome, terms in (("colour", "joint", ["colour", "colour2"]), ("halpha", "weak", [])):
         x = sm.add_constant(a[PS.DISTANCE + terms].assign(missing=~a.complete).astype(float))

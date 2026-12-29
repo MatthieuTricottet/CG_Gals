@@ -18,7 +18,7 @@ from . import models as M
 from . import selection as S
 from .common import (
     BASE, CONTEXT, COSMO, DATA, DELTA_MAG, EXCLUDED_HOSTS, Z_MAX, Z_MIN,
-    _ssfr_boundary, configuration_frame, hmcg_members, projected_kpc,
+    _ssfr_boundary, configuration_frame, dr16, hmcg_members, projected_kpc,
 )
 from .registry import LT_DEFAULT
 from ..sample_construction import lmass_200, r_200_kpc
@@ -91,7 +91,7 @@ def supplementary_hosts(pc, rebuild=False):
     x["touch_hmcg"] = x.host.isin(touched)
     if not ((b.z > Z_MIN) & (b.z < Z_MAX) & (b.rmag <= H.RB_MAX)).all() or x.Nelig.min() < 4:
         raise ValueError("Supplement inconsistent with BGG or multiplicity selection")
-    sdss = pd.read_pickle(DATA / "processed_sample.pkl")["SDSS_withAGN"].set_index("objid", verify_integrity=True)
+    sdss = dr16()
     x["mass"] = x.objid.map(sdss.lgm.where(sdss.lgm.between(8, 12.5)))
     ssfr = x.objid.map(sdss.sSFR)
     valid = x.mass.notna() & ssfr.between(-25, -5)
@@ -112,7 +112,7 @@ def _quartets(pc, neighbours):
     flags["external_only"] = outside & ~internal
     flags["both"] = internal & outside
     b = q[q.sat == 0].set_index("host")
-    s = q[q.sat == 1].join(flags[["compact", "isolated", "isolated_strict", *NEIGHBOURS]], on="host")
+    s = q[q.sat == 1].join(flags[["mu", "compact", "isolated", "isolated_strict", *NEIGHBOURS]], on="host")
     s["far"] = s.host.map(neighbours.D4) >= DISTANCE_MPC
     s["zb"] = s.host.map(b.z)
     s["logN"] = np.log10(s.Nelig)

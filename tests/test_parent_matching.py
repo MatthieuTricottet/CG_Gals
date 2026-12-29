@@ -95,9 +95,11 @@ def test_published_direct_matches_partition_the_parent_sample():
     for group in ("complete", "incomplete"):
         assert d[group]["of"] == parent[group]["high"]["n"]
     assert d["shift"]["estimate"] == pytest.approx(d["estimate"] - d["radial_same"]["estimate"])
-    assert (d["radial"]["n"], d["n"], d["noncentral"]["n"]) == (392, 335, 285)
-    assert (d["complete"]["n"], d["incomplete"]["n"]) == (244, 91)
-    assert d["incomplete_minus_complete"]["high"] < 0 and d["radial"]["incomplete_minus_complete"]["high"] < 0
+    assert (d["radial"]["n"], d["n"], d["noncentral"]["n"]) == (428, 365, 309)
+    assert (d["complete"]["n"], d["incomplete"]["n"]) == (266, 99)
+    # Without the neighbour distance the difference between the two sets of CGs excludes zero. With it, fewer have matches.
+    gap = d["incomplete_minus_complete"]
+    assert d["radial"]["incomplete_minus_complete"]["high"] < 0 and gap["estimate"] < 0 < gap["high"] < 2
     gap = d["noncentral"]["incomplete_minus_complete"]
     assert gap["low"] < 0 < gap["high"]
     assert all(d[key]["low"] > 0 for key in ("radial", "radial_same", "shift", "noncentral"))

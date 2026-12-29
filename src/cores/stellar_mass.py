@@ -9,7 +9,7 @@ import pandas as pd
 from scipy.spatial import cKDTree
 from scipy.special import expit
 from . import halo as H, hickson as HK, models as M, host_membership, within_cg
-from .common import BASE, COSMO, DATA, DELTA_MAG, M_LIM, V_disp_gapper, hmcg_members, hmcg_table, projected_kpc, _ssfr_boundary
+from .common import BASE, COSMO, DATA, DELTA_MAG, M_LIM, V_disp_gapper, dr16, hmcg_members, hmcg_table, projected_kpc, _ssfr_boundary
 from .hickson import C_KMS, lim_catalogue
 
 COMBINED = H.SCALED + ["extra"]
@@ -519,6 +519,10 @@ def _surface_brightness_check(P, gal, t, available, log_ml, log_ml_p84):
             "individual": M.fit(z[(z.cg == 0) | z.pass_self], "Q", COMBINED, min_arm=8),
             "collective": M.fit(z[(z.cg == 0) | z.pass_coll], "Q", COMBINED, min_arm=8),
         }
+    # Quenched early types above the division, without the satellites whose light their group needs.
+    high = t[t.mass >= 10].assign(joint=lambda v: v.Q * v.E)
+    keep = high.cg.eq(0) | high.objid.map(by_id.mu_no_self).le(HK.MU_MAX)
+    out["high"] = dict(n=int(high.cg[keep].sum()), removed=int((~keep).sum()), **H._interval(_diff(high[keep], "joint", COMBINED)))
     return out
 
 
@@ -831,7 +835,10 @@ def _referee_checks(P, parent, extra, b_ext, t, uniform, ts, sp_scaled, sdss):
     # Effect of both BGG properties on one set of satellites, with paired host influences.
     with_bgg = COMBINED + ["Q_bgg", "mass_bgg"]
     known = low_tc.dropna(subset=["Q", *with_bgg])
+    massive = tc[tc.mass >= 10].assign(joint=lambda v: v.Q * v.E).dropna(subset=["joint", *with_bgg])
     bgg_conf = dict(
+        change_high=dict(n=int(massive.cg.sum()), controls=int((massive.cg == 0).sum()), **H._interval(H._difference(
+            _diff(massive, "joint", with_bgg), _diff(massive, "joint", COMBINED)))),
         change=dict(n=int(known.cg.sum()), controls=int((known.cg == 0).sum()),
                     **H._interval(H._difference(_diff(known, "Q", with_bgg), _diff(known, "Q", COMBINED)))),
         low_hosts_cg_q=float(100 * bh_low.loc[bh_low.cg == 1, "Q"].mean()),
@@ -1204,9 +1211,7 @@ def mass_comparison(P, reg, extra, quartets, log_ml, log_ml_p84=0.36, hick=None,
     its field galaxies ``sing``, the luminosities ``lum`` of BGGs that Lim et al. lack and the unflagged
     ``hmcgs`` whose BGG lies in the redshift range."""
 
-    sdss = pd.read_pickle(DATA / "processed_sample.pkl")["SDSS_withAGN"].set_index(
-        "objid", verify_integrity=True
-    )
+    sdss = dr16()
     meta, gal, t, uniform, first, parent, available, b_ext = _catalogues(P, reg, extra, sdss)
     out = {"selection": meta, "log_ml": log_ml, "log_ml_p84": log_ml_p84}
     for key, v, cols in [

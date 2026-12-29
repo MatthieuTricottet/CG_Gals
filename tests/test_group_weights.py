@@ -109,9 +109,9 @@ def test_one_massive_companion_requires_all_classifications_on_both_sides(raw_pa
     for name, t in (("cg", a), ("ordinary", b)):
         assert row[name] == dict(n=len(t), quenched_spirals=int(((t.Q == 1) & (t.E == 0)).sum()))
     _, matches = neighbourhood.nearest_hosts(a, b, parent_sample.CALIPERS)
-    assert row["matched"] == (matches >= 3).sum() == 8
-    assert row["cg"] == dict(n=33, quenched_spirals=1)
-    assert row["ordinary"] == dict(n=103, quenched_spirals=26)
+    assert row["matched"] == (matches >= 3).sum() == 9
+    assert row["cg"] == dict(n=37, quenched_spirals=1)
+    assert row["ordinary"] == dict(n=110, quenched_spirals=27)
 
 
 def test_contrasts_without_single_companions_from_an_independent_fit(completed, parent):
@@ -133,7 +133,7 @@ def test_single_companions_carry_the_group_weighted_morphology(completed):
         weights = sample["weights"]
         full, rest = weights["groups"]["distance"], weights["companions"]["without_single"]
         for name in ("E_at_fixed_Q", "quenched_spiral"):
-            assert abs(rest[name]["estimate"]) < 0.5 * abs(full[name]["estimate"])
+            assert abs(rest[name]["estimate"]) < 0.55 * abs(full[name]["estimate"])
             assert rest[name]["low"] < 0 < rest[name]["high"]
         # The main excess does not depend on them.
         assert rest["joint"]["low"] > 0

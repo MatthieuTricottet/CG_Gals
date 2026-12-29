@@ -80,7 +80,7 @@ def test_missing_ssfr_is_not_a_census_of_missing_spectra(raw, brightness):
     census = brightness["missing_ssfr"]
     tempel = pd.read_csv(common.INPUTS / "tempel_lowz.csv.gz", usecols=["objid", "specobjid"], dtype="int64")
     spectra = set(tempel.objid[tempel.specobjid > 0])
-    for key, counts in (("complete", (86, 86)), ("incomplete", (84, 50))):
+    for key, counts in (("complete", (39, 39)), ("incomplete", (62, 29))):
         ids = set(companions.objid[companions.Q.isna() & companions.complete.eq(key == "complete")])
         assert (census[key]["n"], census[key]["with_specid"]) == (len(ids), len(ids & spectra)) == counts
 
@@ -156,7 +156,7 @@ def test_bins_cover_every_companion_once(trend, cg):
 
 
 def test_halpha_table_fills_the_gaps_without_changing_a_value():
-    sdss = pd.read_pickle(common.DATA / "processed_sample.pkl")["SDSS_withAGN"].set_index("objid", verify_integrity=True)
+    sdss = common.dr16()
     width, stored = common.halpha_width(sdss), sdss.h_alpha_eqw
     kept = stored[stored > -9000].dropna()
     assert width.index.is_unique and (width > -9000).all()

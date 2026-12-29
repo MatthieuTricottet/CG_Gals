@@ -6,7 +6,7 @@ from scipy.spatial import cKDTree
 from scipy.special import expit
 
 from . import group_weights, halo, hickson as hk, host_contrasts, stellar_mass as sm
-from .common import COSMO, DATA, halpha_width, parent_catalogue, spectral_break
+from .common import COSMO, DATA, halpha_width, measured_spectra, parent_catalogue, spectral_break
 
 COLUMNS = host_contrasts.SAT_TERMS
 TOLERANCE = 0.20  # largest difference in log D of a direct match
@@ -14,6 +14,7 @@ TOLERANCES = (0.15, 0.20, 0.25, 0.30, 0.40, 0.50)
 INNER, OUTER = halo.CG_RADIAL_EDGES[0], halo.CG_RADIAL_EDGES[-1]
 FAR = 500.0  # kpc
 ADDED_INDEX = "galspecindx_dr12_quenched_early.csv"
+YOUNG = 1.55  # 4000 A break dividing young from old galaxies in Kauffmann et al. (2003, MNRAS, 341, 54)
 
 
 def distances(bgg, core, sky):
@@ -344,19 +345,53 @@ def _spectral_ages(high, sdss):
     """4000 A break of massive quenched early types, defined by a low sSFR and then by weak Halpha (``halpha``).
 
     The second definition matters because the MPA-JHU rates of galaxies with weak lines rely on this break.
-    The index of the Paper I quartets comes first. ``ADDED_INDEX`` holds the other quenched early types of the
-    primary sample and nothing else, so it cannot serve to compare classes of galaxies.
+    The index of the Paper I quartets comes first. ``ADDED_INDEX`` holds the other quenched early types that the main
+    query measures and nothing else, so it cannot serve to compare classes of galaxies. ``measured_spectra`` completes it.
+    ``young`` counts the galaxies with a break below ``YOUNG``, where recent quenching would leave them.
     """
     early = high[high.E == 1]
     spectrum = early.objid.map(sdss.specObjID.astype("Int64"))
     index = early.objid.map(parent_catalogue().set_index("objid").dn4000)
-    early = early.assign(dn4000=index.fillna(spectrum.map(spectral_break(ADDED_INDEX)).astype(float)))
+    others = spectral_break(ADDED_INDEX).combine_first(measured_spectra().astype({"specobjid": "int64"}).set_index("specobjid").dn4000)
+    early = early.assign(dn4000=index.fillna(spectrum.map(others).astype(float)))
     weak = early.objid.map(halpha_width(sdss)) > -3
 
     def fit(v):
         return dict(halo.M.fit(v, "dn4000", COLUMNS), of_cg=int(v.cg.sum()), of_ordinary=int((v.cg == 0).sum()))
 
-    return dict(fit(early[early.Q == 1]), halpha=fit(early[weak]))
+    known = early[early.Q == 1].dropna(subset=["dn4000"])
+    young = {key: dict(n=len(v), events=int((v.dn4000 < YOUNG).sum()))
+             for key, v in (("cg", known[known.cg == 1]), ("ordinary", known[known.cg == 0]))}
+    return dict(fit(early[early.Q == 1]), halpha=fit(early[weak]), young=dict(limit=YOUNG, **young))
+
+
+def _ordinary_trend(high, quartiles):
+    """Quenched early types in ordinary groups alone at the ``quartiles`` of D, all else as in the full model.
+
+    The second fit also holds the richness of the host.
+    """
+    v = high[high.cg == 0]
+    y, w = v.joint.to_numpy(float), np.ones(len(v))
+    out = dict(kpc=list(quartiles), n=len(v))
+    for key, cols in (("fixed", COLUMNS), ("richness", COLUMNS + ["logN"])):
+        mean, sd = v[cols].mean(), v[cols].std(ddof=0)
+
+        def design(frame):
+            return np.column_stack([w, (frame[cols] - mean) / sd])
+
+        x = design(v)
+        beta = halo.M.glm(x, y, w)
+        cov = halo.M.robust_cov(x, y, w, beta, v.host.to_numpy(), True)
+        fractions, gradients = [], []
+        for d in np.log10(quartiles):
+            at = design(v.assign(ld=d, ld2=d**2))
+            p = expit(at @ beta)
+            fractions.append(100 * p.mean())
+            gradients.append(100 * (p * (1 - p)) @ at / len(v))
+        gradient = gradients[1] - gradients[0]
+        change, half = fractions[1] - fractions[0], halo.M.Z95 * np.sqrt(gradient @ cov @ gradient)
+        out[key] = dict(near=fractions[0], far=fractions[1], estimate=change, low=change - half, high=change + half)
+    return out
 
 
 def physical(t, bgg, core, ordinary, sky, sdss):
@@ -417,6 +452,7 @@ def physical(t, bgg, core, ordinary, sky, sdss):
     high = v[v.mass >= 10]
     out["auto"] = _quenched_early_types(high[high.extra == 0])
     out["dn4000"] = _spectral_ages(high, sdss)
+    out["ordinary_trend"] = _ordinary_trend(high, [out["groups"]["ordinary"][q] for q in ("q25", "q75")])
     # Rich groups weigh more when each satellite counts once. Hold the host richness fixed, then weigh groups equally.
     out["richness"] = {key: halo._interval(sm._diff(high, "joint", cols + ["logN"]))
                        for key, cols in (("radial", sm.COMBINED), ("distance", COLUMNS))}

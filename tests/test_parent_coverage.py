@@ -90,8 +90,8 @@ def test_conditional_slope_by_exact_enumeration(cg):
 
     row = coverage.conditional_slope(cg)
     h, n = len(sets), len(cg[cg.groupby("host").Q.transform("nunique") == 2])
-    assert (row["cgs"], row["n"]) == (h, n) == (133, 414)
-    assert (row["complete"], row["incomplete"]) == (95, 38)
+    assert (row["cgs"], row["n"]) == (h, n) == (146, 456)
+    assert (row["complete"], row["incomplete"]) == (105, 41)
     spread = np.linalg.norm(np.array(scores) @ np.linalg.inv(info)[:, -1])
     half = norm.ppf(.975) * spread * np.sqrt(h / (h - 1) * (n - 1) / (n - len(beta)))
     assert row["estimate"] == pytest.approx(beta[-1], abs=1e-7)

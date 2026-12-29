@@ -33,6 +33,8 @@ from utils.stats_utils import V_disp_gapper  # noqa: E402
 DATA = ROOT / "data"
 INPUTS = ROOT / "results" / "referee_tests_20261117" / "inputs"
 OUT = ROOT / "output" / "cores"
+# SDSS spectra and Galaxy Zoo votes of galaxies with a gap in the main tables (other_spectra.py).
+OTHER_SPECTRA, GZ1_VOTES = DATA / "sdss_dr16_other_spectra.csv", DATA / "sdss_dr16_gz1_votes.csv"
 FIGURES = OUT / "figures"
 
 # Cosmology of Paper I (Planck 2015 parameters).
@@ -140,9 +142,68 @@ def spectral_break(name: str) -> pd.Series:
     return index.d4000_n.where((index.d4000_n > -9000) & (index.d4000_n_err > 0))
 
 
+def usable(mass, ssfr):
+    """Galaxies with an MPA-JHU stellar mass and sSFR. The mass range excludes failed fits."""
+
+    return mass.between(8, 12.5) & ssfr.between(-25, -5)
+
+
 @lru_cache(maxsize=1)
-def parent_catalogue() -> pd.DataFrame:
-    """Paper I parent catalogue (764 hosts) with every galaxy property used here."""
+def measured_spectra() -> pd.DataFrame:
+    """The MPA-JHU spectra of ``OTHER_SPECTRA`` with a usable mass and sSFR. A galaxy can have several."""
+
+    s = pd.read_csv(OTHER_SPECTRA, dtype={"objid": "int64", "specobjid": "string"})
+    s = s[s.sep_arcsec.lt(3) & usable(s.lgm, s.ssfr)]
+    return s.assign(specobjid=s.specobjid.astype("Int64"), dn4000=s.d4000_n.where((s.d4000_n > -9000) & (s.d4000_n_err > 0)))
+
+
+@lru_cache(maxsize=1)
+def recovered_spectra() -> pd.DataFrame:
+    """One spectrum per galaxy: the primary one if MPA-JHU measured it, or that with the highest signal-to-noise ratio."""
+
+    s = measured_spectra().sort_values(["objid", "science_primary", "sn"], ascending=[True, False, False])
+    return s.drop_duplicates("objid").set_index("objid")
+
+
+@lru_cache(maxsize=1)
+def recovered_votes() -> pd.DataFrame:
+    """Galaxy Zoo 1 fractions by photometric identifier, raw for the galaxies without debiased ones."""
+
+    v = pd.read_csv(GZ1_VOTES, dtype={"objid": "int64"}).set_index("objid", verify_integrity=True)
+    debiased = v.p_el_debiased.notna()
+    return v.assign(debiased=debiased, p_E=v.p_el_debiased.where(debiased, v.p_el), p_S=v.p_cs_debiased.where(debiased, v.p_cs))
+
+
+@lru_cache(maxsize=2)
+def dr16(complete=True) -> pd.DataFrame:
+    """MPA-JHU values and Galaxy Zoo 1 votes in SDSS DR16, by photometric identifier.
+
+    The main query (``data_loader.load_SDSS``) needs a primary spectrum at z <= 0.0452 with MPA-JHU values and votes of
+    its own. With ``complete``, the galaxies of the analysis that it leaves out get the values of ``recovered_spectra``
+    and ``recovered_votes``. Existing values never change. ``new_spectrum`` and ``new_votes`` flag the additions.
+    """
+
+    t = pd.read_pickle(DATA / "processed_sample.pkl")["SDSS_withAGN"].set_index("objid", verify_integrity=True)
+    t = t.astype({"specObjID": "Int64"})
+    if not complete:
+        return t
+    s = recovered_spectra().rename(columns=dict(specobjid="specObjID", sfr="SFR", ssfr="sSFR"))
+    v = recovered_votes()
+    t = t.reindex(t.index.union(s.index).union(v.index))
+    t["new_spectrum"] = ~usable(t.lgm, t.sSFR) & t.index.isin(s.index)
+    t["new_votes"] = (t.p_E.isna() | t.p_S.isna()) & t.index.isin(v.index)
+    for flag, source, columns in [("new_spectrum", s, ["specObjID", "lgm", "SFR", "sSFR", "h_alpha_eqw"]),
+                                  ("new_votes", v, ["p_E", "p_S"])]:
+        t.loc[t[flag], columns] = source.loc[t.index[t[flag]], columns]
+    return t
+
+
+@lru_cache(maxsize=2)
+def parent_catalogue(complete=True) -> pd.DataFrame:
+    """Paper I parent catalogue (764 hosts) with every galaxy property used here.
+
+    With ``complete``, galaxies without a mass, an sSFR or votes in that catalogue get those of ``dr16``.
+    """
 
     pc = pd.read_csv(DATA / "PC_Gals.csv", dtype={"objid": "int64", "specobjid": "int64"})
     pc = pc[~pc.Group.isin(EXCLUDED_HOSTS)].rename(columns={"Group": "host"}).copy()
@@ -160,6 +221,13 @@ def parent_catalogue() -> pd.DataFrame:
     # Summed r-band luminosity of the eligible host members (volume-complete).
     pc["logLhost"] = np.log10(pc.Lum.where(pc.eligible, 0.0).groupby(pc.host).transform("sum"))
     pc["lum1"] = (4.68 - pc.M_BGG) / 2.5
+    pc["new_spectrum"] = pc["new_votes"] = False
+    if complete:
+        new = dr16().reindex(pc.objid).set_axis(pc.index)
+        pc["new_spectrum"] = gap = ~usable(pc.lgm_tot_p50, pc.sSFR) & usable(new.lgm, new.sSFR)
+        # Paper I takes the difference of the two medians for the sSFR.
+        for column, value in dict(lgm_tot_p50=new.lgm, sSFR=new.SFR - new.lgm, specobjid=new.specObjID).items():
+            pc.loc[gap, column] = value[gap].astype(pc[column].dtype)
     # Same range as the DR16 masses (stellar_mass._sdss). The 13 DR12 values
     # below 10^8 imply r-band mass-to-light ratios under 0.1 (failed fits).
     pc["mass"] = pc.lgm_tot_p50.where(pc.lgm_tot_p50.between(8, 12.5))
@@ -170,11 +238,14 @@ def parent_catalogue() -> pd.DataFrame:
     pc["hmcg"] = pc.objid.map(members.set_index("objid").cg)
     pc["touch_hmcg"] = pc.hmcg.notna().groupby(pc.host).transform("any")
 
-    # Galaxy Zoo 1: DR16 votes, recovered through the DR7 archive when missing.
-    sample = pd.read_pickle(DATA / "processed_sample.pkl")
-    sdss = sample["SDSS_withAGN"].drop_duplicates("objid").set_index("objid")
-    votes = sdss[["p_E", "p_S"]].reset_index()
+    # Galaxy Zoo 1: DR16 votes, recovered through the DR7 archive when missing, then by photometric identifier.
+    votes = dr16(complete=False)[["p_E", "p_S"]].reset_index()
     pc = gz1_recovery.recover_frame(pc.merge(votes, on="objid", how="left", validate="1:1"))
+    if complete:
+        new = recovered_votes().reindex(pc.objid).set_axis(pc.index)
+        pc["new_votes"] = gap = (pc.p_E.isna() | pc.p_S.isna()) & new.p_E.notna()
+        pc.loc[gap, ["p_E", "p_S"]] = new.loc[gap, ["p_E", "p_S"]]
+        pc.loc[gap, "gz1_source"] = "DR16 by photometric identifier"
     pc["gz1"] = gz1_recovery._vote_class(pc.p_E, pc.p_S)
     pc["E"] = pc.gz1.map({"E": 1.0, "S": 0.0})
     pc["pE_cont"] = pc.p_E.where(pc.p_E.notna() & pc.p_S.notna())
@@ -187,11 +258,16 @@ def parent_catalogue() -> pd.DataFrame:
 
     # Spectra: galSpecLine and galSpecIndx are joined on the stored spectrum.
     lines = pd.read_csv(DATA / "galspecline_dr16.csv", dtype={"specobjid": "int64"}).set_index("specobjid")
+    breaks = spectral_break("galspecindx_dr12.csv")
+    if complete:
+        new = recovered_spectra()
+        new = new[new.index.isin(pc.objid[pc.new_spectrum])].astype({"specobjid": "int64"}).set_index("specobjid")
+        lines, breaks = lines.combine_first(new[new.columns.intersection(lines.columns)]), breaks.combine_first(new.dn4000)
     spec = pc.specobjid
     ew = spec.map(lines.h_alpha_eqw)
     pc["ew_ha"] = ew
     pc["ha"] = _binary(ew <= -3, ew > -9000)
-    pc["dn4000"] = pd.to_numeric(spec.map(spectral_break("galspecindx_dr12.csv")), errors="coerce")
+    pc["dn4000"] = pd.to_numeric(spec.map(breaks), errors="coerce")
 
     def flux(name):
         f = pd.to_numeric(spec.map(lines[name + "_flux"]), errors="coerce")

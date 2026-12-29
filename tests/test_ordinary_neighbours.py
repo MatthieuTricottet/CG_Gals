@@ -44,7 +44,7 @@ def test_angular_search_and_flagged_hosts(ordinary):
     _, v, centres, counts = ordinary
     flags = C._missing_neighbours(v, centres)
     assert flags.to_dict() == counts.gt(0).to_dict()
-    assert counts.value_counts().to_dict() == {0: 835, 1: 44, 2: 3, 5: 1}
+    assert counts.value_counts().to_dict() == {0: 859, 1: 46, 2: 3, 5: 1}
 
 
 def test_ordinary_slope_and_clustered_interval(ordinary):
@@ -56,11 +56,11 @@ def test_ordinary_slope_and_clustered_interval(ordinary):
                          v.extra, d, d**2, missing * mass])
     model = sm.Logit(v.Q.to_numpy(), x).fit(disp=False, cov_type="cluster", cov_kwds={"groups": v.host.to_numpy()})
     beta, half = model.params[-1], norm.ppf(0.975) * model.bse[-1]
-    assert (row["hosts"], row["satellites"]) == (counts.gt(0).sum(), missing.sum()) == (48, 459)
-    assert (row["total_hosts"], row["total_satellites"]) == (v.host.nunique(), len(v)) == (883, 4366)
+    assert (row["hosts"], row["satellites"]) == (counts.gt(0).sum(), missing.sum()) == (50, 474)
+    assert (row["total_hosts"], row["total_satellites"]) == (v.host.nunique(), len(v)) == (909, 4595)
     assert [row["estimate"], row["low"], row["high"]] == pytest.approx([beta, beta - half, beta + half], abs=1e-6)
     results = json.loads((OUT / "results.json").read_text())["completed"]
     assert results["parent_sample"]["trend"]["ordinary"] == pytest.approx(row)
     original = results["heterogeneity"]["incomplete_hosts"]
-    assert (original["hosts"], original["satellites"]) == (48, 465)
-    assert original["estimate"] == pytest.approx(0.05705329, abs=1e-6)
+    assert (original["hosts"], original["satellites"]) == (50, 474)
+    assert original["estimate"] == pytest.approx(0.02342838, abs=1e-6)

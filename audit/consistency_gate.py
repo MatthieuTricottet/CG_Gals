@@ -603,10 +603,8 @@ def check_headline_traceability(tex: str) -> None:
                   "low-mass quenching, other minus primary CGs", section=deficit)
     expect_signed(parent["factorial"]["high_joint"]["colour"]["contrasts"]["coverage"],
                   "coverage at fixed colour and selection", section=catalogue)
-    photo = parent["missing"]["photo"]
-    if (rf"to \({photo['upper_threshold']:.0f}\%\) brings the upper" not in models or
-            rf"point estimate reaches zero at \({photo['threshold']:.0f}\%\)" not in models):
-        fail("photometric thresholds for the confidence limit and the point estimate are inconsistent")
+    expect_signed(parent["missing"]["photo"]["all_joint"], "photometric sensitivity, extreme case", section=models)
+    check_new_comparisons(res["completed"], tex, section, expect_signed)
     ordinary = trend["ordinary"]
     expect_signed(ordinary, "quenching slopes for ordinary groups with DR16 measurements", 2, coverage)
     if not re.search(rf"\b{ordinary['hosts']} of (?:the )?{ordinary['total_hosts']}\b", coverage):
@@ -679,6 +677,66 @@ def check_headline_traceability(tex: str) -> None:
         fail("core selection differs from the December 2026 reference")
     else:
         ok("core selection matches the December 2026 reference fingerprint")
+
+
+def check_new_comparisons(x: dict, tex: str, section, expect_signed) -> None:
+    """One HMCG criterion at a time, the main DR16 query alone, and the position in the host. Counts come from the tables."""
+    criteria, coverage, conclusions = (
+        section(f"sec:{name}", end) for name, end in (("criteria", r"\section{"), ("coverage", r"\subsection{"),
+                                                      ("conclusion", r"\section*{Data")))
+    models, appendix = section("app:models", r"\label{app:open}"), section("app:open", r"\end{document}")
+    selection = section("app:selection", r"\label{app:models}")
+    surroundings, abstract = section("sec:isolation"), tex.partition(r"\abstract")[2].partition(r"\keywords")[0]
+    one, spectra, checks = x["one_criterion"], x["other_spectra"], x["primary_checks"]
+    for name in ("compact", "isolated"):
+        for y in ("joint", "low_Q"):
+            expect_signed(one["primary"][name][y], f"CGs against {name} cores, {y}", section=criteria)
+        expect_signed(one["primary"][name]["joint"], f"CGs against {name} cores, conclusions", section=conclusions)
+        expect_signed(one["primary"]["additive"]["effects"][name], f"effect of {name} cores", section=criteria)
+    expect_signed(one["primary"]["compact"]["joint"], "CGs against compact cores, abstract", section=abstract)
+    for sample in ("primary", "parent"):
+        expect_signed(one[sample]["difference"]["joint"], f"isolated minus compact reference, {sample}", section=criteria)
+    expect_signed(one["primary"]["additive"], "excess over the additive prediction", section=criteria)
+    expect_signed(one["parent"]["additive"], "the same in the parent sample", section=models)
+    expect_signed(one["primary"]["both_without_radius"], "cores that meet both criteria", section=models)
+    expect_signed(one["primary"]["same_brightness"]["joint"], "compact cores of equal surface brightness", section=models)
+    for y in ("joint", "low_Q"):
+        for zone in ("inside", "outside"):
+            expect_signed(checks["inside_outside"][y]["all"][zone], f"satellites {zone} the CG, {y}", section=criteria)
+    for key in ("all", "shared"):
+        expect_signed(checks["inside_outside"]["joint"][key]["difference"], f"inside minus outside, {key}", section=criteria)
+    for key in ("surface_brightness", "size", "dispersion", "crossing_time"):
+        expect_signed(checks["group_trends"]["joint"][key], f"trend with {key}", 2, models)
+    expect_signed(checks["group_trends"]["low_Q"]["crossing_time"], "low-mass trend with crossing time", 2, section("sec:previous"))
+    for key in ("fixed", "richness"):
+        expect_signed(x["physical"]["ordinary_trend"][key], f"neighbour distance in ordinary groups, {key}", section=surroundings)
+    for sample in ("primary", "parent"):
+        expect_signed(spectra[sample]["main_query"]["all"]["radial"], f"main DR16 query alone, {sample}", section=selection)
+    expect_signed(spectra["parent"]["predicted"]["difference"]["distance"], "coverage with predicted classes", section=coverage)
+    expect_signed(spectra["parent"]["all_quenched"]["distance"], "the same with all early types quenched", section=models)
+    expect_signed(x["surface_brightness"]["high"], "without satellites that make their CG bright", section=selection)
+    expect_signed(x["referee_checks"]["bgg_conformity"]["change_high"], "BGG properties at high mass", 2, appendix)
+    expect_signed(x["referee_checks"]["high_velocity"]["speed"], "velocity offset at high mass", 2, appendix)
+
+    # Satellites of the ordinary quartets and of the hosts of the CGs, counted again.
+    def read(name):
+        return pd.read_csv(os.path.join(BASE, "output", "cores", name))
+
+    parent, quartets, hosts = (read(f"completed_{name}.csv") for name in ("parent", "ordinary_quartets", "host_satellites"))
+    massive = parent[parent.cg.eq(0) & parent.classified & parent.mass.ge(10)].merge(quartets[["objid", "compact", "isolated"]], on="objid")
+    for name, keep in (("compact", massive.compact & ~massive.isolated), ("isolated", massive.isolated & ~massive.compact)):
+        if one["parent"][name]["high"]["n"] != keep.sum():
+            fail(f"wrong number of satellites in {name} cores")
+    known = hosts[hosts[["mass", "Q", "E"]].notna().all(axis=1) & hosts.mass.ge(10)]
+    for zone, keep in (("inside", known.inside), ("outside", ~known.inside)):
+        if checks["inside_outside"]["joint"]["all"][zone]["n"] != keep.sum() or f"{keep.sum()} massive satellites" not in criteria:
+            fail(f"wrong number of massive satellites {zone} the CGs")
+    companions, additions = parent[parent.cg.eq(1)], spectra["parent"]["census"]["all"]
+    if additions["lacking"] != companions.Q.isna().sum():
+        fail("wrong number of CG companions without an sSFR")
+    added = companions.classified & (companions.new_spectrum | companions.new_votes)
+    if additions["added"] != added.sum() or f"{added.sum()} of the {companions.classified.sum()} classified companions" not in selection:
+        fail("wrong number of CG companions added to the main DR16 query")
 
 
 def main() -> int:

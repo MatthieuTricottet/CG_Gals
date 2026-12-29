@@ -51,7 +51,7 @@ def test_environment_cells_and_support(result):
     assert info["selection"]["distant_failed"] == 73
     assert info["checks"]["excluding_like"]["hosts"] == 117
     assert info["checks"]["nonisolated"]["hosts"] == 107
-    for key, counts in [("E", [(88, 174), (101, 184), (25, 83), (109, 318)]),
+    for key, counts in [("E", [(88, 174), (105, 191), (25, 84), (111, 323)]),
                         ("low_Q", [(8, 52), (21, 47), (6, 40), (26, 110)])]:
         obs = info[key]["base"]["observed"]
         assert [(obs[k]["events"], obs[k]["n"]) for k in env.ARMS] == counts
@@ -103,14 +103,14 @@ def test_quartet_check_is_disjoint_and_separate(result):
     assert not extra.host.isin(EXCLUDED_HOSTS).any() and not extra.host.isin(pc.host).any()
     d = result["environment"]["quartets"]
     assert d["additional"]["hosts"] == extra.host.nunique() == 436
-    assert (d["ordinary"]["hosts"], d["additional"]["n"]) == (622, 688)
-    assert d["additional"]["isolated"]["estimate"] == pytest.approx(-8.949, abs=.01)
+    assert (d["ordinary"]["hosts"], d["additional"]["n"]) == (622, 737)
+    assert d["additional"]["isolated"]["estimate"] == pytest.approx(-8.649, abs=.01)
     assert d["additional"]["far"]["low"] < 0 < d["additional"]["far"]["high"]
     assert d["visible"]["n"] == result["environment"]["visibility"]["additional"]["visible"]
     neighbours = result["environment"]["neighbours"]
     c = neighbours["additional"]["classes"]
     counts = [c["isolated_hosts"], *(c[k]["hosts"] for k in ("internal_only", "external_only", "both"))]
-    assert counts == [115, 52, 113, 83]
+    assert counts == [124, 54, 119, 91]
     assert sum(counts) == c["measured_hosts"]
     for catalogue in ("parent", "additional"):
         m = neighbours[catalogue]["ordinary_halo"]
@@ -122,7 +122,7 @@ def test_quartet_check_is_disjoint_and_separate(result):
 def test_ha_events_use_common_denominators(result):
     split = result["bpt"]["strong_high"]
     assert split["unclassified"] == 0
-    for arm, n, counts in [("cg", 157, [27, 6, 2]), ("ctrl", 254, [43, 32, 8])]:
+    for arm, n, counts in [("cg", 157, [27, 6, 2]), ("ctrl", 260, [43, 32, 8])]:
         assert all(row["n_" + arm] == n for row in split.values() if isinstance(row, dict))
         assert [split[k]["pos_" + arm] for k in ("starforming", "composite", "AGN_like")] == counts
         assert sum(counts) == result["mass_split"]["high"]["ha_E_ap"]["pos_" + arm]

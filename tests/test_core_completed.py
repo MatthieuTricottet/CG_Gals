@@ -115,8 +115,8 @@ def test_counts_and_contrasts_follow_from_the_satellite_table(results, satellite
             assert 100 * (v[y] - v["p" + y]).mean() == pytest.approx(x["field"][y][side]["ordinary_d"], abs=1e-6)
     # Satellites below the mass range of Wetzel et al. (2013).
     assert x["field"]["below97"] == (satellites.mass < 9.7).sum()
-    assert x["combined"]["low"]["Q"]["estimate"] == pytest.approx(-11.09, abs=0.01)
-    assert x["continuous"]["beta"] == pytest.approx(0.772, abs=1e-3)
+    assert x["combined"]["low"]["Q"]["estimate"] == pytest.approx(-10.67, abs=0.01)
+    assert x["continuous"]["beta"] == pytest.approx(0.653, abs=1e-3)
 
 
 def test_counts_of_recovered_groups_follow_from_the_tables(results, restored, satellites):
@@ -293,8 +293,8 @@ def test_common_apertures_and_paired_targets(results, satellites):
             joint = row["high"]["joint"]
             assert joint["events"] == (part.Q * part.E).sum()
             # With the same cut on both sides, the neighbour distance hardly changes the excess.
-            assert abs(joint["distance"]["estimate"] - joint["radial"]["estimate"]) < 1
-            assert min(joint[k]["estimate"] for k in ("radial", "distance")) > 10
+            assert abs(joint["distance"]["estimate"] - joint["radial"]["estimate"]) < 1.1
+            assert min(joint[k]["estimate"] for k in ("radial", "distance")) > 9
             assert joint["direct"]["estimate"] > 0
 
 
@@ -322,13 +322,13 @@ def test_quartet_direct_matches_and_paired_aperture_shifts(results, satellites):
     # Separating the BGG ranges affects both the reported target counts and
     # the bootstrap. The angular cut formerly admitted 80 targets at 3 mag.
     rows = [q[cut][key]["high"] for cut in ("strict", "relaxed") for key in ("angular", "r072", "r100")]
-    assert [row["direct_targets"] for row in rows] == [69, 74, 56, 94, 82, 66]
-    assert rows[0]["joint"]["direct"] == pytest.approx(dict(estimate=8.274, low=-5.878, high=22.911), abs=.001)
-    assert [i for i, row in enumerate(rows) if row["joint"]["direct"]["low"] < 0] == [0, 5]
+    assert [row["direct_targets"] for row in rows] == [71, 76, 59, 96, 85, 69]
+    assert rows[0]["joint"]["direct"] == pytest.approx(dict(estimate=8.611, low=-6.236, high=23.176), abs=.001)
+    assert [i for i, row in enumerate(rows) if row["joint"]["direct"]["low"] < 0] == [0, 2, 5]
     veto = pd.read_csv(OUT / "completed_quartet_vetoes.csv")
     both = veto[veto.cg & (veto.radius <= 1) & (veto.strict > 1) & (veto.strict > 3 * veto.radius)]
     targets = satellites[satellites.host.isin(both.host)]
-    for side, high, estimate, halfwidth in (("low", False, 7.176, 5.785), ("high", True, .227, 6.683)):
+    for side, high, estimate, halfwidth in (("low", False, 7.145, 5.817), ("high", True, 1.274, 6.747)):
         v = targets[targets.mass.ge(10) == high]
         pair = q["common_r100"][side]
         assert pair["n"] == len(v)
@@ -405,7 +405,7 @@ def test_groups_with_the_same_neighbour_distance(results, satellites):
     quartets = x["common_quartets"]["strict"]
     assert all(v["low"]["Q"]["low"] < 0 < v["low"]["Q"]["high"] for v in quartets.values())
     assert quartets["angular"]["low"]["Q"]["estimate"] > 0
-    assert max(row["low"]["Q"]["estimate"] for row in (quartets["r072"], quartets["r100"], n["beyond_r200"])) < -4
+    assert max(row["low"]["Q"]["estimate"] for row in (quartets["r072"], quartets["r100"], n["beyond_r200"])) < -3.5
 
 
 def test_left_out_groups_complete_the_catalogue(results, restored):
@@ -514,8 +514,8 @@ def test_distance_sensitivities_keep_the_intended_targets(results, restored, sat
         for variant in ("linear_radius", "quadratic_radius"):
             row = checks[variant][side]
             assert (row["n"], row["controls"]) == (len(part), reference["controls"])
-    assert checks["quartets"]["low"]["estimate"] == pytest.approx(-8.243, abs=0.001)
-    assert checks["quartets"]["high"]["estimate"] == pytest.approx(11.122, abs=0.001)
+    assert checks["quartets"]["low"]["estimate"] == pytest.approx(-8.580, abs=0.001)
+    assert checks["quartets"]["high"]["estimate"] == pytest.approx(10.346, abs=0.001)
 
 
 def test_joint_results_match_physical_fits_and_observed_classes(results, satellites):
@@ -537,10 +537,10 @@ def test_joint_results_match_physical_fits_and_observed_classes(results, satelli
                       ("quenched_spiral", 1, 0), ("joint", 1, 1)):
         assert states[key]["observed"] == pytest.approx(100 * (high.Q.eq(q) & high.E.eq(e)).mean())
     assert sum(state["expected"] for state in states.values()) == pytest.approx(100)
-    assert joint["high"]["difference"]["estimate"] == pytest.approx(-14.753, abs=0.001)
-    assert joint["high"]["uniform_difference"]["estimate"] == pytest.approx(-15.226, abs=0.001)
-    assert joint["missing"]["cg"] == {"n": 17, "quenched": 13}
-    assert joint["missing"]["ordinary"] == {"n": 188, "quenched": 127}
+    assert joint["high"]["difference"]["estimate"] == pytest.approx(-13.891, abs=0.001)
+    assert joint["high"]["uniform_difference"]["estimate"] == pytest.approx(-13.743, abs=0.001)
+    assert joint["missing"]["cg"] == {"n": 19, "quenched": 14}
+    assert joint["missing"]["ordinary"] == {"n": 144, "quenched": 92}
 
 
 def test_galaxy_role_interaction_uses_paired_host_variance(results):

@@ -80,18 +80,33 @@ def test_cores_respect_caps_quotas_and_exclusions(pops):
 
 
 def test_reference_morphology_contrasts(pops):
-    """The four models of the exploration note (satellite E class, points)."""
+    """The four models of the exploration note (satellite E class, points), with the Galaxy Zoo votes added since."""
 
     cg, cores, broad = pops.cg, pops.cores, pops.broad
     expected = [
-        (broad, BASE, 12.52),
-        (cores, BASE, 1.46),
-        (broad, BASE + CONTEXT, 12.40),
-        (cores, BASE + CONTEXT, 7.49),
+        (broad, BASE, 12.37),
+        (cores, BASE, 1.56),
+        (broad, BASE + CONTEXT, 12.22),
+        (cores, BASE + CONTEXT, 7.71),
     ]
     for ctrl, cols, value in expected:
         fit = M.fit(M.panel(cg, ctrl), "E", cols)
         assert fit["estimate"] == pytest.approx(value, abs=0.01)
+
+
+def test_logit_converges_from_a_start_where_plain_steps_diverge():
+    """Reweighting a galaxy of extreme mass can bring the bootstrap there. Both starts must reach the same maximum."""
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=200)
+    X, y, w = np.column_stack([np.ones(200), x]), (rng.random(200) < 1 / (1 + np.exp(-x))).astype(float), rng.exponential(size=200)
+    far = np.array([4.0, -6.0])
+    assert M._newton(X, y, w, far, 60) is None
+    b = M.glm(X, y, w, b=far)
+    assert b == pytest.approx(M.glm(X, y, w), abs=1e-7)
+    assert X.T @ (w * (y - 1 / (1 + np.exp(-X @ b)))) == pytest.approx([0, 0], abs=1e-6)
+    # Separated classes still have no finite maximum.
+    with pytest.raises(M.Unestimable):
+        M.glm(X, (x > 0).astype(float), w)
 
 
 @pytest.mark.parametrize("outcome,extra", [("ha", ["E", "ap"]), ("lssfr", [])])
@@ -139,7 +154,7 @@ def test_exploratory_mass_family_and_robustness():
         assert delta["estimate"] == pytest.approx(ms["low"][key]["estimate"] - ms["high"][key]["estimate"])
         assert .98 * res["meta"]["n_boot"] < delta["draws"] <= res["meta"]["n_boot"]
     ha = ms["difference"]["ha_E_ap"]
-    assert [ha[k] for k in ("estimate", "low", "high")] == pytest.approx([25.15, 12.42, 38.88], abs=.01)
+    assert [ha[k] for k in ("estimate", "low", "high")] == pytest.approx([24.69, 11.99, 38.21], abs=.01)
     sens = res["sensitivity"]
     for key in ("ha_E_ap", "lssfr"):
         assert sens["random_selections"]["activity"][key]["reversal"] == 150
@@ -155,7 +170,7 @@ def test_bpt_weak_lines_and_signal_to_noise():
     bpt = json.load(open(RESULTS))["bpt"]
     assert bpt["cg"] == {"weak": 65, "agn": 67}
     assert bpt["ctrl"] == {"weak": 80, "agn": 89}
-    assert (bpt["sn3"]["n_cg"], bpt["sn3"]["n_ctrl"]) == (119, 196)
+    assert (bpt["sn3"]["n_cg"], bpt["sn3"]["n_ctrl"]) == (119, 197)
     for arm in ("cg", "ctrl"):
         assert bpt["joint"]["pos_" + arm] == bpt[arm]["agn"] - bpt[arm]["weak"]
 
@@ -207,8 +222,8 @@ def test_within_host_model_uses_eligible_satellites_only(pops):
     assert wh["hosts"] == pops.cg_other.host.nunique() == 57
     assert wh["mass_rank"]["n"] == wh["mass_rank_logr"]["n"]
     assert wh["mass_rank"]["members"] < 4 * wh["hosts"]  # no BGG among the members
-    assert wh["hosts_with_both_memberships"] == 50
-    assert wh["hosts_with_both_memberships_and_classes"] == 47
+    assert wh["hosts_with_both_memberships"] == 52
+    assert wh["hosts_with_both_memberships_and_classes"] == 49
     assert wh["hosts_with_radial_overlap"] == 0
 
 
@@ -248,10 +263,10 @@ def test_results_file_is_a_full_run():
     assert not res["meta"]["quick"] and res["meta"]["n_boot"] == 3999
     assert res["selection"]["reference"]["fingerprint_matches"]
     assert res["coverage"]["cg"]["satellites"]["with_es"] == 226
-    assert res["coverage"]["cores"]["satellites"]["with_es"] == 377
+    assert res["coverage"]["cores"]["satellites"]["with_es"] == 385
     assert res["isolation"]["table"]["cg_whole"]["hosts"] == 18
     iso = res["isolation"]
-    assert (iso["rg_pairs"]["matched"], iso["rg_pairs"]["pairs"]) == (206, 205)
+    assert (iso["rg_pairs"]["matched"], iso["rg_pairs"]["pairs"]) == (206, 206)
     for key in ["rg_pairs", "cg_pairs"]:
         arm = iso[key]
         assert arm["n_whole"] == arm["adjusted_mass_z"]["n_cg"]

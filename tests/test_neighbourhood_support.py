@@ -70,8 +70,8 @@ def test_coverage_counts_hosts_and_balance_shares_each_target_weight(monkeypatch
 @pytest.mark.parametrize(
     "side, outcome, hosts, coverage, controls, restricted",
     [
-        ("low", "Q", [25, 19, 18, 88], [5, 20, 36, 27], (358, 297), -3.666),
-        ("high", "joint", [32, 37, 21, 195], [39, 63, 59, 34], (641, 463), 10.453),
+        ("low", "Q", [26, 18, 19, 89], [5, 20, 37, 27], (364, 302), -3.971),
+        ("high", "joint", [33, 37, 21, 201], [40, 64, 61, 36], (660, 474), 9.998),
     ],
 )
 def test_support_agrees_with_radial_profile_and_direct_comparison(
