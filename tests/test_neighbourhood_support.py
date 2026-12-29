@@ -30,12 +30,13 @@ def test_coverage_counts_hosts_and_balance_shares_each_target_weight(monkeypatch
             (32, 57, 2.65, 0),
             (30, 60, 2.80, 0),
             (33, 65, 2.90, 0),
+            (34, 40, 3.10, 0),
         ],
         columns=["host", "r", "ld", "extra"],
     )
     sample = sample.assign(
         cg=(sample.host < 10).astype(int), log_x=np.log10(sample.r / 100), r200=100,
-        mass=9.6, zbg=0.03, halo=13.0, Q=1, joint=1, E=1,
+        mass=9.5, zbg=0.03, halo=13.0, Q=1, joint=1, E=1,
     )
     # Record the satellite indices, including any repeats, passed to each regression.
     monkeypatch.setattr(N.sm, "_diff", lambda frame, y, cols: (list(frame.index), y, cols))
@@ -46,6 +47,9 @@ def test_coverage_counts_hosts_and_balance_shares_each_target_weight(monkeypatch
     support = result["support"]
     assert support["host_counts"] == [1, 1, 1, 2]
     assert support["radial"] == [dict(n=1, matched=0)] * 3 + [dict(n=2, matched=2)]
+    # Dropping D adds host 34 to targets 4 and 5. Target 3 now matches too,
+    # but its two additional controls (hosts 21 and 22) are outside the comparison.
+    assert (result["n_base"], result["n"], result["radial_controls"]) == (3, 2, 6)
 
     # Targets 4 and 5 share two controls, and pick different members of host 30.
     # Direct matching gives 1/2 to each target, shared among 3 or 4 controls.
@@ -63,19 +67,19 @@ def test_coverage_counts_hosts_and_balance_shares_each_target_weight(monkeypatch
     for y in ("Q", "E", "joint"):
         for key, cols in (("radial", N.sm.COMBINED), ("distance", N.COLUMNS)):
             assert support["restricted"][y][key] == ([3, 4, 9, 10, 11, 12, 13], y, cols)
-            assert support["matched"][y][key] == (list(range(3, 14)), y, cols)
-            assert support["unmatched"][y][key] == ([0, 1, 2, *range(5, 14)], y, cols)
+            assert support["matched"][y][key] == (list(range(3, 15)), y, cols)
+            assert support["unmatched"][y][key] == ([0, 1, 2, *range(5, 15)], y, cols)
 
 
 @pytest.mark.parametrize(
-    "side, outcome, hosts, coverage, controls, restricted",
+    "side, outcome, hosts, coverage, controls, radial_controls, restricted",
     [
-        ("low", "Q", [26, 18, 19, 89], [5, 20, 37, 27], (364, 302), -3.971),
-        ("high", "joint", [33, 37, 21, 201], [40, 64, 61, 36], (660, 474), 9.998),
+        ("low", "Q", [26, 18, 19, 89], [5, 20, 37, 27], (364, 302), 451, -3.971),
+        ("high", "joint", [33, 37, 21, 201], [40, 64, 61, 36], (660, 474), 888, 9.998),
     ],
 )
 def test_support_agrees_with_radial_profile_and_direct_comparison(
-    side, outcome, hosts, coverage, controls, restricted
+    side, outcome, hosts, coverage, controls, radial_controls, restricted
 ):
     rows = json.loads((OUT / "results.json").read_text())["completed"]["physical"]["pooled"]
     direct = rows[side]["direct"]
@@ -88,6 +92,7 @@ def test_support_agrees_with_radial_profile_and_direct_comparison(
     assert sum(hosts) == rows[side]["n"]
     assert sum(coverage) == hosts[-1] == direct["n"]
     assert (support["controls"], support["control_hosts"]) == controls
+    assert direct["radial_controls"] == radial_controls
     assert support["matched"]["Q"]["distance"] == direct["model"]
     assert support["unmatched"]["Q"]["distance"] == direct["model_unmatched"]
     assert support["restricted"][outcome]["distance"]["estimate"] == pytest.approx(restricted, abs=0.001)

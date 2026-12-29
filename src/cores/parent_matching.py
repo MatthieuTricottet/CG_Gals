@@ -73,6 +73,7 @@ def diagnostics(t, complete, calipers, noncentral):
     before, base_counts = N.nearest_hosts(a, b, radial)
     assert (base_counts[kept] >= 3).all()
     out["radial"] = _matched(a, b, before, base_counts >= 3, complete)
+    out["radial_controls"] = int((before[kept] > 0).any(axis=0).sum())
     pair = N.paired_ci(a[kept], b, before[kept], after[kept], outcome="joint")
     out["radial_same"] = dict(**_counts(a[kept], len(a)), estimate=pair["matched_before"],
                               low=pair["matched_before_lo"], high=pair["matched_before_hi"])

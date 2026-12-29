@@ -52,6 +52,7 @@ def test_removing_the_distance_caliper_rebuilds_matches_on_both_target_sets(samp
     radial = sample["radial"]
     assert (sample["n"], sample["of"], sample["controls"]) == (3, 5, 4)
     assert (radial["n"], radial["of"], radial["controls"]) == (4, 5, 5)
+    assert sample["radial_controls"] == 5
     assert same["n"] == sample["n"] and same["events"] == sample["events"]
     assert sample["estimate"] == pytest.approx(100 * (1 / 3 - 2 / 4))
     assert radial["estimate"] == pytest.approx(100 * (2 / 4 - 3 / 5))
@@ -96,6 +97,7 @@ def test_published_direct_matches_partition_the_parent_sample():
         assert d[group]["of"] == parent[group]["high"]["n"]
     assert d["shift"]["estimate"] == pytest.approx(d["estimate"] - d["radial_same"]["estimate"])
     assert (d["radial"]["n"], d["n"], d["noncentral"]["n"]) == (428, 365, 309)
+    assert (d["radial"]["controls"], d["radial_controls"], d["controls"]) == (1118, 1075, 899)
     assert (d["complete"]["n"], d["incomplete"]["n"]) == (266, 99)
     # Without the neighbour distance the difference between the two sets of CGs excludes zero. With it, fewer have matches.
     gap = d["incomplete_minus_complete"]

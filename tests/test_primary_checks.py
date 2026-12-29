@@ -124,6 +124,23 @@ def test_shared_hosts_with_equal_weights_and_without_each_host(primary, members,
     assert joint["overlapping"] == 0 and joint["without_one"]["excluding_zero"] == joint["hosts"]
 
 
+def test_joint_contrast_without_rich_cg_hosts(primary, members, stored):
+    """Count all eligible members before the mass cut. Keep the full ordinary reference."""
+    outcome, ordinary, v = _shared(primary, members, "joint")
+    main = pd.read_csv(DATA / "PC_Gals.csv", usecols=["Group", "M_r"]).rename(columns={"Group": "host"})
+    extra = pd.read_csv(DATA / "supplementary_hosts.csv.gz", usecols=["host", "M_r"])
+    galaxies = pd.concat([main, extra], ignore_index=True)
+    eligible = galaxies.M_r <= galaxies.groupby("host").M_r.transform("min") + 3
+    richness = eligible.groupby(galaxies.host).sum()
+    assert v.host.isin(richness.index).all()
+    rich = v.host.map(richness) > 20
+    row = stored["inside_outside"]["joint"]["shared"]["without_rich"]
+    assert row["limit"] == 20
+    assert row["omitted_hosts"] == v.host[rich].nunique() == 4
+    assert row["omitted_outside"] == (rich & ~v.inside).sum() == 70
+    _check(row["difference"], *_inside_minus_outside(v[~rich], ordinary, outcome)[2])
+
+
 def test_the_same_split_in_ordinary_hosts_with_a_compact_core(primary, members, stored):
     """Inside means the central quartet. Its hosts leave the reference, for the CGs as well."""
     q = pd.read_csv(OUT / "completed_ordinary_quartets.csv")
@@ -137,7 +154,9 @@ def test_the_same_split_in_ordinary_hosts_with_a_compact_core(primary, members, 
         for key, fit in zip(("inside", "outside", "difference"), fits):
             _check(row[key], *fit)
         assert (row["hosts"], row["inside"]["n"], row["outside"]["n"]) == (a.host.nunique(), a.inside.sum(), (~a.inside).sum())
-        _check(row["change"], *_difference(_inside_minus_outside(cgs, others, outcome)[2], fits[2]))
+        cg_difference = _inside_minus_outside(cgs, others, outcome)[2]
+        _check(row["cg_difference"], *cg_difference)
+        _check(row["change"], *_difference(cg_difference, fits[2]))
 
 
 def test_ordinary_fractions_by_radius_at_the_cg_masses(primary, stored):

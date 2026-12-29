@@ -2,7 +2,7 @@
 
 ``by_radius`` finds the ordinary satellites that resemble those of CGs, at fixed stellar mass and redshift only.
 ``inside_outside`` splits the hosts of the CGs matched in full, each part against ordinary satellites at its own radii.
-It does the same for ordinary hosts with a compact core, which tells whether any compact core gives such a result.
+It compares this contrast with that in ordinary hosts with a compact core, using a common reference.
 ``group_trends`` relates what remains at fixed radius to the properties of the CGs.
 """
 
@@ -18,6 +18,7 @@ OUTCOMES = dict(joint=("high", "joint"), low_Q=("low", "Q"))
 EDGES = H.RADIUS_EDGES["scaled"]
 MIN_SIGMA = 30.0  # km/s, floor on the velocity dispersion for the crossing time
 LARGEST = 6  # hosts with the most satellites outside the CG
+RICH_LIMIT = 20  # eligible members, including the BGG
 
 
 def _side(t, side):
@@ -94,7 +95,7 @@ def _compact_hosts(v, ordinary, quartets, outcome):
     """The same split of the ordinary hosts whose central quartet is compact but not isolated, for comparison.
 
     The satellites of all other ordinary hosts serve as reference for them and for the hosts of the CGs in ``v``.
-    ``change`` is the difference between inside and outside in the latter minus that in the former.
+    ``change`` subtracts the ordinary hosts' contrast from ``cg_difference``, both on this common reference.
     """
     q = pd.concat(quartets, ignore_index=True)
     a = ordinary[ordinary.host.isin(q.host[q.compact & ~q.isolated])]
@@ -102,6 +103,7 @@ def _compact_hosts(v, ordinary, quartets, outcome):
     others = ordinary[~ordinary.host.isin(a.host)]
     scores, cgs = _zones(a, others, outcome), _zones(v, others, outcome)
     return dict(_summary(a, scores, outcome), hosts=int(a.host.nunique()),
+                cg_difference=H._interval(cgs["difference"]),
                 change=H._interval(H._difference(cgs["difference"], scores["difference"])))
 
 
@@ -114,6 +116,11 @@ def inside_outside(t, members, quartets):
         shared = _on_both_sides(v)
         out[key] = {name: _summary(u, _zones(u, ordinary, outcome), outcome) for name, u in (("all", v), ("shared", shared))}
         out[key]["shared"].update(_sensitivity(shared, ordinary, outcome))
+        if key == "joint":
+            rich = shared.Nelig > RICH_LIMIT
+            out[key]["shared"]["without_rich"] = dict(
+                limit=RICH_LIMIT, omitted_hosts=int(shared.host[rich].nunique()), omitted_outside=int((rich & ~shared.inside).sum()),
+                difference=H._interval(_zones(shared[~rich], ordinary, outcome)["difference"]))
         out[key]["compact_hosts"] = _compact_hosts(shared, ordinary, quartets, outcome)
     return out
 

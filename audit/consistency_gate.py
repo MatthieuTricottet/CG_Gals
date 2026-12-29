@@ -707,8 +707,10 @@ def check_new_comparisons(x: dict, tex: str, section, expect_signed) -> None:
         expect_signed(split["compact_hosts"][zone], f"satellites {zone} the compact quartet", section=models)
     expect_signed(split["shared"]["difference"], "inside minus outside the CG", section=criteria)
     expect_signed(split["shared"]["equal_weights"]["difference"], "the same with equal weight per group", section=criteria)
-    expect_signed(split["compact_hosts"]["difference"], "inside minus outside the compact quartet", section=criteria)
-    expect_signed(split["compact_hosts"]["change"], "CGs minus compact quartets, inside minus outside", section=models)
+    expect_signed(split["shared"]["without_rich"]["difference"], "inside minus outside, omitting rich CG hosts", section=models)
+    expect_signed(split["compact_hosts"]["difference"], "inside minus outside the compact quartet", section=models)
+    expect_signed(split["compact_hosts"]["cg_difference"], "inside minus outside the CG, common reference", section=models)
+    expect_signed(split["compact_hosts"]["change"], "CGs minus compact quartets, inside minus outside", section=criteria)
     expect_signed(checks["inside_outside"]["low_Q"]["shared"]["difference"], "inside minus outside the CG, low mass", section=criteria)
     for key in ("surface_brightness", "size", "dispersion", "crossing_time"):
         expect_signed(checks["group_trends"]["joint"][key], f"trend with {key}", 2, models)

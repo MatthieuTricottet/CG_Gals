@@ -1,6 +1,7 @@
 \documentclass{aa}
 \usepackage{graphicx}
 \usepackage[varg]{txfonts}
+\usepackage{microtype}
 \usepackage{natbib,twoopt}
 \usepackage[breaklinks=true]{hyperref} %% to avoid \citeads line fills
 \hypersetup{
@@ -47,6 +48,9 @@
 \vbadness=10000
 % Keep hyphenated words together across columns and full-width figures.
 \brokenpenalty=10000
+% Keep the main table and the reference comparisons close to their first citation.
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 3pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
 
 \newcommand{\diazg}{D\'{\i}az-Gim\'enez}
 \hyphenation{BGG BGGs HMCG HMCGs}
@@ -62,6 +66,7 @@
 
 
 \begin{document}
+
 
 
 
@@ -170,8 +175,8 @@
   {In ordinary groups the quenched fraction of satellites increases towards the brightest group galaxy (BGG).}
   {How much of the excess of massive quenched early types in compact groups (CGs) remains at fixed projected radius?}
   {Our primary sample comprises 160 nearby CGs, 110 matched in full to a catalogue host and 50 with reconstructed membership. We compare 444 satellites in 159 of these CGs with satellites in 911 ordinary groups at fixed stellar mass, redshift and halo mass. For all 257 CGs at \(0.005<z_{\rm BGG}< 0.0452\) with no catalogue warning of possible members lacking redshifts, we use radii in kpc and omit halo mass.}
-  {At \(M_\star\ge10^{10}\,\msun\), 160 of 292 satellites are quenched early types. Accounting for projected distance from the BGG reduces the excess from \(+14.0\pm5.8\) to \(+5.9\pm6.2\) percentage points (nominal 95\% confidence intervals). Among 446 massive companions in 223 of the 257 CGs, 236 meet both criteria. Here the excess falls from \(+11.0\pm5.0\) to \(+4.0\pm5.5\) points. Adding the distance to the nearest bright neighbour outside the core gives \(+8.9\pm6.2\) and \(+6.9\pm5.4\) points, respectively. In the primary sample the excess at fixed radius is \(+8.4\pm7.3\) points with equal weight per group, \(+3.0\pm8.2\) relative to similarly compact ordinary cores that are not isolated, and \(+13.0\pm9.5\) relative to isolated, less compact ones. The excess is concentrated in the CGs whose members are all in the group catalogue. At lower masses the difference in quenched fraction depends on which CGs we select.}
-  {At fixed projected radius the estimated excess is more than halved and both intervals include zero. Relative to all ordinary satellites at the same radius, we find no firm evidence that satellites in CGs are special, although an excess of up to 12 points remains possible. In exploratory comparisons its size depends on the choice of ordinary satellites and on catalogue coverage.}
+  {At \(M_\star\ge10^{10}\,\msun\), 160 of 292 satellites are quenched early types. Accounting for projected distance from the BGG reduces the excess from \(+14.0\pm5.8\) to \(+5.9\pm6.2\) percentage points (nominal 95\% confidence intervals). Among 446 massive companions in 223 of the 257 CGs, 236 meet both criteria. The excess falls from \(+11.0\pm5.0\) to \(+4.0\pm5.5\) points. Adding the distance to the nearest bright neighbour outside the core gives \(+8.9\pm6.2\) and \(+6.9\pm5.4\) points, respectively. In the primary sample the excess at fixed radius is \(+8.4\pm7.3\) points with equal weight per group, \(+3.0\pm8.2\) relative to similarly compact ordinary cores that are not isolated, and \(+13.0\pm9.5\) relative to isolated, less compact ones. The excess is concentrated in CGs whose members are all in the group catalogue. At lower masses the difference in quenched fraction depends on which CGs we select.}
+  {At fixed projected radius the estimated excess is more than halved and both intervals include zero. Relative to all ordinary satellites at the same radius, we find no firm evidence that satellites in CGs are special. In the primary sample, the 95\% interval allows an excess of up to 12 points. In exploratory comparisons the excess depends on reference selection and catalogue coverage.}
 
 \keywords{galaxies: groups: general -- galaxies: evolution -- galaxies: star formation -- galaxies: structure}
 \maketitle
@@ -245,14 +250,6 @@ Within each mass range we fit logistic models to CG and ordinary satellites. At 
 
 \subsection{An excess of massive quenched early types}\label{sec:joint}
 
-The 292 classified satellites with \(M_\star\ge10^{10}\,\msun\) come from 143 of the 160 CGs. Of these satellites, 212 are quenched, 171 are early types and 160 are both. At fixed stellar mass, BGG redshift and halo mass the excess of quenched early types falls from \(+14.0\pm5.8\) to \(+5.9\pm6.2\) percentage points when we include projected radius (Table~\ref{tab:q}, Fig.~\ref{fig:ref}a). The change for the same satellites is \(-8.2\pm2.7\) points. The interval for the residual excess includes zero, but only just.
-
-At fixed radius and \(D_\perp\), \(54.8\%\) of massive CG satellites are quenched early types, compared with \(45.9\%\) expected from ordinary groups. The excess is \(+8.9\pm6.2\) points, compared with \(+6.2\pm5.9\) for the quenched fraction and \(+6.9\pm6.4\) for the early-type fraction. Direct matching gives \(+9.4\pm7.8\) points for quenched early types among 201 satellites.
-
-At the stellar masses and redshifts of the CG satellites, ordinary satellites reach the overall CG fraction only in our innermost bin, \(x< 0.2\), where \(57.5\%\) are quenched early types. In haloes above \(10^{13.4}\,\msun\) they still come close to it at \(0.2\le x< 0.4\) (\(54.6\%\)). The fraction also falls with radius in CGs, from \(63.7\%\) of the 124 satellites in the innermost bin to \(48.2\%\) of the 168 farther out.
-
-Another 19 massive CG satellites and 144 ordinary satellites have an sSFR and \(D_\perp\) but no secure GZ1 class. Assigning all the former to spirals and all the latter to early types reduces the excess to \(+4.5\pm6.0\) points.
-
 \begin{table*}[t]
 \centering
 \caption{Quenching and morphology in compact and ordinary groups}\label{tab:q}
@@ -283,10 +280,18 @@ Low & Without radius & 152 & 30 & 25 & \(-4.7\pm6.4\) & \(+4.0\pm7.9\) & \(+0.2\
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_cores_references.pdf}
-    \caption{Excess of massive quenched early types in CGs relative to different sets of ordinary satellites, in \textit{(a)} the primary sample and \textit{(b)} the parent sample, which includes the former. Open triangles show the contrasts before either distance enters the fit, open squares include projected radius, and filled circles also include \(D_\perp\). The open square in the first row is our main comparison. Direct matching uses 201 of the 292 CG satellites in \textit{(a)} and 365 of the 446 in \textit{(b)}. The last three rows use only central quartets that meet one or neither of the two HMCG criteria (Sect.~\ref{sec:criteria}). Numbers count ordinary satellites and bars show nominal 95\% intervals. Panel \textit{(a)} uses \(x\) and halo mass, panel \textit{(b)} uses \(R\) in kpc and omits halo mass.}
+\includegraphics[width=0.90\textwidth]{fig_cores_references.pdf}
+\caption{Excess of massive quenched early types in CGs relative to different sets of ordinary satellites in \textit{(a)} the primary sample and \textit{(b)} the parent sample, which includes the former. Open triangles omit both distances, open squares include projected radius, and filled circles also include \(D_\perp\). The open square in the first row is our main comparison. Numbers count ordinary satellites. In the direct matching row, counts refer to the filled circles. Without \(D_\perp\), 888 and 1075 distinct ordinary satellites match the same 201 of the 292 CG satellites in \textit{(a)} and 365 of the 446 in \textit{(b)}, respectively. The last three rows use central quartets that meet one or neither of the two HMCG criteria (Sect.~\ref{sec:criteria}). Bars show nominal 95\% intervals. Panel \textit{(a)} uses \(x\) and halo mass, panel \textit{(b)} uses \(R\) in kpc and omits halo mass.}
 \label{fig:ref}
 \end{figure*}
+
+The 292 classified satellites with \(M_\star\ge10^{10}\,\msun\) come from 143 of the 160 CGs. Of these satellites, 212 are quenched, 171 are early types and 160 are both. At fixed stellar mass, BGG redshift and halo mass the excess of quenched early types falls from \(+14.0\pm5.8\) to \(+5.9\pm6.2\) percentage points when we include projected radius (Table~\ref{tab:q}, Fig.~\ref{fig:ref}a). The change for the same satellites is \(-8.2\pm2.7\) points. The interval for the residual excess includes zero, but only just.
+
+At fixed radius and \(D_\perp\), \(54.8\%\) of massive CG satellites are quenched early types, compared with \(45.9\%\) expected from ordinary groups. The excess is \(+8.9\pm6.2\) points, compared with \(+6.2\pm5.9\) for the quenched fraction and \(+6.9\pm6.4\) for the early-type fraction. Direct matching gives \(+9.4\pm7.8\) points for quenched early types among 201 satellites.
+
+At the stellar masses and redshifts of the CG satellites, ordinary satellites reach the overall CG fraction only in our innermost bin, \(x< 0.2\), where \(57.5\%\) are quenched early types. In haloes above \(10^{13.4}\,\msun\) they still come close to it at \(0.2\le x< 0.4\) (\(54.6\%\)). The fraction also falls with radius in CGs, from \(63.7\%\) of the 124 satellites in the innermost bin to \(48.2\%\) of the 168 farther out.
+
+Another 19 massive CG satellites and 144 ordinary satellites have an sSFR and \(D_\perp\) but no secure GZ1 class. Assigning all the former to spirals and all the latter to early types reduces the excess to \(+4.5\pm6.0\) points.
 
 \subsection{The parent sample}\label{sec:visibility}
 
@@ -294,7 +299,7 @@ In 46 of the 97 other CGs all members are identified but span several Lim hosts 
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_cores_parent.pdf}
+\includegraphics[width=0.90\textwidth]{fig_cores_parent.pdf}
 \caption{Differences from ordinary satellites in the fractions of \textit{(a)} low-mass quenched galaxies and \textit{(b)} massive quenched early types. Counts refer to classified CG companions. Open triangles show the contrasts before either distance enters the fit, open squares include projected radius \(R\) in kpc, and filled circles also include \(D_\perp\). Horizontal bars show nominal 95\% intervals. The top two rows split the parent sample (middle row) by selection, the bottom two by Lim--Tempel coverage. All rows use the same ordinary reference and omit halo mass.}
 \label{fig:parent}
 \end{figure*}
@@ -309,7 +314,7 @@ The quenched fraction falls below the ordinary group prediction at low stellar m
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{fig_cores_mass_field.pdf}
+    \includegraphics[width=0.90\textwidth]{fig_cores_mass_field.pdf}
     \caption{Fractions of quenched galaxies \textit{(a)} and quenched early types \textit{(b)} versus stellar mass. Red circles show CG fractions at the median mass in each bin (counts at top, bin limits in Table~\ref{tab:covbins}). The blue line joins mean predictions for ordinary satellites at the masses, BGG redshifts, halo masses and projected radii of the CG satellites, without \(D_\perp\). Error bars and shading show 95\% intervals. The dashed grey line gives the matched field fractions. Lower panels show CG minus ordinary fractions in percentage points. The dotted line marks \(10^{10}\,\msun\). The vertical dashed line in \textit{(a)} marks the mass corresponding to the median quenched mass-to-light ratio at the main BGG luminosity cut (\(\log M_\star = 9.69\)).}
     \label{fig:mass_field}
 \end{figure*}
@@ -318,7 +323,7 @@ The low-mass quenched fraction in CGs (\(19.7\%\)) lies between that of field ga
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{fig_cores_radial.pdf}
+    \includegraphics[width=0.90\textwidth]{fig_cores_radial.pdf}
     \caption{Radial profiles and availability of ordinary counterparts below \textit{(a)} and above \textit{(b)} \(10^{10}\,\msun\). Top panels show the fractions of quenched satellites \textit{(a)} and quenched early types \textit{(b)} in CGs (red circles, host-clustered 95\% intervals) and ordinary model predictions averaged over the same CG satellites (blue squares, offset horizontally for clarity) in bins of \(x=R/r_{200{\rm c}}\) bounded by 0.15, 0.30 and 0.50. The blue curve and 95\% band hold the distribution of other CG properties fixed across radii. Middle panels give the fraction with direct matches including \(D_\perp\), with counts. Bottom panels show densities per unit \(\log x\), normalised over all radii. Counts in the outermost bins include satellites beyond the plotting limits. Dashed lines mark median \(x\) in CGs and ordinary groups (0.32 and 0.82 at low mass, 0.23 and 0.75 at high mass).}
     \label{fig:radial}
 \end{figure*}
@@ -331,7 +336,7 @@ In the primary sample with both distances included, the difference in quenched f
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{fig_cores_missing.pdf}
+    \includegraphics[width=0.90\textwidth]{fig_cores_missing.pdf}
     \caption{Quenched fractions and residuals for companions in the 177 CGs with all members identified in Lim--Tempel \textit{(a)} and the 80 CGs with missing members \textit{(b)}. Red circles, blue curves, shaded bands and counts above each bin are as in Fig.~\ref{fig:mass_field}a. The fit to ordinary satellites uses stellar mass, redshift, projected radius in kpc, BGG luminosity range and \(D_\perp\).}
     \label{fig:missing}
 \end{figure*}
@@ -356,11 +361,13 @@ HMCGs are both compact and locally isolated. We sort the central quartets of ord
 
 Both types differ from CGs in other respects. Massive satellites of compact quartets have the same median \(x\) as those of CGs (0.23) but lie in richer groups, with a median of nine eligible galaxies against six (BGG included). Those of isolated quartets lie farther out (0.55) and in poorer groups (four). We do not fix \(D_\perp\) here because it largely reflects isolation itself, with medians per massive satellite of 220~kpc for compact and 879~kpc for isolated quartets.
 
-Within ordinary groups neither criterion has a clear effect on its own. At fixed radius, the fraction of massive quenched early types differs from that in quartets meeting neither criterion by \(+5.7\pm8.2\) points for compact quartets and \(-6.4\pm7.0\) for isolated ones. If the two effects added up in the log odds, we would expect \(45.1\%\) of quenched early types in CGs, compared with \(54.8\%\) observed. The difference of \(+9.7\pm11.2\) points gives no clear evidence that the two criteria reinforce each other.
+Within ordinary groups we take quartets meeting neither criterion as the reference. At fixed radius the excess of massive quenched early types is \(+5.7\pm8.2\) points for compact quartets and \(-6.4\pm7.0\) for isolated ones. Both intervals include zero. If the two contributions add in the log odds, we expect \(45.1\%\) of massive CG satellites to be quenched early types. The observed fraction of \(54.8\%\) is compatible with this prediction (difference \(+9.7\pm11.2\) points).
 
-At low mass, CG satellites are less often quenched than those of compact quartets (\(-12.8\pm10.9\) points) but not than those of isolated ones (\(-0.05\pm9.6\) points). Among the CGs themselves the excess of massive quenched early types shows no clear trend with surface brightness, size, velocity dispersion or crossing time (Appendix~\ref{app:models}).
+At low mass the quenched fraction in CGs differs from that in compact quartets by \(-12.8\pm10.9\) points and from that in isolated quartets by \(-0.05\pm9.6\) points. Among the CGs themselves the excess of massive quenched early types shows no clear trend with surface brightness, size, velocity dispersion or crossing time (Appendix~\ref{app:models}).
 
-Does the excess extend to the rest of the host group? Of the 110 CGs matched in full, 47 have classified massive satellites both inside and outside the CG. Relative to ordinary satellites at the same projected radii, their excess is \(+10.1\pm9.2\) points inside and \(-2.9\pm8.5\) outside. The difference is \(+13.1\pm11.1\) points, or \(+12.8\pm13.8\) with equal weight per group. A compact core need not produce such a difference, which is \(+3.2\pm8.3\) points in ordinary hosts with a compact quartet (Appendix~\ref{app:models}). However, in each host the satellites outside the CG all lie farther from the BGG than those inside, so a steeper radial dependence in the hosts of CGs could also explain the difference. At low mass it is \(-9.5\pm14.5\) points in 29 hosts.
+Does the excess extend to the rest of the host group? Of the 110 CGs matched in full, 47 have classified massive satellites both inside and outside the CG. Relative to all ordinary satellites at the corresponding projected radii, the excess is \(+10.1\pm9.2\) points inside and \(-2.9\pm8.5\) outside. The inside-minus-outside difference is \(+13.1\pm11.1\) points, or \(+12.8\pm13.8\) with equal weight per group. In each host the satellites outside the CG all lie farther from the BGG than those inside. A steeper radial profile in CG hosts could therefore explain the difference. At low mass the corresponding difference in quenched fraction is \(-9.5\pm14.5\) points in 29 hosts.
+
+To test whether the contrast at high mass is specific to CGs, we select 125 ordinary hosts with massive satellites both inside and outside a compact, non-isolated quartet. We use satellites of the remaining ordinary hosts as a common reference for both samples. We estimate that the inside-minus-outside contrast is \(+12.2\pm12.7\) points larger in the 47 CG hosts (Appendix~\ref{app:models}). The 95\% interval includes zero.
 
 \section{Discussion}
 
@@ -414,13 +421,13 @@ At fixed catalogue coverage, the difference in low-mass quenched fraction betwee
 
 In our 160 CGs, accounting for projected radius more than halves the excess of quenched early types among satellites with \(M_\star\ge10^{10}\,\msun\), from \(+14.0\pm5.8\) to \(+5.9\pm6.2\) percentage points. For all 257 CGs, using radii in kpc and omitting halo mass, it falls from \(+11.0\pm5.0\) to \(+4.0\pm5.5\) points. Both intervals at fixed radius include zero. With the neighbour distance held fixed as well, the excesses are \(+8.9\pm6.2\) and \(+6.9\pm5.4\) points, respectively. Giving each group equal weight yields \(+8.4\pm7.3\) points at fixed radius in the primary sample.
 
-At fixed radius the excess is \(+3.0\pm8.2\) points relative to ordinary cores that are compact but not isolated, and \(+13.0\pm9.5\) relative to isolated cores that are less compact. The difference between the two is about as large as its uncertainty. In the 47 fully matched hosts with classified massive satellites both inside and outside the CG, we find the excess inside but not outside. However, the outer satellites also lie farther from the BGG.
+At fixed radius the excess is \(+3.0\pm8.2\) points relative to ordinary cores that are compact but not isolated, and \(+13.0\pm9.5\) relative to isolated cores that are less compact. The difference between the two is about as large as its uncertainty. In the 47 fully matched hosts with classified massive satellites both inside and outside the CG, the estimated excess is larger inside. The two radial ranges do not overlap within any host, and the contrast is consistent with that in ordinary hosts with compact cores.
 
 The excess is concentrated in the 177 CGs with all members identified in Lim--Tempel. The other 80 CGs differ from them by \(-14.4\pm10.1\) points with both distances included. Predicting the missing measurements reduces this difference to \(-10.0\) or \(-11.9\) points, depending on the method. Its origin remains uncertain.
 
 Below \(10^{10}\,\msun\), the difference in quenched fraction is \(-7.8\pm6.7\) points in the primary sample and \(-0.7\pm6.4\) in the parent sample. For compact and ordinary quartets satisfying the same angular isolation criterion, the difference at fixed radius is \(+1.3\pm10.0\) points.
 
-Relative to all ordinary satellites at the same projected radius, we find no firm evidence that satellites in CGs are special, although an excess of up to 12 points remains possible. Its size depends on which ordinary satellites serve as the reference and on the coverage of the group catalogue.
+Relative to all ordinary satellites at the same projected radius, we find no firm evidence that satellites in CGs are special. In the primary sample, the 95\% interval still allows an excess of up to 12 percentage points in the fraction of massive satellites that are quenched early types. The estimated excess depends on the choice of ordinary satellites and on the coverage of the group catalogue.
 
 \section*{Data availability}
 The code, catalogues, classification flags, matched samples and data underlying the figures are available on request and will be archived at CDS/Zenodo upon publication.
@@ -846,24 +853,24 @@ Ordinary satellites & \(n_{\rm H}\) & \(\Delta_{\rm Q\cap E,H}\) & \(n_{\rm L}\)
 All & 2992 & \(+5.9\pm6.2\) & 1614 & \(-10.7\pm6.7\)\\
 Compact, not isolated & 290 & \(+3.0\pm8.2\) & 105 & \(-12.8\pm10.9\)\\
 Isolated, not compact & 212 & \(+13.0\pm9.5\) & 228 & \(-0.05\pm9.6\)\\
+Isolated \(-\) compact & & \(+10.0\pm10.4\) & & \(+12.8\pm12.2\)\\
 Neither & 845 & \(+8.3\pm7.2\) & 618 & \(-11.1\pm7.7\)\\
-\quad Difference & & \(+10.0\pm10.4\) & & \(+12.8\pm12.2\)\\
 \multicolumn{5}{@{}l}{\textit{Parent sample}}\\
 All & 2986 & \(+4.0\pm5.5\) & 1609 & \(-3.4\pm6.4\)\\
 Compact, not isolated & 290 & \(+0.02\pm7.7\) & 104 & \(-5.0\pm10.5\)\\
 Isolated, not compact & 211 & \(+12.3\pm9.3\) & 228 & \(+6.1\pm10.1\)\\
+Isolated \(-\) compact & & \(+12.3\pm10.5\) & & \(+11.1\pm12.4\)\\
 Neither & 843 & \(+6.8\pm6.6\) & 616 & \(-5.5\pm7.3\)\\
-\quad Difference & & \(+12.3\pm10.5\) & & \(+11.1\pm12.4\)\\
 \multicolumn{5}{@{}l}{\textit{Primary sample, with \(D_\perp\)}}\\
 Compact, not isolated & 290 & \(+6.5\pm10.1\) & 105 & \(-5.5\pm12.3\)\\
 Isolated, not compact & 212 & \(+12.3\pm10.2\) & 228 & \(-0.2\pm10.0\)\\
+Isolated \(-\) compact & & \(+5.8\pm13.5\) & & \(+5.4\pm15.4\)\\
 Neither & 845 & \(+9.2\pm7.3\) & 618 & \(-7.4\pm7.9\)\\
-\quad Difference & & \(+5.8\pm13.5\) & & \(+5.4\pm15.4\)\\
 \multicolumn{5}{@{}l}{\textit{Primary sample, neighbour limit \(r_b+3\)}}\\
 Compact, not isolated & 310 & \(+3.4\pm8.1\) & 110 & \(-11.9\pm10.5\)\\
 Isolated, not compact & 176 & \(+13.0\pm10.3\) & 200 & \(+0.2\pm10.0\)\\
+Isolated \(-\) compact & & \(+9.6\pm11.1\) & & \(+12.1\pm12.1\)\\
 Neither & 881 & \(+8.5\pm7.1\) & 646 & \(-10.6\pm7.6\)\\
-\quad Difference & & \(+9.6\pm11.1\) & & \(+12.1\pm12.1\)\\
 \multicolumn{5}{@{}l}{\textit{Primary sample, equal weight per group}}\\
 Compact, not isolated & 290 & \(+1.2\pm9.0\) & 105 & \(-12.5\pm11.1\)\\
 Isolated, not compact & 212 & \(+12.4\pm11.0\) & 228 & \(+1.5\pm10.5\)\\
@@ -872,13 +879,13 @@ Compact, not isolated & 207 & \(-0.4^{+9.2}_{-9.0}\) & 72 & \(-14.5\pm13.2\)\\[1
 Isolated, not compact & 142 & \(+12.1^{+11.2}_{-11.5}\) & 77 & \(-0.4^{+10.6}_{-10.5}\)\\[1.4pt]
 \bottomrule
 \end{tabular}
-\tablefoot{CG minus ordinary fractions of massive quenched early types (Q\(\cap\)E,H) and of quenched low-mass satellites (Q,L) at fixed projected radius, in percentage points with nominal 95\% intervals. The columns \(n_{\rm H}\) and \(n_{\rm L}\) give the numbers of ordinary satellites, or of matched CG satellites for direct matching. Compact quartets meet the HMCG surface brightness limit. Isolated ones have no neighbour down to \(r_b+2.7\) within \(3\theta_G\), except where indicated. The differences (isolated minus compact reference) account for the CG satellites in common. With \(D_\perp\) the comparison with compact quartets relies on extrapolation, as \(57\%\) of the massive CG satellites have more distant neighbours than \(95\%\) of the satellites in these quartets. Direct matching omits \(D_\perp\), keeps the two BGG luminosity ranges separate and retains different CG satellites for each reference.}
+\tablefoot{CG minus ordinary fractions of massive quenched early types (Q\(\cap\)E,H) and of quenched low-mass satellites (Q,L) at fixed projected radius, in percentage points with nominal 95\% intervals. The columns \(n_{\rm H}\) and \(n_{\rm L}\) give the numbers of ordinary satellites, or of matched CG satellites for direct matching. Compact quartets meet the HMCG surface brightness limit. Isolated ones have no neighbour down to \(r_b+2.7\) within \(3\theta_G\), except where indicated. We subtract the CG contrast for the compact reference from that for the isolated reference, accounting for the CG satellites in common. With \(D_\perp\) the comparison with compact quartets relies on extrapolation, as \(57\%\) of the massive CG satellites have more distant neighbours than \(95\%\) of the satellites in these quartets. Direct matching omits \(D_\perp\), keeps the two BGG luminosity ranges separate and retains different CG satellites for each reference.}
 \end{table}
 
 \paragraph{Satellites outside the CG.}
-For the 110 CGs matched in full we take all eligible satellites of the host with measured properties, except members of other HMCGs. We fit those inside and outside the CG separately with Eq.~(\ref{eq:halo}) and the same ordinary satellites. In all these hosts together the excess of massive quenched early types is \(+10.4\pm6.5\) points for the 200 satellites inside the CG (97 hosts) and \(-2.4\pm8.3\) for the 200 outside (52 hosts). The 47 hosts with massive satellites on both sides contribute 104 satellites inside, at a median \(x\) of 0.17, and 193 outside, at 0.89. Of the latter, 95 belong to only six hosts. When we omit any one host the difference stays between \(+11.5\) and \(+15.1\) points and its interval excludes zero.
+For the 110 CGs matched in full we take all eligible satellites of the host with measured properties, except members of other HMCGs. We fit those inside and outside the CG separately with Eq.~(\ref{eq:halo}) and the same ordinary satellites. In all these hosts together the excess of massive quenched early types is \(+10.4\pm6.5\) points for the 200 satellites inside the CG (97 hosts) and \(-2.4\pm8.3\) for the 200 outside (52 hosts). The 47 hosts with massive satellites on both sides contribute 104 satellites inside, at a median \(x\) of 0.17, and 193 outside, at 0.89. Of the latter, 95 belong to only six hosts. Omitting one host at a time gives differences between \(+11.5\) and \(+15.1\) points. As an exploratory check, we omit all four CG hosts with \(N_{\rm elig}> 20\), keeping the ordinary sample fixed. This removes 70 of the 193 outer satellites and gives a difference of \(+8.3\pm12.6\) points.
 
-For comparison we divide in the same way the 125 ordinary hosts that have a compact quartet without local isolation and massive satellites on both sides, taking the satellites of all other ordinary hosts as reference. Their excess is \(+9.4\pm8.0\) points inside the quartet and \(+6.3\pm5.5\) outside. With this reference the difference between inside and outside is \(+12.2\pm12.7\) points larger in the hosts of CGs.
+For the comparison in Sect.~\ref{sec:criteria} we exclude from the reference the 125 ordinary hosts that have a compact quartet without local isolation and massive satellites on both sides. Relative to the remaining ordinary satellites, the excess in these 125 hosts is \(+9.4\pm8.0\) points inside the quartet and \(+6.3\pm5.5\) outside. The difference is \(+3.2\pm8.3\) points. With the same reference the difference in the 47 CG hosts is \(+15.4\pm11.8\) points.
 
 
 \raggedbottom

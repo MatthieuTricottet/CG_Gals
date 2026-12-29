@@ -258,6 +258,7 @@ def direct(t, *, support=False):
         median_r_lost=a[~kept].r.median(),
     )
     if support:
+        result["radial_controls"] = int((before[kept] > 0).any(axis=0).sum())
         result["support"] = _support(a, b, after, counts)
         result["model"] = result["support"]["matched"]["Q"]["distance"]
         result["model_unmatched"] = result["support"]["unmatched"]["Q"]["distance"]
