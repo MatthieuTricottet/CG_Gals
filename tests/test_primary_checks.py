@@ -131,14 +131,15 @@ def test_joint_contrast_without_rich_cg_hosts(primary, members, stored):
     extra = pd.read_csv(DATA / "supplementary_hosts.csv.gz", usecols=["host", "M_r"])
     galaxies = pd.concat([main, extra], ignore_index=True)
     eligible = galaxies.M_r <= galaxies.groupby("host").M_r.transform("min") + 3
-    richness = eligible.groupby(galaxies.host).sum()
-    assert v.host.isin(richness.index).all()
-    rich = v.host.map(richness) > 20
-    row = stored["inside_outside"]["joint"]["shared"]["without_rich"]
-    assert row["limit"] == 20
-    assert row["omitted_hosts"] == v.host[rich].nunique() == 4
-    assert row["omitted_outside"] == (rich & ~v.inside).sum() == 70
-    _check(row["difference"], *_inside_minus_outside(v[~rich], ordinary, outcome)[2])
+    richness = v.host.map(eligible.groupby(galaxies.host).sum())
+    assert richness.notna().all()
+    rows = stored["inside_outside"]["joint"]["shared"]["without_rich"]
+    assert [row["limit"] for row in rows] == [20, 15, 12, 10]
+    assert (rows[0]["omitted_hosts"], rows[0]["omitted_outside"]) == (4, 70)
+    for row in rows:
+        rich = richness > row["limit"]
+        assert (row["omitted_hosts"], row["omitted_outside"]) == (v.host[rich].nunique(), (rich & ~v.inside).sum())
+        _check(row["difference"], *_inside_minus_outside(v[~rich], ordinary, outcome)[2])
 
 
 def test_the_same_split_in_ordinary_hosts_with_a_compact_core(primary, members, stored):

@@ -165,7 +165,7 @@ def check_sample_counts(tex: str) -> None:
         if (len(v), v.host.nunique()) != (row["n"], row["hosts"]):
             fail(f"{key}: selection and coverage comparison differs from the CG census")
     events, hosts = int((high.Q * high.E).sum()), high.host.nunique()
-    if (f"{len(high)} massive companions in {hosts} of the {companions.host.nunique()} CGs, {events} meet both criteria"
+    if (f"{len(high)} massive companions in {hosts} of the {companions.host.nunique()} CGs, {events} are quenched early types"
             not in tex.partition(r"\abstract")[2].partition(r"\keywords")[0]):
         fail("parent joint count missing from the abstract")
     scope = tex.partition(r"\label{sec:visibility}")[2].partition(r"\subsection{")[0]
@@ -707,10 +707,12 @@ def check_new_comparisons(x: dict, tex: str, section, expect_signed) -> None:
         expect_signed(split["compact_hosts"][zone], f"satellites {zone} the compact quartet", section=models)
     expect_signed(split["shared"]["difference"], "inside minus outside the CG", section=criteria)
     expect_signed(split["shared"]["equal_weights"]["difference"], "the same with equal weight per group", section=criteria)
-    expect_signed(split["shared"]["without_rich"]["difference"], "inside minus outside, omitting rich CG hosts", section=models)
+    for row in split["shared"]["without_rich"]:
+        expect_signed(row["difference"], f"inside minus outside, at most {row['limit']} eligible galaxies", section=models)
     expect_signed(split["compact_hosts"]["difference"], "inside minus outside the compact quartet", section=models)
     expect_signed(split["compact_hosts"]["cg_difference"], "inside minus outside the CG, common reference", section=models)
-    expect_signed(split["compact_hosts"]["change"], "CGs minus compact quartets, inside minus outside", section=criteria)
+    for where, label in ((criteria, "main text"), (conclusions, "conclusions")):
+        expect_signed(split["compact_hosts"]["change"], f"CGs minus compact quartets, inside minus outside, {label}", section=where)
     expect_signed(checks["inside_outside"]["low_Q"]["shared"]["difference"], "inside minus outside the CG, low mass", section=criteria)
     for key in ("surface_brightness", "size", "dispersion", "crossing_time"):
         expect_signed(checks["group_trends"]["joint"][key], f"trend with {key}", 2, models)

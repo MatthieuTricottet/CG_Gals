@@ -121,13 +121,16 @@ def test_template_renders_the_short_revision():
     for text, rows in ((abstract, order), (conclusions, order + [pooled["low"]["Q"], parent["all"]["low"]["distance"]])):
         positions = [text.index(result(row)) for row in rows]
         assert positions == sorted(positions)
+    # The low-mass values in the conclusions include the neighbour distance, unlike the main comparison.
+    assert (f"with both distances held fixed, the difference in quenched fraction is {result(pooled['low']['Q'])} points in the primary "
+            f"sample and {result(parent['all']['low']['distance'])} in the parent sample") in conclusions
     scope = main.split(r"\label{sec:visibility}")[1].split(r"\subsection")[0]
     for key in ("complete", "incomplete"):
         sample = parent[key]
         assert str(sample["cgs"]) in scope and result(sample["high"]["distance"]) in scope
     high = parent["all"]["high"]
     assert (f"Among {high['n']} massive companions in {high['hosts']} of the {parent['all']['cgs']} CGs, "
-            f"{high['events']} meet both criteria") in abstract
+            f"{high['events']} are quenched early types") in abstract
     assert "CGs with a member missing from the group catalogue" not in tex
     assert f"all {parent['all']['cgs']} CGs" in abstract
     assert "possible members lacking redshifts" in abstract and "unflagged" not in tex
@@ -1024,12 +1027,17 @@ def test_position_in_the_host():
     assert f"In the {row['hosts']} fully matched hosts" in conclusions and "the estimated excess is larger inside" in conclusions
     assert "radial ranges do not overlap within any host" in conclusions
     assert row["without_one"]["excluding_zero"] == row["hosts"]
-    omitted = row["without_rich"]
-    assert rf"N_{{\rm elig}}> {omitted['limit']}" in details
-    assert f"removes {omitted['omitted_outside']} of the {row['outside']['n']} outer satellites" in details
-    assert not _wide_of_zero(omitted["difference"]) and result(omitted["difference"]) in details
     low_end, high_end = row["without_one"]["estimates"]
-    assert rf"between \({low_end:+.1f}\) and \({high_end:+.1f}\) points" in details
+    assert rf"between \({low_end:+.1f}\) and \({high_end:+.1f}\) points, and all these intervals exclude zero" in details
+    # The outcome depends on the richness limit, so the text gives several.
+    limits = row["without_rich"]
+    assert "with at most 20, 15, 12 and 10 eligible galaxies in turn" in details and [r["limit"] for r in limits] == [20, 15, 12, 10]
+    assert limits[0]["omitted_hosts"] == 4
+    assert f"removes four hosts with {limits[0]['omitted_outside']} of the {row['outside']['n']} outer satellites" in details
+    values = [result(r["difference"]) for r in limits]
+    assert f"The difference is then {values[0]}, {values[1]}, {values[2]} and {values[3]} points, respectively" in details
+    assert [_wide_of_zero(r["difference"]) for r in limits] == [False, False, False, True]
+    assert "Only the last interval excludes zero" in details
     assert f"{row['largest']['n']} belong to only six hosts" in details and row["largest"]["hosts"] == 6
     for zone in ("inside", "outside"):
         whole = hosts["joint"]["all"][zone]
@@ -1042,6 +1050,8 @@ def test_position_in_the_host():
     assert all(result(control[key]) in details for key in ("inside", "outside", "difference", "cg_difference"))
     assert f"{control['hosts']} ordinary hosts" in section and "common reference" in section
     assert f"{result(control['change'])} points larger in the {row['hosts']} CG hosts" in section
+    assert (f"uncertain whether the contrast is larger than in ordinary hosts with compact cores "
+            f"(difference {result(control['change'])} points)") in conclusions
     assert r"The 95\% interval includes zero" in section
     assert "A compact core need not produce such a difference" not in section
     # The abstract leaves this comparison out.
@@ -1088,14 +1098,14 @@ def test_ordinary_satellites_that_reach_the_cg_fraction():
     assert 0 < rows["observed"] - second["fraction"] < 1
     assert rf"come close to it at \(0.2\le x< 0.4\) (\({second['fraction']:.1f}\%\))" in section
     inner = rows["all"][0]
-    assert rf"reach the overall CG fraction only in our innermost bin, \(x< 0.2\), where \({inner['fraction']:.1f}\%\) are quenched early types" in section
+    assert rf"reach the overall CG fraction only at \(x< 0.2\), where \({inner['fraction']:.1f}\%\) are quenched early types" in section
     # The CG fraction falls with radius as well, so the overall one is not a fair standard for each bin.
     whole = x["physical"]["pooled"]["high"]
     outer = dict(n=whole["n"] - inner["cg"], events=whole["joint_count"] - inner["cg_events"])
     assert sum(row["cg_events"] for row in rows["all"]) == whole["joint_count"] and sum(row["cg"] for row in rows["all"]) == whole["n"]
     fractions = [100 * inner["cg_events"] / inner["cg"], 100 * outer["events"] / outer["n"]]
     assert fractions[0] > rows["observed"] > fractions[1]
-    assert (rf"from \({fractions[0]:.1f}\%\) of the {inner['cg']} satellites in the innermost bin to "
+    assert (rf"from \({fractions[0]:.1f}\%\) of the {inner['cg']} satellites at \(x< 0.2\) to "
             rf"\({fractions[1]:.1f}\%\) of the {outer['n']} farther out") in section
     assert "includes zero, but only just" in section and -1 < x["joint"]["high"]["radial"]["low"] < 0
 

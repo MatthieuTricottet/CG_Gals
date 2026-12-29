@@ -34445,17 +34445,52 @@
        "hosts": 6,
        "n": 95
       },
-      "without_rich": {
-       "limit": 20,
-       "omitted_hosts": 4,
-       "omitted_outside": 70,
-       "difference": {
-        "estimate": 8.282944346370762,
-        "low": -4.3178971918020395,
-        "high": 20.883785884543563,
-        "p": 0.1976247515663433
+      "without_rich": [
+       {
+        "limit": 20,
+        "omitted_hosts": 4,
+        "omitted_outside": 70,
+        "difference": {
+         "estimate": 8.282944346370762,
+         "low": -4.3178971918020395,
+         "high": 20.883785884543563,
+         "p": 0.1976247515663433
+        }
+       },
+       {
+        "limit": 15,
+        "omitted_hosts": 6,
+        "omitted_outside": 95,
+        "difference": {
+         "estimate": 8.736309577163986,
+         "low": -5.960044086375843,
+         "high": 23.432663240703818,
+         "p": 0.2439749236174592
+        }
+       },
+       {
+        "limit": 12,
+        "omitted_hosts": 7,
+        "omitted_outside": 101,
+        "difference": {
+         "estimate": 11.596621542401067,
+         "low": -2.7067000364105454,
+         "high": 25.89994312121268,
+         "p": 0.11204488433414671
+        }
+       },
+       {
+        "limit": 10,
+        "omitted_hosts": 11,
+        "omitted_outside": 125,
+        "difference": {
+         "estimate": 17.0762128363667,
+         "low": 1.8994055525771376,
+         "high": 32.253020120156265,
+         "p": 0.027436057769607773
+        }
        }
-      }
+      ]
      },
      "compact_hosts": {
       "inside": {

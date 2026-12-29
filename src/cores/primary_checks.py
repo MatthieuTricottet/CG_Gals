@@ -18,7 +18,7 @@ OUTCOMES = dict(joint=("high", "joint"), low_Q=("low", "Q"))
 EDGES = H.RADIUS_EDGES["scaled"]
 MIN_SIGMA = 30.0  # km/s, floor on the velocity dispersion for the crossing time
 LARGEST = 6  # hosts with the most satellites outside the CG
-RICH_LIMIT = 20  # eligible members, including the BGG
+RICH_LIMITS = (20, 15, 12, 10)  # most eligible members in the CG hosts kept, including the BGG
 
 
 def _side(t, side):
@@ -91,6 +91,13 @@ def _sensitivity(v, ordinary, outcome):
                 largest=dict(hosts=LARGEST, n=int(v[~v.inside].groupby("host").size().nlargest(LARGEST).sum())))
 
 
+def _without_rich(v, limit, ordinary, outcome):
+    """The difference in the hosts with at most ``limit`` eligible members. The ordinary reference does not change."""
+    rich = v.Nelig > limit
+    return dict(limit=limit, omitted_hosts=int(v.host[rich].nunique()), omitted_outside=int((rich & ~v.inside).sum()),
+                difference=H._interval(_zones(v[~rich], ordinary, outcome)["difference"]))
+
+
 def _compact_hosts(v, ordinary, quartets, outcome):
     """The same split of the ordinary hosts whose central quartet is compact but not isolated, for comparison.
 
@@ -117,10 +124,7 @@ def inside_outside(t, members, quartets):
         out[key] = {name: _summary(u, _zones(u, ordinary, outcome), outcome) for name, u in (("all", v), ("shared", shared))}
         out[key]["shared"].update(_sensitivity(shared, ordinary, outcome))
         if key == "joint":
-            rich = shared.Nelig > RICH_LIMIT
-            out[key]["shared"]["without_rich"] = dict(
-                limit=RICH_LIMIT, omitted_hosts=int(shared.host[rich].nunique()), omitted_outside=int((rich & ~shared.inside).sum()),
-                difference=H._interval(_zones(shared[~rich], ordinary, outcome)["difference"]))
+            out[key]["shared"]["without_rich"] = [_without_rich(shared, limit, ordinary, outcome) for limit in RICH_LIMITS]
         out[key]["compact_hosts"] = _compact_hosts(shared, ordinary, quartets, outcome)
     return out
 
